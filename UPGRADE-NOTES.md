@@ -66,3 +66,12 @@ The preview uses a test learner; it does not expose production credentials and d
 - After a successful server purchase, the learner is returned to the catalog with a confirmation banner. Newly bought courses appear first, ordered newest to oldest from the saved ownership record, and remain first after reloads. Unpaid or failed purchases never grant access.
 - All 18 paid courses and 3 free courses retained. Existing wallet, referral, ownership and course-progress data are unchanged.
 - Verified at 1440 px and 390 px: no horizontal overflow, exact referral maths, failed-payment cart retention, purchase ordering after reload, and no browser JavaScript errors. The complete backend smoke suite passes.
+
+## Photos added; animal cards and avatars removed
+
+- Removed: the Animal Passport/cards page and menu entries, card rewards and pop-ups, the animal avatar picker and avatar art, and the Animal Memory Match game (it was built on the cards). Brain Sprint, Knowledge Safari and Math Quest remain. The account button now shows the learner's initial.
+- Added 19 supplied photos in `public/img/photos/` (resized and metadata-stripped). Course covers use them for Web Design, Python, Digital Marketing, Freelancing, Business Administration, Content Creation, Selling Online, Financial Literacy, Health, Electrical, Plumbing and the free Study Skills, Money Basics and Digital Skills courses. Cover mapping lives in `CI`/`CIM` in `public/index.html`.
+- Topic photos are listed in `public/topic-images.json` (key = courseId-level-lessonIndex). Empty slots keep the built-in diagram. To add more: put files in `public/img/topic-photos/` and run `node tools/match-topic-images.js` (see the README in that folder).
+- The community photo appears in the profile "About us" panel.
+- Confirm you hold the rights to the supplied photos and add credits in `topic-images.json` if their licences require attribution.
+- `.gitignore` added (node_modules, data).
