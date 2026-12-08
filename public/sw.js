@@ -1,4 +1,4 @@
-const V="learnova-v13-photos",B=self.registration.scope,SHELL=["./","index.html","manifest.webmanifest","enhancements.css","enhancements.js","interactive-ui.js","interactive-ui.css","new-courses.json","topic-images.json","game-bank.json","img/icon.png","img/logo-white.png","img/logo-blue.png","img/icon-512.png","img/signature.png"].map(x=>new URL(x,B).href);
+const V="learnova-v16-install-icon",B=self.registration.scope,SHELL=["./","index.html","manifest.webmanifest","enhancements.css","enhancements.js","interactive-ui.js","interactive-ui.css","new-courses.json","topic-images.json","game-bank.json","img/icon.png","img/logo-white.png","img/logo-blue.png","img/icon-512.png","img/signature.png"].map(x=>new URL(x,B).href);
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{

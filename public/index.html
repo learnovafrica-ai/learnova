@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="learnOVA">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Bebas+Neue&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Bebas+Neue&family=Grand+Hotel&display=swap">
 <title>learnOVA – Courses &amp; Referrals</title>
 <style>
 :root{--bg:#0b1622;--card:#132337;--chip:#0c3a63;--amber:#0a78cc;--amber-ink:#06223d;--text:#f1f7ff;--mute:#8ea6bf;--orange:#33aefd;--line:#1f3650;--btn:#fff;--btn-ink:#06223d;--c2:#1b3049;--c3:#243d5a;--pop:#162a40;--rbox:#0f1d2d;--navbg:#0a141f;--page:#050b12;
@@ -27,7 +27,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 .rm *,.rm *:before{animation:none!important;transition:none!important}
 .norobo #botwrap,.norobo #chat{display:none!important}
 .thumb.ph{position:relative}.thumb.ph:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 20%,#000b)}.thumb.ph>span{position:relative}
-.ph4{background-image:var(--img4)}.ph5{background-image:var(--img5)}.ban.pb.ph4{background-image:var(--img4)}.ban.pb.ph5{background-image:var(--img5)}
+.ph4{background-image:var(--img4)}.ph5{background-image:var(--img5)}.ban.pb.ph4{background-image:var(--img4)}.ph6{background-image:var(--img6)}.ban.pb.ph6{background-image:var(--img6);background-position:center 30%}.ban.pb.ph5{background-image:var(--img5)}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1622}}
 :root:not([data-theme="light"]){color-scheme:dark}
 *{box-sizing:border-box}
@@ -336,7 +336,7 @@ h1,h2,h3{letter-spacing:-.02em}
 @media (min-width:960px){#home .hh .btn{width:auto;align-self:flex-start;padding:15px 34px}}
 #dcard .av{color:var(--orange);background:var(--chip)!important;border:2px solid var(--amber);box-shadow:none}
 #refer .hero+.code{margin-top:18px!important}
-.ph1{background-position:center 55%}.ph2{background-position:center 30%}.ph3{background-position:center 40%}.ph4{background-position:center 45%}.ph5{background-position:center 50%}
+.ph1{background-position:center 55%}.ph2{background-position:center 30%}.ph3{background-position:center 45%}.ph4{background-position:center 45%}.ph5{background-position:center 50%}
 /* referral card: warm gradient so it stands apart from the blue UI */
 .row.refer-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#ffb347 0%,#ff6a3d 100%);border:0;color:#2a1200;box-shadow:0 14px 30px #ff6a3d4d;padding:18px 20px;min-height:84px}
 .row.refer-card b{font-size:18px;color:#2a1200}
@@ -428,7 +428,7 @@ h1,h2,h3{letter-spacing:-.02em}
 
 <!-- HOME -->
 <section class="view on" id="home">
-  <div class="top"><button class="av" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu" style="cursor:pointer;color:inherit;font-family:inherit;font-size:16px;font-weight:800">K<span class="abadge" id="abadge" aria-hidden="true"></span></button><span class="wm brand-logo"><img src="img/logo-white.png" alt="learnOVA"></span><button class="wpill" id="walbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Learning wallet menu"><span>Learning wallet</span><b id="bal">$60.00</b></button></div>
+  <div class="top"><button class="av" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu" style="cursor:pointer;color:inherit;font-family:inherit;font-size:16px;font-weight:800">K<span class="abadge" id="abadge" aria-hidden="true"></span></button><span class="ig-word" role="img" aria-label="learnOVA">learnOVA</span><button class="wpill" id="walbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Learning wallet menu"><span>Learning wallet</span><b id="bal">$60.00</b></button></div>
   <div class="hh" id="hhero">
     <h2 id="hgreet">Welcome back</h2><p id="hp">Buy a course to start learning</p>
     <div class="bar"><i id="prog"></i></div>
@@ -506,6 +506,7 @@ h1,h2,h3{letter-spacing:-.02em}
 </section>
 
 <section class="view" id="mentor"><div data-ban="mentor|Mentorship|Get coaching and feedback so you finish and get results|b"></div><div id="sv"></div></section>
+<section class="view" id="about"></section>
 <section class="view" id="games"></section>
 <div id="popbg" style="position:fixed;inset:0;z-index:20;display:none"></div>
 <div class="pop" id="pop" role="menu" aria-label="Account">
@@ -514,6 +515,7 @@ h1,h2,h3{letter-spacing:-.02em}
   <button role="menuitem" data-go="certs"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>Certification</button>
   <button role="menuitem" data-go="refer"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/></svg>Refers</button>
   <button role="menuitem" data-go="mentor"><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>Mentor</button>
+  <button role="menuitem" data-go="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>About us</button>
   <button role="menuitem" data-go="games"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg>Play games</button>
   <button role="menuitem" data-go="mine"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg>Cart<span class="cn" id="cartn"></span></button>
   <button role="menuitem" class="out" data-so="1"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Sign out</button>
@@ -552,7 +554,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <div class="chat" id="chat" role="dialog" aria-label="Chat with learnOVA"><div class="chead"><b>learnOVA, your study buddy</b><button id="cvoice" aria-pressed="true" aria-label="Turn learnOVA voice off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="cclose" aria-label="Close chat">&times;</button></div><div id="cmsgs" aria-live="polite"></div><div class="cchips" id="cchips"><button>Quiz me</button><button>Play a game</button><button>Free courses</button><button>Install the app</button><button>Tell me a joke</button><button>What should I learn?</button><button>My progress</button><button>How do I pay?</button><button>How do I earn $1?</button><button>Certificates</button></div><div class="cin"><input id="cin" placeholder="Ask learnOVA anything..." aria-label="Message" autocomplete="off"><button id="cmic" class="mic" aria-label="Speak your question"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="csend">Send</button></div></div>
 <div class="toast" id="toast"></div>
 
-<nav class="nav" id="nav" aria-label="Main"><span class="wm sblogo brand-logo"><img src="img/logo-white.png" alt="learnOVA"></span>
+<nav class="nav" id="nav" aria-label="Main"><span class="ig-word sblogo" role="img" aria-label="learnOVA">learnOVA</span>
   <button class="on" data-go="home"><i><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></i>Home</button>
   <button data-go="courses"><i><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6"/></svg></i>Courses</button>
   <button data-go="work"><i><svg viewBox="0 0 24 24"><path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18"/></svg></i>Work</button>
@@ -560,6 +562,7 @@ h1,h2,h3{letter-spacing:-.02em}
   <span class="sep dsk" aria-hidden="true"></span>
   <button class="dsk" data-go="daily"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>Daily practice</button>
   <button class="dsk" data-go="mentor"><i><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg></i>Mentor</button>
+  <button class="dsk" data-go="about"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></i>About us</button>
   <button class="dsk" data-go="certs"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg></i>Certificates</button>
   <button class="dsk" data-go="games"><i><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg></i>Play games</button>
   <button class="dsk" data-go="mine"><i><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></i>Cart</button>
@@ -848,7 +851,7 @@ function drawProfile(){
 }
 function drawCerts(){
   var L=courses.filter(function(c){return (prog[c.id]||0)>3});
-  $('certs').innerHTML='<button class="chip" data-go="home">Back</button>'+banner('cert','Certification','Your earned certificates')+(L.length?L.map(function(c){return '<div class="course"><div class="cb"><h3>'+c.e+' '+c.t+'</h3><div class="meta">All 4 levels completed, Beginner to Mastery</div><div class="buy"><button class="mini" data-cv="'+c.id+'">View</button><button class="mini" data-cd="'+c.id+'">Download PNG</button></div></div></div>'}).join(''):'<div class="row"><span>Finish all 4 levels of a course to earn your certificate.</span></div>');
+  $('certs').innerHTML='<button class="chip" data-go="home">Back</button>'+banner('cert','Certification','Your earned certificates','f')+(L.length?L.map(function(c){return '<div class="course"><div class="cb"><h3>'+c.e+' '+c.t+'</h3><div class="meta">All 4 levels completed, Beginner to Mastery</div><div class="buy"><button class="mini" data-cv="'+c.id+'">View</button><button class="mini" data-cd="'+c.id+'">Download PNG</button></div></div></div>'}).join(''):'<div class="row"><span>Finish all 4 levels of a course to earn your certificate.</span></div>');
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-so],[data-sn],[data-cv],[data-cd],[data-co],[data-dep],[data-dpay],[data-dq],[data-dps],[data-intr]');if(!b)return;var d=b.dataset;
@@ -893,9 +896,10 @@ function drawLearn(){
   $('learn').innerHTML='<svg viewBox="0 0 140 140" width="104" height="104" style="flex:none" role="img" aria-label="Learning progress '+pct+' percent"><circle cx="70" cy="70" r="54" fill="none" style="stroke:var(--c2)" stroke-width="12"/><circle cx="70" cy="70" r="54" fill="none" stroke="#33aefd" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 70 70)"/><text x="70" y="68" text-anchor="middle" style="fill:var(--text)" font-size="30" font-weight="800">'+pct+'%</text><text x="70" y="90" text-anchor="middle" style="fill:var(--mute)" font-size="11" font-weight="700">LEARNED</text></svg><div style="min-width:0"><div style="font-size:18px;font-weight:800;line-height:1.25">'+(tot?'Keep going, you are doing great':'Start your learning journey')+'</div><div class="mute" style="margin:4px 0 10px">'+(tot?got+' of '+tot+' levels passed':'Buy a course to begin')+'</div><div style="display:flex;flex-wrap:wrap;gap:5px">'+LV.map(function(n,i){var on=i<mx;return '<span class="lp" style="background:'+(on?'#33aefd':'var(--c2)')+';color:'+(on?'#06223d':'var(--mute)')+'">'+n+'</span>'}).join('')+'</div></div>';
 }
 var TP={1:'ph5',2:'python basics, debugging tools, tests and bug reports',12:'hazards and risk assessments plus passwords, phishing and incident response',13:'ph5',19:'ph5',3:'audiences, ads, honest affiliate reviews, tracking and campaign planning',4:'ph4',9:'ph4',11:'ph4',15:'listings and customers plus honest network marketing and team training',18:'ph4',20:'ph4'};
-var IMG={a:'img/tab-courses.svg',b:'img/tab-mentor.svg',c:'img/tab-live.svg',d:'img/tab-work.svg',e:'img/tab-skills.svg'};
-['a','b','c','d','e'].forEach(function(k,i){document.documentElement.style.setProperty('--img'+(i+1),'url('+IMG[k]+')')});
-var CIM={aitool:'img/c-aitool.svg',chinese:'img/c-chinese.svg',crypto:'img/c-crypto.svg',cyber:'img/c-cyber.svg',french:'img/c-french.svg',hs:'img/c-hs.svg',prompt:'img/c-prompt.svg',risk:'img/c-risk.svg',trading:'img/c-trading.svg',p_team:'img/photos/team-laptops.jpg',p_python:'img/photos/python-code.jpg',p_dash:'img/photos/analytics-dashboard.jpg',p_desk:'img/photos/laptop-desk.jpg',p_plan:'img/photos/planning-desk.jpg',p_design:'img/photos/design-tablet.jpg',p_shop:'img/photos/open-shop.jpg',p_finance:'img/photos/finance-tablet.jpg',p_study:'img/photos/books-abc.jpg',p_health:'img/photos/doctor-stethoscope.jpg',p_circuit:'img/photos/circuit-diagram.jpg',p_pipes:'img/photos/pipes-wall.jpg'};
+var IMG={a:'img/photos/courses-hero.jpg',b:'img/photos/mentor-coaching.jpg',c:'img/photos/build-community.jpg',d:'img/tab-work.svg',e:'img/tab-skills.svg',f:'img/photos/course-complete.jpg'};
+['a','b','c','d','e','f'].forEach(function(k,i){document.documentElement.style.setProperty('--img'+(i+1),'url('+IMG[k]+')')});
+var CIM={aitool:'img/c-aitool.svg',chinese:'img/c-chinese.svg',crypto:'img/c-crypto.svg',cyber:'img/c-cyber.svg',french:'img/c-french.svg',hs:'img/c-hs.svg',prompt:'img/c-prompt.svg',risk:'img/c-risk.svg',trading:'img/c-trading.svg',p_team:'img/photos/team-laptops.jpg',p_python:'img/photos/python-code.jpg',p_dash:'img/photos/analytics-dashboard.jpg',p_desk:'img/photos/laptop-desk.jpg',p_plan:'img/photos/planning-desk.jpg',p_design:'img/photos/design-tablet.jpg',p_shop:'img/photos/open-shop.jpg',p_finance:'img/photos/finance-tablet.jpg',p_study:'img/photos/books-abc.jpg',p_health:'img/photos/doctor-stethoscope.jpg',p_circuit:'img/photos/circuit-diagram.jpg',p_pipes:'img/photos/pipes-wall.jpg',p_web:'img/photos/web-design.jpg',p_python2:'img/photos/python-course.jpg',p_dm:'img/photos/digital-marketing.jpg',p_free:'img/photos/freelancing.jpg',p_trade:'img/photos/trading-chart.jpg',p_aitools:'img/photos/ai-tools.jpg',p_prompt:'img/photos/prompt-engineering.jpg',p_risk:'img/photos/risk-management.jpg',p_bba:'img/photos/business-admin.jpg',p_hs:'img/photos/health-safety.jpg',p_cyber:'img/photos/cyber-security.jpg',p_content:'img/photos/content-ideas.jpg',p_net:'img/photos/network-marketing.jpg',p_french:'img/photos/french-online.jpg'};
+var CPOS={p_web:'center 35%',p_dm:'center 55%',p_free:'center 25%',p_risk:'center 40%',p_french:'center 40%',p_prompt:'center 30%',p_aitools:'center 40%'};
 Object.keys(CIM).forEach(function(k){document.documentElement.style.setProperty('--ci-'+k,'url('+CIM[k]+')')});
 var LOGO={w:'img/logo-white.png',b:'img/logo-blue.png'};
 ['w','b'].forEach(function(k){document.documentElement.style.setProperty('--logo-'+k,'url('+LOGO[k]+')')});
@@ -908,7 +912,7 @@ var ILL={
  coins:`<ellipse cx="40" cy="80" rx="26" ry="9" fill="#075a9e"/><rect x="14" y="66" width="52" height="14" fill="#0a78cc"/><ellipse cx="40" cy="66" rx="26" ry="9" fill="#33aefd"/><ellipse cx="82" cy="88" rx="22" ry="8" fill="#075a9e"/><rect x="60" y="72" width="44" height="16" fill="#0a78cc"/><ellipse cx="82" cy="72" rx="22" ry="8" fill="#33aefd"/><circle cx="60" cy="34" r="22" fill="#33aefd"/><circle cx="60" cy="34" r="15" fill="#f2faff"/><text x="60" y="42" text-anchor="middle" font-size="22" font-weight="800" fill="#06223d">$</text>`,
  gift:`<rect x="24" y="46" width="72" height="44" rx="4" fill="#33aefd"/><rect x="18" y="34" width="84" height="16" rx="4" fill="#0a78cc"/><rect x="54" y="34" width="12" height="56" fill="#f2faff"/><path d="M60 34C40 8 22 26 44 34M60 34C80 8 98 26 76 34" fill="none" stroke="#f2faff" stroke-width="4"/>`
 };
-function banner(k,t,s,p){if(p)return '<div class="ban pb ph'+({a:1,b:2,c:3,d:4,e:5})[p]+'"><div><h1>'+t+'</h1><p>'+s+'</p></div></div>';return '<div class="ban"><div><h1>'+t+'</h1><p>'+s+'</p></div><svg viewBox="0 0 120 100" aria-hidden="true">'+ILL[k]+'</svg></div>'}
+function banner(k,t,s,p){if(p)return '<div class="ban pb ph'+({a:1,b:2,c:3,d:4,e:5,f:6})[p]+'"><div><h1>'+t+'</h1><p>'+s+'</p></div></div>';return '<div class="ban"><div><h1>'+t+'</h1><p>'+s+'</p></div><svg viewBox="0 0 120 100" aria-hidden="true">'+ILL[k]+'</svg></div>'}
 function fillBans(){
   document.querySelectorAll('[data-ban]').forEach(function(e){var a=e.dataset.ban.split('|');e.outerHTML=banner(a[0],a[1],a[2],a[3])});
   document.querySelectorAll('[data-ill]').forEach(function(e){e.outerHTML='<svg class="ill" viewBox="0 0 120 100" aria-hidden="true">'+ILL[e.dataset.ill]+'</svg>'});
@@ -1455,8 +1459,8 @@ function mergeLocal(){
   if(INT&&INT.length){INT=INT.map(function(i){if(MGT[i]){ch=true;return MGT[i][0]}return i}).filter(uniq)}
   if(ch)saveP();
 }
-var CI={1:['p_team'],2:['p_python'],3:['p_dash'],4:['p_desk'],5:['trading','crypto'],6:['aitool','prompt'],7:['risk'],11:['p_plan'],12:['hs','cyber'],14:['p_design'],15:['p_shop'],16:['p_finance'],21:['french'],22:['chinese'],23:['p_health'],24:['p_circuit'],25:['p_pipes'],101:['p_study'],102:['p_finance'],103:['p_desk']};
-function cover(c,x){var im=CI[c.id];return '<div class="thumb tm'+(im?' hasimg':'')+(x||'')+'" style="'+(im?'':'background:'+c.bg)+'">'+(im?im.map(function(k){return '<i class="ci" style="background-image:var(--ci-'+k+')"></i>'}).join(''):'')+'<span>'+c.e+'</span></div>'}
+var CI={1:['p_web'],2:['p_python2'],3:['p_dm'],4:['p_free'],5:['p_trade','crypto'],6:['p_aitools','p_prompt'],7:['p_risk'],11:['p_bba'],12:['p_hs','p_cyber'],14:['p_content'],15:['p_net'],16:['p_finance'],21:['p_french'],22:['chinese'],23:['p_health'],24:['p_circuit'],25:['p_pipes'],101:['p_study'],102:['p_finance'],103:['p_desk']};
+function cover(c,x){var im=CI[c.id];return '<div class="thumb tm'+(im?' hasimg':'')+(x||'')+'" style="'+(im?'':'background:'+c.bg)+'">'+(im?im.map(function(k){return '<i class="ci" style="background-image:var(--ci-'+k+')'+(CPOS[k]?';background-position:'+CPOS[k]:'')+'"></i>'}).join(''):'')+'<span>'+c.e+'</span></div>'}
 function tt(s){var p=s[0]==='@',t=s.replace(/^@/,'').split(/[:.]/)[0];t=p?'Practical: '+t:t;return t.length>46?t.slice(0,44)+'...':t}
 var VID={"1":[["j6Ule7GXaRs","Learn Web Design For Beginners - Full Course"],["SnxFkHqN1RA","Graphic Design Essentials: Free Course"]],"2":[["K5KVEU3aaeQ","Python Full Course for Beginners"],["yVl_G-F7m8c","Python Projects for Beginners - Master Problem-Solving"]],"3":[["PvpRYIl5oo0","Digital Marketing Full Course for Beginners"],["rWNLsoNoNbY","Full Affiliate Marketing Tutorial for Beginners"]],"4":[["sVVUTyV526E","How to Start Freelancing in 2026: The Ultimate Guide for Beginners"],["6a7Mol6pJ0M","How to Start Freelancing With No Experience (Beginner’s Guide)"]],"5":[["LmhLiVUzPFQ","The Best Stock Trading Course (For Beginners)"],["2dN2WmORaXI","Stock Market For Beginners (Full Course)"],["gt3JUbJPtPg","Cryptocurrency and Blockchain Explained in Plain English for Beginners"],["f-c9wI0Gz_c","Cryptocurrency for Beginners, Simply Explained"]],"6":[["1bKOfp5P8Ww","Prompt Engineering Course: ChatGPT Tutorial for Beginners"],["zLDyNkfjdMw","The Complete Beginner’s Guide To AI Prompting"]],"7":[["W8GawUJ4Vj0","How To Set Betting Limits To Avoid Risk"],["J8ElJZ3XYU0","Bankroll Management Basics Explained in 3 Minutes"]],"11":[["kWLgZmcSXco","Introduction to Business Administration"],["6QM0a8OwVmk","Business Management for Beginners (12 Minutes)"]],"12":[["osWorSTbpB4","The 7 Levels of Cybersecurity"],["2xljJIWUTFQ","What Is Cybersecurity? Viruses, Malware and Phishing Explained"]],"13":[["Vl0H-qTclOg","Microsoft Excel Tutorial for Beginners - Full Course"],["taPGd5Z1whQ","Excel for Beginners Full Course (1 Hour)"]],"14":[["jzWxBuvwuwQ","Master Canva in 15 Minutes: Canva Tutorial For Beginners"],["mJ-EvFPIdQY","Canva Tutorial for Beginners (Full Course)"]],"15":[["c7aNUEZ7uB0","How to Start An Ecommerce Business: Beginner Full Tutorial"],["toOt-LehmJA","Full Guide to Start an E-commerce Business"]],"16":[["Wq1f8hawUZc","Financial Literacy For Beginners 101"],["j2EWJcWlJzo","Financial Literacy Made Simple: Budget, Save, Manage Debt"]],"21":[["a04cC3KAE3M","Complete French Course for Beginners - Lesson 1"],["vxY3d7BNN2w","French Level 1: Complete Beginner Course to Start Speaking French"]],"22":[["gqRpkZRCR0o","Learn Mandarin Chinese in Just 3 Hours"],["1P92jUQPNL8","Chinese (Mandarin) Pinyin Course for Complete Beginners: Lesson 1"]]};
 var VW={};try{VW=JSON.parse(localStorage.getItem("ln_vw")||"{}")}catch(e){}
