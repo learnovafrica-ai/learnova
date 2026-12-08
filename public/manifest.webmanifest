@@ -1,7 +1,7 @@
 {
   "name": "learnOVA",
   "short_name": "learnOVA",
-  "description": "Step-by-step learning, animal passport cards and practical skill courses.",
+  "description": "Step-by-step learning, games and practical skill courses.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",

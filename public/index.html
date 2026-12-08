@@ -169,24 +169,12 @@ body{margin:0;background:var(--page);color:var(--text);font-family:"Plus Jakarta
 .cele-stage{display:flex;justify-content:center;height:230px;margin-top:-6px}.cele-box h2{margin:2px 0 6px;font-size:23px}.cele-box p{margin:0 0 12px;font-size:15px;line-height:1.45}
 .conf{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;opacity:.95;animation:confall linear forwards;z-index:1}@keyframes confall{to{transform:translateY(110vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.conf{display:none}}
-.ncard{margin:0 0 12px}
-/* ---- animal cards ---- */
-.acard{position:relative;border-radius:18px;padding:14px 12px 12px;color:#fff;text-align:center;overflow:hidden;box-shadow:0 8px 20px #0003;min-height:210px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.acard .ae{font-size:50px;line-height:1.1;filter:drop-shadow(0 4px 4px #0004)}.acard b{font-size:16px}.acard .sk{font-size:12px;font-weight:800;background:#0003;border-radius:999px;padding:3px 9px}.acard .fa{font-size:12.5px;line-height:1.35;opacity:.95}.acard .rr{position:absolute;top:8px;right:10px;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.9}
-.acard.common{background:linear-gradient(150deg,#3aa0e6,#0a5fa8)}.acard.rare{background:linear-gradient(150deg,#8e5ad6,#4b2a96)}.acard.epic{background:linear-gradient(150deg,#f59e0b,#b45309)}
-.acard.lock{background:linear-gradient(150deg,#64748b,#334155);filter:grayscale(.4)}.acard.lock .ae{opacity:.35;filter:grayscale(1)}
-.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0}@media (min-width:700px){.cgrid{grid-template-columns:repeat(3,1fr)}}
-.cprog{height:8px;border-radius:9px;background:#fff3;overflow:hidden;width:90%;margin-top:6px}.cprog i{display:block;height:100%;background:#fff}
-/* ---- avatars ---- */
-.avgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 16px}.avpick{aspect-ratio:1;border-radius:50%;border:3px solid transparent;font-size:26px;display:grid;place-items:center;cursor:pointer;color:#fff;padding:0}.avpick.on{border-color:var(--text,#111);box-shadow:0 0 0 3px #33aefd88}
-.avlab{font-size:12px;opacity:.75;text-align:center;margin:-6px 0 12px}
 /* ---- games ---- */
 .gcard{display:flex;gap:12px;align-items:center;border-radius:18px;padding:14px;margin:0 0 12px;background:var(--card,#fff);color:var(--text,#111);box-shadow:0 4px 14px #0002}.gcard .gi{font-size:34px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#33aefd,#0a78cc);flex:none}.gcard h3{margin:0 0 2px;font-size:17px}.gcard .mute{font-size:13px;margin:0}
 .gq{font-size:19px;font-weight:800;line-height:1.35;margin:10px 0 14px}.gbar{height:8px;border-radius:9px;background:#0a78cc22;overflow:hidden;margin:6px 0 14px}.gbar i{display:block;height:100%;width:100%;background:#0a78cc;transform-origin:left;transition:transform .2s linear}
 .gopt{display:block;width:100%;text-align:left;border:0;border-radius:14px;padding:14px;margin:0 0 9px;font:700 16px inherit;font-family:inherit;background:var(--chip,#e8f1fa);color:var(--text,#111);cursor:pointer}.gopt.ok{background:#16a34a;color:#fff}.gopt.no{background:#dc2626;color:#fff}
 .gstat{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
-.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.mt{aspect-ratio:3/4;perspective:500px;border:0;background:none;padding:0;cursor:pointer}.mt .mi{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s}.mt.on .mi,.mt.done .mi{transform:rotateY(180deg)}
-.mt .mf,.mt .mb{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;backface-visibility:hidden;text-align:center;font-weight:800;padding:3px}.mt .mf{background:linear-gradient(135deg,#33aefd,#0a78cc);color:#fff;font-size:24px}.mt .mb{transform:rotateY(180deg);background:var(--card,#fff);color:var(--text,#111);font-size:12px;line-height:1.2;box-shadow:inset 0 0 0 2px #0a78cc55}.mt .mb.em{font-size:30px}.mt.done .mb{box-shadow:inset 0 0 0 3px #16a34a}
+
 
 .cq{display:flex;flex-direction:column;gap:6px;margin-top:8px}.cq button{border:0;border-radius:12px;background:var(--c2);color:var(--text);font:600 14px inherit;font-family:inherit;padding:10px 12px;text-align:left;cursor:pointer}.cq button.ok{background:#16a34a;color:#fff}.cq button.no{background:#dc2626;color:#fff}
 .heart{position:absolute;color:#ff5d8f;font-size:20px;pointer-events:none;opacity:0;animation:hfly 1.4s ease-out forwards}@keyframes hfly{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-80px) scale(1.5)}}
@@ -519,7 +507,6 @@ h1,h2,h3{letter-spacing:-.02em}
 
 <section class="view" id="mentor"><div data-ban="mentor|Mentorship|Get coaching and feedback so you finish and get results|b"></div><div id="sv"></div></section>
 <section class="view" id="games"></section>
-<section class="view" id="cards"></section>
 <div id="popbg" style="position:fixed;inset:0;z-index:20;display:none"></div>
 <div class="pop" id="pop" role="menu" aria-label="Account">
   <button role="menuitem" data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
@@ -528,7 +515,6 @@ h1,h2,h3{letter-spacing:-.02em}
   <button role="menuitem" data-go="refer"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/></svg>Refers</button>
   <button role="menuitem" data-go="mentor"><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>Mentor</button>
   <button role="menuitem" data-go="games"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg>Play games</button>
-  <button role="menuitem" data-go="cards"><svg viewBox="0 0 24 24"><circle cx="7" cy="10" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="17" cy="10" r="2"/><path d="M8 18c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 1-2 1-4 1-4-1z"/></svg>Animal cards</button>
   <button role="menuitem" data-go="mine"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg>Cart<span class="cn" id="cartn"></span></button>
   <button role="menuitem" class="out" data-so="1"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Sign out</button>
 </div>
@@ -576,7 +562,6 @@ h1,h2,h3{letter-spacing:-.02em}
   <button class="dsk" data-go="mentor"><i><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg></i>Mentor</button>
   <button class="dsk" data-go="certs"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg></i>Certificates</button>
   <button class="dsk" data-go="games"><i><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg></i>Play games</button>
-  <button class="dsk" data-go="cards"><i><svg viewBox="0 0 24 24"><circle cx="7" cy="10" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="17" cy="10" r="2"/><path d="M8 18c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 1-2 1-4 1-4-1z"/></svg></i>Animal cards</button>
   <button class="dsk" data-go="mine"><i><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></i>Cart</button>
   <button class="dsk" data-go="settings"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></i>Settings</button>
   <button class="sbcard" data-go="daily"><b>Today's practice</b><span>7 questions and 3 practical tasks keep your streak going.</span><em>Start practice</em></button>
@@ -910,7 +895,7 @@ function drawLearn(){
 var TP={1:'ph5',2:'python basics, debugging tools, tests and bug reports',12:'hazards and risk assessments plus passwords, phishing and incident response',13:'ph5',19:'ph5',3:'audiences, ads, honest affiliate reviews, tracking and campaign planning',4:'ph4',9:'ph4',11:'ph4',15:'listings and customers plus honest network marketing and team training',18:'ph4',20:'ph4'};
 var IMG={a:'img/tab-courses.svg',b:'img/tab-mentor.svg',c:'img/tab-live.svg',d:'img/tab-work.svg',e:'img/tab-skills.svg'};
 ['a','b','c','d','e'].forEach(function(k,i){document.documentElement.style.setProperty('--img'+(i+1),'url('+IMG[k]+')')});
-var CIM={aitool:'img/c-aitool.svg',bba:'img/c-bba.svg',canva:'img/c-canva.svg',chinese:'img/c-chinese.svg',content:'img/c-content.svg',crypto:'img/c-crypto.svg',cyber:'img/c-cyber.svg',debug:'img/c-debug.svg',digital:'img/c-digital.svg',ecom:'img/c-ecom.svg',finlit:'img/c-finlit.svg',freelance:'img/c-freelance.svg',french:'img/c-french.svg',hs:'img/c-hs.svg',network:'img/c-network.svg',prompt:'img/c-prompt.svg',python:'img/c-python.svg',risk:'img/c-risk.svg',trading:'img/c-trading.svg',webdesign:'img/c-webdesign.svg'};
+var CIM={aitool:'img/c-aitool.svg',chinese:'img/c-chinese.svg',crypto:'img/c-crypto.svg',cyber:'img/c-cyber.svg',french:'img/c-french.svg',hs:'img/c-hs.svg',prompt:'img/c-prompt.svg',risk:'img/c-risk.svg',trading:'img/c-trading.svg',p_team:'img/photos/team-laptops.jpg',p_python:'img/photos/python-code.jpg',p_dash:'img/photos/analytics-dashboard.jpg',p_desk:'img/photos/laptop-desk.jpg',p_plan:'img/photos/planning-desk.jpg',p_design:'img/photos/design-tablet.jpg',p_shop:'img/photos/open-shop.jpg',p_finance:'img/photos/finance-tablet.jpg',p_study:'img/photos/books-abc.jpg',p_health:'img/photos/doctor-stethoscope.jpg',p_circuit:'img/photos/circuit-diagram.jpg',p_pipes:'img/photos/pipes-wall.jpg'};
 Object.keys(CIM).forEach(function(k){document.documentElement.style.setProperty('--ci-'+k,'url('+CIM[k]+')')});
 var LOGO={w:'img/logo-white.png',b:'img/logo-blue.png'};
 ['w','b'].forEach(function(k){document.documentElement.style.setProperty('--logo-'+k,'url('+LOGO[k]+')')});
@@ -954,17 +939,17 @@ function brain(q){
   if(c)return c.t+' ($'+c.p+'): '+BI[c.id]+'. It has 4 levels, each with topics, a practical and a test.';
   if(/price|cost|how much|cheap/.test(t))return 'Courses cost between $8 and $20, and one price includes all 4 levels. Ask me about a course by name for its exact price.';
   if(/recommend|what should|which course|suggest|learn|begin/.test(t))return recommend(t);
-  if(/pay|buy|purchase|checkout|order/.test(t))return 'Add a course to your cart (open it from your profile menu, the avatar at the top left) and pay from your wallet. You cannot pay for a course directly: tap Deposit on Home, pick a merchant, send them the money and wait for the admin to approve. Then your wallet is topped up and you can buy.';
-  if(/refer|invite|code|friend|earn/.test(t))return 'Share your code from the avatar menu under Refers. You earn $1 when a friend signs up with it and buys a course, and they get 15% off their first course.';
+  if(/pay|buy|purchase|checkout|order/.test(t))return 'Add a course to your cart (open it from your profile menu, the profile button at the top left) and pay from your wallet. You cannot pay for a course directly: tap Deposit on Home, pick a merchant, send them the money and wait for the admin to approve. Then your wallet is topped up and you can buy.';
+  if(/refer|invite|code|friend|earn/.test(t))return 'Share your code from the profile menu under Refers. You earn $1 when a friend signs up with it and buys a course, and they get 15% off their first course.';
   if(/cash|withdraw|payout/.test(t))return 'Open Cash out on Home, pick a merchant, enter the amount (minimum $5) and where to send it. You can withdraw your whole wallet, with a 1% fee. The merchant sends the money and approves it.';
   if(/practical|task|assignment/.test(t))return 'Each level has a practical. Do the task for real, then write at least 30 characters about what you did and found. All topics must be done before the test.';
   if(/test|quiz|exam|fail|pass/.test(t))return 'Finish every topic first, then take the level test. You need every answer right to unlock the next level, and you can retake it as often as you like.';
-  if(/certif/.test(t))return 'Pass all 4 levels of a course to earn its certificate. Find it under the avatar menu in Certification, where you can also download it.';
+  if(/certif/.test(t))return 'Pass all 4 levels of a course to earn its certificate. Find it under the profile menu in Certification, where you can also download it.';
   if(/daily|streak|question of the day|practice/.test(t))return 'Open Daily practice on Home: 7 questions and 3 practical tasks, new every day, picked from the courses you chose as interests. Answer all 7 questions each day to build your streak. You can change your interests from your profile menu.';
   if(/communit|group|feed|networking|partner|live|discussion|\bdm\b|message|connect/.test(t))return 'Open the Community tab: chat in your course Groups, find people and mentors under People, message them directly and join weekly Live discussions. Turn on Show me to other students to be found.';
   if(/portfolio|job|work|employ|hire/.test(t))return 'After finishing a course, build your portfolio in the Work tab and publish it. You can also browse approved jobs there and apply with your portfolio link.';
   if(/verif/.test(t))return 'A course shows Verified on your portfolio when the team has approved a practical at every level.';
-  if(/mentor|coach/.test(t))return 'The Mentor section in your profile menu (tap your avatar at the top left) offers 1-on-1 coaching, VIP implementation days and done-for-you work.';
+  if(/mentor|coach/.test(t))return 'The Mentor section in your profile menu (tap your profile button at the top left) offers 1-on-1 coaching, VIP implementation days and done-for-you work.';
   if(/password|login|sign in|locked/.test(t))return 'If you forgot your password, ask the merchant or admin for a reset code, then use Forgot password on the sign in screen.';
   if(/tired|hard|stuck|difficult|confus|give up|bored|motivat/.test(t))return 'You are doing better than you think'+hi+'. Try one small topic for 15 minutes, write a note, then rest. Small steps add up to a certificate.';
   if(/thank/.test(t))return 'Any time'+hi+'! Keep learning.';
@@ -978,9 +963,11 @@ function say(w,x){var d=document.createElement('div');d.className='cm '+w;d.text
 function ask(q){q=q.trim();if(!q)return;say('me',q);setTimeout(function(){if(act(q))return;var r=brain(q);say('bot',r);speak(r)},450)}
 function toggleChat(o){chatOpen=o;$('chat').style.display=o?'flex':'none';$('rbub').style.display='none';
   if(o){var g='';if(!$('cmsgs').children.length){var n=(CN||'').trim().split(' ')[0];g='Hi'+(n?', '+n:'')+'! I am learnOVA, your study buddy. What can I help you with?';say('bot',g)}
-    var cr=$('chat').getBoundingClientRect(),wr=$('botwrap').getBoundingClientRect(),r=$('robot');r.style.left=(wr.width-78)+'px';r.style.top=Math.max(8,cr.top-wr.top-82)+'px';
+    var wr0=$('botwrap');if(wr0.offsetWidth>0){var cr=$('chat').getBoundingClientRect(),wr=wr0.getBoundingClientRect(),r=$('robot');r.style.left=Math.max(0,wr.width-78)+'px';r.style.top=Math.max(8,cr.top-wr.top-82)+'px'}
     robo('wave');if(g)speak(g);$('cin').focus()}
-  else{stopSpeak();$('robot').focus()}}
+  else{stopSpeak();keepBotOnScreen();$('robot').focus({preventScroll:true})}}
+function keepBotOnScreen(){var wr=$('botwrap'),r=$('robot');if(!wr||!r||!wr.offsetWidth)return;var w=wr.clientWidth,h=wr.clientHeight,l=parseFloat(r.style.left),t=parseFloat(r.style.top);if(isNaN(l)||l<0||l>w-64)l=Math.max(0,w-78);if(isNaN(t)||t<0||t>h-76)t=Math.max(8,h-190);var tr=r.style.transition;r.style.transition='none';r.style.left=l+'px';r.style.top=t+'px';r.offsetWidth;r.style.transition=tr}
+window.addEventListener('resize',function(){keepBotOnScreen()});
 var JOKES=["Why did the student eat their homework? The teacher said it was a piece of cake.","Why was the computer cold? It left its Windows open.","I would tell you a UDP joke, but you might not get it.","Why do programmers prefer dark mode? Because light attracts bugs.","What do you call a bear with no teeth? A gummy bear. Now back to studying!"],qzS=0,qzCur=null;
 var NAV=[[/\bcart\b|basket/,'mine','your cart'],[/certificate/,'certs','your certificates'],[/refer|friend code|earn \$?1/,'refer','Refer and earn'],[/deposit|add money|top up/,'deposit','Deposit'],[/cash ?out|withdraw/,'cash','Cash out'],[/communit|group|chat room/,'comm','Community'],[/\bwork\b|portfolio|jobs?\b/,'work','Work'],[/mentor|coach/,'sv','Mentor'],[/profile|account/,'profile','your profile'],[/setting/,'settings','Settings'],[/daily|practice/,'daily','Daily practice'],[/\bhome\b/,'home','Home'],[/\bgames?\b|\bplay\b/,'games','Play games'],[/animal|cards?\b/,'cards','your animal cards'],[/course/,'courses','Courses']];
 function goTo(v,label,after){say('bot','Opening '+label+'.');setTimeout(function(){toggleChat(false);go(v);if(after)after();bubble('Here is '+label+'.',3500);robo('wave')},600)}
@@ -992,7 +979,7 @@ function quiz(){var P=qzPool();if(!P.length){say('bot','I have no questions yet.
   o.forEach(function(t){var b=document.createElement('button');b.textContent=t;b.dataset.qa=t;q.appendChild(b)});d.appendChild(q);$('cmsgs').appendChild(d);$('cmsgs').scrollTop=1e6}
 $('cmsgs').addEventListener('click',function(e){var b=e.target.closest('[data-qa]');if(!b||b.parentNode.dataset.done)return;var p=b.parentNode;p.dataset.done='1';
   var ok=b.dataset.qa===qzCur.a;b.classList.add(ok?'ok':'no');if(!ok)Array.prototype.forEach.call(p.children,function(x){if(x.dataset.qa===qzCur.a)x.classList.add('ok')});
-  qzS=ok?qzS+1:0;STT.qs=Math.max(STT.qs||0,qzS);saveP();setTimeout(function(){popCards(check(),'Great quiz streak!')},1600);var m=ok?(qzS>=3?'Correct! '+qzS+' in a row. You are on fire.':'Correct! Nice one.'):'Not quite. The answer is "'+qzCur.a+'". Try another!';
+  qzS=ok?qzS+1:0;STT.qs=Math.max(STT.qs||0,qzS);saveP();var m=ok?(qzS>=3?'Correct! '+qzS+' in a row. You are on fire.':'Correct! Nice one.'):'Not quite. The answer is "'+qzCur.a+'". Try another!';
   setTimeout(function(){say('bot',m);robo(ok?'cheer':'hmm');speak(m)},300)});
 function act(q){var t=q.toLowerCase().trim();
   if(/\b(install|add to home|home screen|download the app)\b/.test(t)){
@@ -1003,7 +990,6 @@ function act(q){var t=q.toLowerCase().trim();
   if(/\b(dance|celebrate|party)\b/.test(t)){say('bot','Watch this!');robo('cheer');return true}
   if(/\bfree (course|class|lesson)s?\b/.test(t)){goTo('courses','the free courses',function(){ctab='free';drawCourses()});return true}
   if(/\bgames?\b|play something|i want to play|let me play/.test(t)){goTo('games','the games');return true}
-  if(/\banimal cards?\b|\bmy cards\b/.test(t)){goTo('cards','your animal cards');return true}
   var m=t.match(/^(?:please )?(?:open|go to|go|take me to|take me|show me|show|navigate to)\s+(?:the |my )?(.+)$/);
   if(m){for(var i=0;i<NAV.length;i++)if(NAV[i][0].test(m[1])){var v=NAV[i][1];goTo(v,NAV[i][2],v==='courses'?function(){ctab='paid';drawCourses()}:null);return true}}
   return false}
@@ -1469,7 +1455,7 @@ function mergeLocal(){
   if(INT&&INT.length){INT=INT.map(function(i){if(MGT[i]){ch=true;return MGT[i][0]}return i}).filter(uniq)}
   if(ch)saveP();
 }
-var CI={1:['webdesign'],2:['python','debug'],3:['digital'],4:['freelance'],5:['trading','crypto'],6:['aitool','prompt'],7:['risk'],11:['bba'],12:['hs','cyber'],14:['content','canva'],15:['ecom','network'],16:['finlit'],21:['french'],22:['chinese']};
+var CI={1:['p_team'],2:['p_python'],3:['p_dash'],4:['p_desk'],5:['trading','crypto'],6:['aitool','prompt'],7:['risk'],11:['p_plan'],12:['hs','cyber'],14:['p_design'],15:['p_shop'],16:['p_finance'],21:['french'],22:['chinese'],23:['p_health'],24:['p_circuit'],25:['p_pipes'],101:['p_study'],102:['p_finance'],103:['p_desk']};
 function cover(c,x){var im=CI[c.id];return '<div class="thumb tm'+(im?' hasimg':'')+(x||'')+'" style="'+(im?'':'background:'+c.bg)+'">'+(im?im.map(function(k){return '<i class="ci" style="background-image:var(--ci-'+k+')"></i>'}).join(''):'')+'<span>'+c.e+'</span></div>'}
 function tt(s){var p=s[0]==='@',t=s.replace(/^@/,'').split(/[:.]/)[0];t=p?'Practical: '+t:t;return t.length>46?t.slice(0,44)+'...':t}
 var VID={"1":[["j6Ule7GXaRs","Learn Web Design For Beginners - Full Course"],["SnxFkHqN1RA","Graphic Design Essentials: Free Course"]],"2":[["K5KVEU3aaeQ","Python Full Course for Beginners"],["yVl_G-F7m8c","Python Projects for Beginners - Master Problem-Solving"]],"3":[["PvpRYIl5oo0","Digital Marketing Full Course for Beginners"],["rWNLsoNoNbY","Full Affiliate Marketing Tutorial for Beginners"]],"4":[["sVVUTyV526E","How to Start Freelancing in 2026: The Ultimate Guide for Beginners"],["6a7Mol6pJ0M","How to Start Freelancing With No Experience (Beginner’s Guide)"]],"5":[["LmhLiVUzPFQ","The Best Stock Trading Course (For Beginners)"],["2dN2WmORaXI","Stock Market For Beginners (Full Course)"],["gt3JUbJPtPg","Cryptocurrency and Blockchain Explained in Plain English for Beginners"],["f-c9wI0Gz_c","Cryptocurrency for Beginners, Simply Explained"]],"6":[["1bKOfp5P8Ww","Prompt Engineering Course: ChatGPT Tutorial for Beginners"],["zLDyNkfjdMw","The Complete Beginner’s Guide To AI Prompting"]],"7":[["W8GawUJ4Vj0","How To Set Betting Limits To Avoid Risk"],["J8ElJZ3XYU0","Bankroll Management Basics Explained in 3 Minutes"]],"11":[["kWLgZmcSXco","Introduction to Business Administration"],["6QM0a8OwVmk","Business Management for Beginners (12 Minutes)"]],"12":[["osWorSTbpB4","The 7 Levels of Cybersecurity"],["2xljJIWUTFQ","What Is Cybersecurity? Viruses, Malware and Phishing Explained"]],"13":[["Vl0H-qTclOg","Microsoft Excel Tutorial for Beginners - Full Course"],["taPGd5Z1whQ","Excel for Beginners Full Course (1 Hour)"]],"14":[["jzWxBuvwuwQ","Master Canva in 15 Minutes: Canva Tutorial For Beginners"],["mJ-EvFPIdQY","Canva Tutorial for Beginners (Full Course)"]],"15":[["c7aNUEZ7uB0","How to Start An Ecommerce Business: Beginner Full Tutorial"],["toOt-LehmJA","Full Guide to Start an E-commerce Business"]],"16":[["Wq1f8hawUZc","Financial Literacy For Beginners 101"],["j2EWJcWlJzo","Financial Literacy Made Simple: Budget, Save, Manage Debt"]],"21":[["a04cC3KAE3M","Complete French Course for Beginners - Lesson 1"],["vxY3d7BNN2w","French Level 1: Complete Beginner Course to Start Speaking French"]],"22":[["gqRpkZRCR0o","Learn Mandarin Chinese in Just 3 Hours"],["1P92jUQPNL8","Chinese (Mandarin) Pinyin Course for Complete Beginners: Lesson 1"]]};
@@ -1576,55 +1562,28 @@ $('fplayer').addEventListener('click',function(e){
 });
 $('ctabs').addEventListener('click',function(e){var b=e.target.closest('[data-ct]');if(!b)return;ctab=b.dataset.ct;drawCourses();if(ctab==='free')bubble('Free courses need no payment. Pick one and start!',4000)});
 /* ===== learnOVA: 3D bot, celebrations, animal cards, avatars, games ===== */
-var CARDS=[],AV='',STT={},SP=null,MM=null,CELQ=[],CEL_T=0,CELO=null;
+var STT={},SP=null,CELQ=[],CEL_T=0,CELO=null;
 function cube(c,front){return '<div class="cu '+c+'"><span class="f fr">'+(front||'')+'</span><span class="f bk"></span><span class="f lf"></span><span class="f rt"></span><span class="f tp"></span><span class="f bt"></span></div>'}
 function bot3d(cls,scale){return '<div class="b3'+(cls||'')+'"'+(scale?' style="--s:'+scale+'"':'')+' aria-hidden="true"><div class="b3-bob"><div class="b3-rig">'+
   cube('b3-ant')+'<span class="b3-ball"></span>'+cube('b3-ear l')+cube('b3-ear r')+cube('b3-body')+cube('b3-arm l')+cube('b3-arm r')+cube('b3-foot l')+cube('b3-foot r')+
   cube('b3-head','<div class="scr"><div class="b3-eyem"><div class="b3-eyes"><i></i><i></i></div></div><div class="b3-mouth"></div></div>')+'</div></div></div>'}
-var CARDS_DEF=[
- {id:'crow',n:'Crow',e:'\uD83D\uDC26',sk:'Makes tools',r:'common',t:'Finish your first topic',f:'Crows make and use tools, and can solve puzzles with several steps.',p:function(s){return [s.tp,1]}},
- {id:'pigeon',n:'Pigeon',e:'\uD83D\uDD4A\uFE0F',sk:'Finds its way home',r:'common',t:'Watch your first video',f:'Pigeons find their way home over hundreds of kilometres, and can learn to tell a Monet from a Picasso.',p:function(s){return [s.vd,1]}},
- {id:'octopus',n:'Octopus',e:'\uD83D\uDC19',sk:'Solves puzzles',r:'common',t:'Finish 3 topics',f:'An octopus has about 500 million neurons. It can open jars and escape from tanks.',p:function(s){return [s.tp,3]}},
- {id:'elephant',n:'Elephant',e:'\uD83D\uDC18',sk:'Great memory',r:'rare',t:'Answer 3 quiz questions in a row with learnOVA',f:'Elephants remember friends and routes for many years. The oldest female leads the herd with her memory.',p:function(s){return [s.qs,3]}},
- {id:'dolphin',n:'Dolphin',e:'\uD83D\uDC2C',sk:'Whistle names',r:'rare',t:'Finish a free course',f:'Each dolphin has its own signature whistle, a bit like a name that friends call.',p:function(s){return [s.fc,1]}},
- {id:'bee',n:'Honeybee',e:'\uD83D\uDC1D',sk:'Counts and dances',r:'common',t:'Play 3 games',f:'Honeybees can learn to count small numbers, and dance to tell the hive where flowers are.',p:function(s){return [s.gp,3]}},
- {id:'chimp',n:'Chimpanzee',e:'\uD83D\uDC12',sk:'Termite fishing',r:'rare',t:'Score 8 or more in Brain Sprint',f:'Chimpanzees strip twigs and use them to fish termites out of mounds.',p:function(s){return [s.gb,8]}},
- {id:'dog',n:'Dog',e:'\uD83D\uDC15',sk:'Learns words',r:'common',t:'Open learnOVA on 3 different days',f:'Some dogs learn hundreds of words. A border collie named Chaser knew over 1,000 toy names.',p:function(s){return [s.days,3]}},
- {id:'parrot',n:'Parrot',e:'\uD83E\uDD9C',sk:'Talks and counts',r:'epic',t:'Finish all 3 free courses',f:'An African grey parrot named Alex learned about 100 words and could count small groups.',p:function(s){return [s.fc,3]}},
- {id:'rat',n:'Rat',e:'\uD83D\uDC00',sk:'Learns mazes',r:'epic',t:'Finish 10 topics',f:'Rats learn mazes fast, laugh when tickled, and will even free a trapped friend.',p:function(s){return [s.tp,10]}}];
-function cstat(){var tp=0,k;for(k in FP)tp+=(FP[k]||[]).length;for(k in DN)tp+=(DN[k]||[]).length;
-  return {tp:tp,vd:Object.keys(VW||{}).length,qs:STT.qs||0,fc:FREE.filter(function(c){return (FP[c.id]||[]).length>=c.topics.length}).length,gp:STT.gp||0,gb:STT.gb||0,days:(STT.days||[]).length}}
-function check(){var s=cstat(),n=[];CARDS_DEF.forEach(function(c){var p=c.p(s);if(CARDS.indexOf(c.id)<0&&p[0]>=p[1]){CARDS.push(c.id);n.push(c.id)}});if(n.length)saveP();return n}
-function cardOf(id){return CARDS_DEF.filter(function(c){return c.id===id})[0]}
-function cardHtml(c,got,s){var p=c.p(s||cstat()),pc=Math.min(100,Math.round(100*p[0]/p[1]));
-  return '<div class="acard '+(got?c.r:'lock')+'"><span class="rr">'+(got?c.r:'locked')+'</span><span class="ae">'+(got?c.e:'\uD83D\uDD12')+'</span><b>'+c.n+'</b><span class="sk">'+c.sk+'</span><span class="fa">'+(got?c.f:'How to earn: '+c.t)+'</span>'+(got?'':'<div class="cprog"><i style="width:'+pc+'%"></i></div><span class="fa">'+Math.min(p[0],p[1])+' of '+p[1]+'</span>')+'</div>'}
-function drawCards(){var s=cstat(),n=CARDS.length,T=CARDS_DEF.length;
-  $('cards').innerHTML='<button class="chip" data-go="home">Back</button><h1>Brainy Animal Cards</h1><p class="mute">Smart animals show how clever minds work. Complete tasks to collect every card.</p><div class="lesson"><b>'+n+' of '+T+' cards collected</b><div style="height:8px;background:#0a78cc22;border-radius:9px;overflow:hidden;margin-top:8px"><i style="display:block;height:100%;width:'+Math.round(100*n/T)+'%;background:#0a78cc"></i></div></div><div class="cgrid">'+
-  CARDS_DEF.map(function(c){return cardHtml(c,CARDS.indexOf(c.id)>-1,s)}).join('')+'</div><button class="btn" data-go="games">Play a game to earn more</button>'}
 /* celebration overlay with the 3D bot */
 function celebrate(o){if(CELO){CELQ.push(o);return}CELO=o;var el=$('cele');if(!el)return;clearTimeout(CEL_T);
-  var cs=(o.cards||[]).map(cardOf).filter(Boolean),h='<div class="cele-box" role="document"><div class="cele-stage">'+(o.level?bot3d(' spin cheer',2.5):'<div class="congrats-seal" aria-hidden="true">✓</div>')+'</div><h2>'+esc2(o.title)+'</h2><p>'+esc2(o.msg||'')+'</p>';
-  cs.forEach(function(c){h+='<div class="ncard">'+cardHtml(c,true)+'</div>'});
-  h+='<button class="btn" id="celeok">'+esc2(o.btn||'Keep going')+'</button>'+(cs.length?'<div style="height:8px"></div><button class="btn dark" id="celecards">See my cards</button>':'')+'</div>';
+  var h='<div class="cele-box" role="document"><div class="cele-stage">'+(o.level?bot3d(' spin cheer',2.5):'<div class="congrats-seal" aria-hidden="true">✓</div>')+'</div><h2>'+esc2(o.title)+'</h2><p>'+esc2(o.msg||'')+'</p>';
+  h+='<button class="btn" id="celeok">'+esc2(o.btn||'Keep going')+'</button>'+'</div>';
   var cf='',cl=['#33aefd','#f59e0b','#16a34a','#ec4899','#8b5cf6','#ef4444'];for(var i=0;i<42;i++)cf+='<i class="conf" style="left:'+Math.round(Math.random()*100)+'%;background:'+cl[i%cl.length]+';animation-duration:'+(2.4+Math.random()*2.2).toFixed(2)+'s;animation-delay:'+(Math.random()*.9).toFixed(2)+'s"></i>';
   el.innerHTML=cf+h;el.hidden=false;var b=$('celeok');if(b)b.focus();
-  try{if(o.level)robo('cheer');speak(o.say||((cs.length?'You earned the '+cs[0].n+' card. '+cs[0].f+' ':'')+(o.msg||o.title)))}catch(e){}
+  try{if(o.level)robo('cheer');speak(o.say||o.msg||o.title)}catch(e){}
   CEL_T=setTimeout(closeCele,20000)}
 function closeCele(){var el=$('cele');clearTimeout(CEL_T);try{SYN.cancel()}catch(e){}el.hidden=true;el.innerHTML='';var a=CELO&&CELO.after;CELO=null;if(a)a();if(CELQ.length)setTimeout(function(){celebrate(CELQ.shift())},250)}
-$('cele').addEventListener('click',function(e){var t=e.target;if(t.id==='celeok'||t===$('cele'))closeCele();else if(t.id==='celecards'){closeCele();go('cards')}});
+$('cele').addEventListener('click',function(e){var t=e.target;if(t.id==='celeok'||t===$('cele'))closeCele();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&CELO)closeCele()});
 var PRAISE=['Great job!','Well done!','Nice work!','Brilliant!','You are on a roll!','Keep it up!'];
-function topicDone(title,done,total,course){var all=done>=total,nc=check();
-  celebrate({title:all?'You finished the topics!':PRAISE[Math.floor(Math.random()*PRAISE.length)],msg:'You finished "'+title+'" in '+course+'. '+done+' of '+total+' topics complete'+(all?'. Amazing work!':'. Keep going!'),cards:nc})}
-function popCards(n,msg){if(n&&n.length)celebrate({title:'New animal card!',msg:msg||'You earned a brainy animal card.',cards:n})}
-/* avatars */
-var AVS=[['grad','\uD83C\uDF93','Graduate','#0a78cc'],['book','\uD83D\uDCDA','Bookworm','#7a3a8a'],['sci','\uD83D\uDD2C','Scientist','#0e8f7e'],['math','\uD83E\uDDEE','Mathematician','#c2410c'],['write','\u270F\uFE0F','Writer','#b45309'],['code','\uD83D\uDCBB','Coder','#334155'],['art','\uD83C\uDFA8','Artist','#be185d'],['globe','\uD83C\uDF0D','Explorer','#15803d'],['chem','\uD83E\uDDEA','Chemist','#6d28d9'],['trophy','\uD83C\uDFC6','Scholar','#a16207']];
-function AVO(){return AVS.filter(function(a){return a[0]===AV})[0]||null}
-function applyAv(){var a=AVO(),b=document.querySelector('.top .av');if(!b||!b.firstChild)return;b.firstChild.nodeValue=a?a[1]:((CN||'K').trim().charAt(0)||'K').toUpperCase();b.style.background=a?a[3]:''}
-var _dp=drawProfile;drawProfile=function(){_dp();var big=document.querySelector('#profile .center .av'),a=AVO();if(big&&a){big.textContent=a[1];big.style.background=a[3];big.style.fontSize='36px'}
-  var pn=$('pn');if(pn){var g=document.createElement('div');g.innerHTML='<div class="avlab">Choose your avatar</div><div class="avgrid">'+AVS.map(function(x){return '<button class="avpick'+(x[0]===AV?' on':'')+'" data-av="'+x[0]+'" style="background:'+x[3]+'" aria-label="Avatar '+x[2]+'" title="'+x[2]+'">'+x[1]+'</button>'}).join('')+'</div>';pn.parentNode.insertBefore(g,pn)}};
-document.addEventListener('click',function(e){var b=e.target.closest('[data-av]');if(!b)return;AV=b.dataset.av;saveP();applyAv();drawProfile();toast('Avatar updated')});
-function trackDay(){var d=new Date().toISOString().slice(0,10),a=STT.days||(STT.days=[]);if(a.indexOf(d)<0){a.push(d);if(a.length>60)a.shift();saveP()}applyAv();popCards(check(),'Welcome back! Coming back each day builds a strong memory.')}
+function topicDone(title,done,total,course){var all=done>=total;
+  celebrate({title:all?'You finished the topics!':PRAISE[Math.floor(Math.random()*PRAISE.length)],msg:'You finished "'+title+'" in '+course+'. '+done+' of '+total+' topics complete'+(all?'. Amazing work!':'. Keep going!')})}
+/* account button shows the learner's initial */
+function applyAv(){var b=document.querySelector('.top .av');if(!b||!b.firstChild)return;b.firstChild.nodeValue=((CN||'K').trim().charAt(0)||'K').toUpperCase();b.style.background=''}
+function trackDay(){applyAv()}
 /* games */
 var GQ=["What is 7 x 8?|56|54|63|49","What is 15% of 200?|30|20|35|15","What comes next: 2, 4, 8, 16?|32|24|30|20","How many sides does a hexagon have?|6|5|8|7","What is the square root of 81?|9|8|7|11","What is 100 divided by 4?|25|20|50|40",
 "Which planet is closest to the Sun?|Mercury|Venus|Mars|Earth","Which gas do plants take in to make food?|Carbon dioxide|Oxygen|Nitrogen|Helium","What is H2O?|Water|Salt|Oxygen|Sugar","About how many bones does an adult human have?|206|156|256|306","Which force pulls things toward the Earth?|Gravity|Magnetism|Friction|Sound","Which part of a cell holds the DNA?|Nucleus|Cell membrane|Ribosome",
@@ -1634,10 +1593,9 @@ var GQ=["What is 7 x 8?|56|54|63|49","What is 15% of 200?|30|20|35|15","What com
 "Testing yourself from memory is called...|Active recall|Highlighting|Rereading|Skimming","How long is a classic Pomodoro focus block?|25 minutes|10 minutes|60 minutes|45 minutes",
 "Which animal uses sticks to fish for termites?|Chimpanzee|Cow|Goldfish|Sheep","Which sea animal has about 500 million neurons?|Octopus|Starfish|Jellyfish|Sea urchin","Dolphin signature whistles work a bit like...|Names|Alarm clocks|Maps|Songs for sleep"];
 function drawGames(){var g=STT.gp||0;
-  $('games').innerHTML='<button class="chip" data-go="home">Back</button><h1>Play and learn</h1><p class="mute">Short education games. Finish them to win animal cards.</p>'+
+  $('games').innerHTML='<button class="chip" data-go="home">Back</button><h1>Play and learn</h1><p class="mute">Short education games to practise what you learn.</p>'+
   '<button class="gcard" data-g="sprint" style="width:100%;border:0;text-align:left;font-family:inherit;cursor:pointer"><span class="gi">\u26A1</span><span><h3>Brain Sprint</h3><p class="mute">10 quick questions on maths, science, English and the world. 12 seconds each.</p></span></button>'+
-  '<button class="gcard" data-g="mem" style="width:100%;border:0;text-align:left;font-family:inherit;cursor:pointer"><span class="gi">\uD83E\uDDE0</span><span><h3>Animal Memory Match</h3><p class="mute">Match each smart animal to its special skill.</p></span></button>'+
-  '<div class="lesson"><b>Your stats</b><br>Games played: '+g+' | Best Brain Sprint: '+(STT.gb||0)+' of 10 | Best memory match: '+(STT.mm?STT.mm+' moves':'not played yet')+'</div><button class="btn" data-go="cards">My animal cards ('+CARDS.length+' of '+CARDS_DEF.length+')</button>'}
+  '<div class="lesson"><b>Your stats</b><br>Games played: '+g+' | Best Brain Sprint: '+(STT.gb||0)+' of 10</div>'}
 function stopGames(){if(SP)clearInterval(SP.tm)}
 function startSprint(){var pq=qzPool().filter(function(s){return s.split('|').length>=3&&s.length<150}),k=pq.length>=3?3:0,q=shuf(GQ.slice()).slice(0,10-k).concat(shuf(pq).slice(0,k));
   q=shuf(q).map(function(s){var a=s.split('|');return {t:a[0],a:a[1],o:shuf(a.slice(1))}});SP={q:q,i:0,sc:0,left:12,lock:false,tm:0};sprintQ()}
@@ -1647,23 +1605,13 @@ function sprintQ(){var q=SP.q[SP.i];$('games').innerHTML='<div class="gstat"><sp
 function sprintA(i){if(!SP||SP.lock)return;SP.lock=true;clearInterval(SP.tm);var q=SP.q[SP.i],ok=i>=0&&q.o[i]===q.a;if(ok)SP.sc++;
   Array.prototype.forEach.call(document.querySelectorAll('#games .gopt'),function(b,x){if(q.o[x]===q.a)b.classList.add('ok');else if(x===i)b.classList.add('no')});
   robo(ok?'cheer':'hmm');setTimeout(function(){if(!SP)return;SP.i++;if(SP.i<SP.q.length)sprintQ();else sprintEnd()},950)}
-function sprintEnd(){var s=SP.sc;STT.gp=(STT.gp||0)+1;STT.gb=Math.max(STT.gb||0,s);var nc=check();saveP();
+function sprintEnd(){var s=SP.sc;STT.gp=(STT.gp||0)+1;STT.gb=Math.max(STT.gb||0,s);saveP();
   var m=s>=8?'Superb! You are a star.':(s>=5?'Good work. Try again to beat your score.':'Nice try. Practice makes you faster.');
   $('games').innerHTML='<div class="center" style="padding:10px 0"><div style="display:flex;justify-content:center;height:150px">'+bot3d(' cheer',1.8)+'</div><h1>'+s+' of '+SP.q.length+'</h1><p>'+m+'</p></div><button class="btn" data-g="sprint">Play again</button><div style="height:10px"></div><button class="btn dark" data-gh="1">Back to games</button>';
-  try{speak(m)}catch(e){}if(nc.length)setTimeout(function(){popCards(nc,'You earned this card by playing.')},900)}
-function startMem(){var pr=shuf(CARDS_DEF.slice()).slice(0,6),t=[];pr.forEach(function(c){t.push({k:c.id,h:c.e,em:1});t.push({k:c.id,h:c.sk})});t=shuf(t);MM={t:t,open:[],moves:0,done:0,lock:false};
-  $('games').innerHTML='<div class="gstat"><span>Match the animal to its skill</span><span id="mmv">Moves 0</span></div><div class="mgrid">'+t.map(function(x,i){return '<button class="mt" data-mt="'+i+'" aria-label="Memory card '+(i+1)+'"><span class="mi"><span class="mf">?</span><span class="mb'+(x.em?' em':'')+'">'+x.h+'</span></span></button>'}).join('')+'</div><button class="chip" data-gh="1">Quit</button>'}
-function memTap(el){if(!MM||MM.lock||el.classList.contains('on')||el.classList.contains('done'))return;var i=+el.dataset.mt;el.classList.add('on');MM.open.push(i);
-  if(MM.open.length<2)return;MM.moves++;$('mmv').textContent='Moves '+MM.moves;var a=MM.open[0],b=MM.open[1],ea=el.parentNode.children[a],eb=el.parentNode.children[b];
-  if(MM.t[a].k===MM.t[b].k){[ea,eb].forEach(function(x){x.classList.remove('on');x.classList.add('done')});MM.open=[];MM.done++;robo('cheer');if(MM.done===6)setTimeout(memEnd,700)}
-  else{MM.lock=true;setTimeout(function(){[ea,eb].forEach(function(x){x.classList.remove('on')});MM.open=[];MM.lock=false},800)}}
-function memEnd(){var mv=MM.moves,st=mv<=10?3:(mv<=14?2:1);STT.gp=(STT.gp||0)+1;STT.mm=STT.mm?Math.min(STT.mm,mv):mv;var nc=check();saveP();
-  var m='You matched all 6 pairs in '+mv+' moves. '+new Array(st+1).join('\u2605')+' Good memory!';
-  $('games').innerHTML='<div class="center" style="padding:10px 0"><div style="display:flex;justify-content:center;height:150px">'+bot3d(' cheer',1.8)+'</div><h1>Well done!</h1><p>'+m+'</p></div><button class="btn" data-g="mem">Play again</button><div style="height:10px"></div><button class="btn dark" data-gh="1">Back to games</button>';
-  try{speak('You matched all pairs in '+mv+' moves. Good memory!')}catch(e){}if(nc.length)setTimeout(function(){popCards(nc,'You earned this card by playing.')},900)}
+  try{speak(m)}catch(e){}}
 $('games').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(d.g==='sprint')startSprint();else if(d.g==='mem')startMem();else if(d.gh){stopGames();SP=null;MM=null;drawGames()}else if(d.ga!==undefined)sprintA(+d.ga);else if(d.mt!==undefined)memTap(b)});
-var _go=go;go=function(v){stopGames();_go(v);if(v==='games'){SP=null;MM=null;drawGames()}if(v==='cards')drawCards()};
+  if(d.g==='sprint')startSprint();else if(d.gh){stopGames();SP=null;drawGames()}else if(d.ga!==undefined)sprintA(+d.ga)});
+var _go=go;go=function(v){stopGames();_go(v);if(v==='games'){SP=null;drawGames()}};
 (function(){var r=$('robot');if(r)r.innerHTML=bot3d('',.95)})();
 
 var qs="";
@@ -1783,7 +1731,7 @@ $("rtrack").onclick=function(){$("rlisthead").scrollIntoView({behavior:"smooth",
   if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){})});
 })();
 var DB=null,UID=null,CODE='',PR=null;
-function saveP(){if(!DB||!PR)return;DB.doc('data/users/'+UID+'/profile').set({owned:owned,prog:prog,fp:FP,av:AV,cards:CARDS,stt:STT,dn:DN,pra:PRA,nt:NT,int:INT,dly:DLY,set:ST,name:CN,bal:bal,claimed:PR.claimed||0,used:PR.used||'',code:CODE}).catch(function(){})}
+function saveP(){if(!DB||!PR)return;DB.doc('data/users/'+UID+'/profile').set({owned:owned,prog:prog,fp:FP,stt:STT,dn:DN,pra:PRA,nt:NT,int:INT,dly:DLY,set:ST,name:CN,bal:bal,claimed:PR.claimed||0,used:PR.used||'',code:CODE}).catch(function(){})}
 function drawR(n,docs,bought){bought=bought||0;$('nref').textContent=n;$('rcount').textContent=n;$('eref').textContent='$'+bought;document.querySelector('#refer .list').innerHTML=n?docs.map(function(d,i){var ok=d.bought!==false&&(d.bought||!window.LNAPI);return '<div class="row"><div><b>Friend '+(i+1)+'</b><span>'+(ok?'Bought a course with your code':'Joined. You earn $1 when they buy a course')+'</span></div><div class="tag '+(ok?'ok':'wait')+'">'+(ok?'+$1':'Waiting')+'</div></div>'}).join(''):'<div class="row"><span>No referrals yet. Share your code and earn $1 when a friend buys a course.</span></div>'}
 async function sync(){$('code').textContent=CODE;paintLink();if(window.LNAPI){try{var rf=await window.LNAPI('/api/referrals',{});showBal();drawR(rf.joined,rf.list,rf.bought)}catch(e){drawR(0,[])}return}var q=await DB.collection('refs/'+CODE+'/uses').get(),n=q.size;if(n>(PR.claimed||0)){bal+=n-(PR.claimed||0);PR.claimed=n;saveP()}showBal();drawR(n,q.docs,n)}
 drawR(0,[]);
@@ -1799,7 +1747,7 @@ $('rbtn').onclick=async function(){
   var U=await claude.use('user'),d=await claude.use('db');if(!U||!d)return;
   UID=await U.id();if(!UID)return;DB=d;
   var s=await DB.doc('data/users/'+UID+'/profile').get(),p=s.exists?s.data():{};
-  PR={claimed:p.claimed||0,used:p.used||''};owned=p.owned||[];prog=p.prog||{};DN=p.dn||{};PRA=p.pra||{};CN=p.name||'';NT=p.nt||{};FP=p.fp||{};AV=p.av||'';CARDS=p.cards||[];STT=p.stt||{};setTimeout(trackDay,2500);INT=p.int;DLY=p.dly||{};mergeLocal();if(p.set){ST=Object.assign(ST,p.set);applySettings();try{localStorage.setItem('ln_settings',JSON.stringify(ST))}catch(e){}}try{var rs=await DB.doc('reviews/'+UID).get();RV=rs.exists?rs.data():{}}catch(x){}if(typeof p.bal==='number')bal=p.bal;
+  PR={claimed:p.claimed||0,used:p.used||''};owned=p.owned||[];prog=p.prog||{};DN=p.dn||{};PRA=p.pra||{};CN=p.name||'';NT=p.nt||{};FP=p.fp||{};STT=p.stt||{};setTimeout(trackDay,2500);INT=p.int;DLY=p.dly||{};mergeLocal();if(p.set){ST=Object.assign(ST,p.set);applySettings();try{localStorage.setItem('ln_settings',JSON.stringify(ST))}catch(e){}}try{var rs=await DB.doc('reviews/'+UID).get();RV=rs.exists?rs.data():{}}catch(x){}if(typeof p.bal==='number')bal=p.bal;
   CODE=p.code;if(!CODE){CODE='LN-'+Math.random().toString(36).slice(2,8).toUpperCase();await DB.doc('codes/'+CODE).set({owner:UID})}
   saveP();await sync();drawCourses();drawCart();drawHome();welcomeOnce();
 }catch(x){}})();
