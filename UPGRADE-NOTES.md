@@ -1,0 +1,68 @@
+# learnOVA interactive learner upgrade
+
+## Included changes
+
+- Home greeting uses a solid blue background, without a greeting image.
+- Home includes “Follow us on Instagram”. The live button opens the owner-provided @learnova_africa profile. Instagram tracking parameters have been removed.
+- Rounded, shaded humanoid robot artwork replaces the cube/box robot. It is lightweight animated SVG with a 3D-style appearance, not a WebGL 3D model.
+- Topic completions show a congratulations card with a checkmark and optional earned animal cards, without a robot. Passed course levels celebrate with the humanoid robot.
+- Profile includes About us and a dedicated “Chat with learnOVA bot” action; the chat fills the desktop or mobile screen.
+- The existing offline bot retains jokes, quizzes and app actions, and now answers matching questions from the installed lesson library. It is not a general-purpose online AI service and no AI subscription or key is required.
+- Eight original esports-mascot style avatars (wolf, snake, lion, tiger, fox, bear, eagle, panther): bold black outline with light rim, cel-shaded fur, angry slanted eyes with glowing blue irises and fangs. Legacy avatar selections remain readable and fall back to wolf until changed.
+- Six new collectible wild-animal cards, with local illustrated animal portraits on earned cards.
+- Two additional games: Knowledge Safari and Math Quest. All four games have Beginner, Normal and Advanced difficulty settings. The new games have 225 independently authored question entries, including explanations, source/further-reading links and random ten-question rounds.
+- Brain Sprint time allowance: 25 seconds for Beginner, 18 for Normal, 12 for Advanced. Animal Memory Match: 4, 6 or 8 pairs respectively.
+- Health & Wellbeing, Electrical Fundamentals and Plumbing Fundamentals added as paid courses, each $15 including four levels. There are 18 paid courses in total. Health and trade courses are educational awareness/theory, not clinical qualifications or trade licences.
+- Each new course includes 20 authored core topics, supervised/paper practical activities at every level, five test questions per level, and local labelled learning diagrams. Existing and free-course topic views also include concept illustrations.
+- Missing image assets in the supplied archive have been replaced with local vector illustrations. The certificate has a local learnOVA team signature/wordmark asset, a reserved signature region and a fallback. This is an institutional signature, not a fabricated signature of an individual.
+- Service-worker version refreshed to pick up the new resources.
+- Existing authentication, merchant payments, wallet, referrals, community, administration, portfolio and course-progress features retained.
+
+## Instagram channel — active
+
+The Home “Follow us on Instagram” button now opens the owner-provided **@learnova_africa** profile. No environment setup is needed. The shared tracking query was removed, leaving the clean profile address.
+
+`INSTAGRAM_URL` remains an optional deployment override. HTTPS Instagram profile addresses are validated and tracking parameters are stripped before publishing.
+
+Verification: public configuration returns the correct account; the Home button is enabled, shows @learnova_africa and opens a new tab with safe external-link attributes. No page JavaScript errors were observed. Instagram's external availability was not checked.
+
+## Deployment and data
+
+Use Node.js 18 or newer; the provided Dockerfile uses Node.js 22. Docker sets the public service bind address. Non-Docker deployment should set `HOST=0.0.0.0` as required by the host. Local runs default to loopback.
+
+Keep the existing storage and payment environment settings described in README.md. Back up the deployed database before replacing application files. Do not overwrite a live database with the sample/original `data/db.json` from this archive. Existing uploaded data has been preserved; do not commit production account/session data to a public repository.
+
+Prices for the three new courses are provisional $15 values, consistent between the frontend and server. If you change a price, update both the course JSON and the server price list.
+
+## Verification
+
+- 140 existing backend smoke-test assertions passed on Node.js 22.
+- 29 browser checks passed, including course structure, question-bank validity, animal selection, Instagram configuration, full-screen chat, game scoring, topic/level celebration separation, certificate signature loading, image loading and mobile overflow.
+- No uncaught browser JavaScript errors were observed in those checks.
+- Desktop screenshots used 1440px wide; mobile used 390px wide. Visual review was performed on ten views, with a follow-up for the revised Home grid and certificate text.
+- Live financial transfers, production hosting, Instagram external availability, clinical accuracy review by a clinician and trade curriculum review by licensed professionals were not performed. The app does not present the awareness courses as professional credentials.
+
+The preview uses a test learner; it does not expose production credentials and does not demonstrate real payments. The earlier preview predates Instagram activation; the updated ZIP includes the active link.
+
+## Reference-image branding update
+
+- Animal collection now uses perforated passport-stamp cards inspired by the supplied screenshot: yellow/gold collected stamps, dark grey locked stamps, a framed illustration, uppercase animal names and rarity/status text. Milestones, facts and progress remain available in expandable details.
+- The supplied graduation-cap/checkmark learnOVA logo is now used in the Home header, desktop sidebar, sign-in, install cards and certificates.
+- Installed-app, maskable and Apple touch icons use the same logo on the reference sky-blue background. The original aspect ratio is retained.
+- The animal collection remains an animal-based learning reward system, not a travel/currency passport.
+
+## Supplied-logo and Animal Passport revision
+
+- Supplied cap/checkmark learnOVA artwork replaces the app wordmark in Home, navigation, sign-in and certificate branding. App icons and installable-app metadata updated.
+- Animal Passport cards now use perforated stamp edges, yellow collected states and grey locked states, uppercase animal names/status labels, animal portraits and expandable facts. All 16 existing collectibles retained.
+- Desktop and 390-pixel mobile checks passed: no horizontal page overflow, intact Instagram account link, working expandable card facts, correctly loaded certificate logo/signature, correctly sized icons and no browser JavaScript errors.
+- Original application data retained. Temporary browser-test databases and verification artifacts are not included.
+
+## Interactive courses, cart and Instagram spotlight
+
+- The Instagram block on Home is now a full-width gradient spotlight with the Instagram glyph, community wording and a prominent "Follow on Instagram" button. It still opens the live @learnova_africa profile.
+- Courses are presented as interactive storefront cards: category and status badges, four clickable level previews, an expandable "Peek inside" panel showing real lesson titles, progress bars for owned courses, hover lift and clear pricing. Search, category filters, grid/list views, and an "Explore all / My learning" switch are included.
+- The cart is now a two-column order page: illustrated course rows, per-item removal, a course preview shortcut, live subtotal, referral saving, wallet balance and a disabled-until-valid purchase button. Empty states are actionable.
+- After a successful server purchase, the learner is returned to the catalog with a confirmation banner. Newly bought courses appear first, ordered newest to oldest from the saved ownership record, and remain first after reloads. Unpaid or failed purchases never grant access.
+- All 18 paid courses and 3 free courses retained. Existing wallet, referral, ownership and course-progress data are unchanged.
+- Verified at 1440 px and 390 px: no horizontal overflow, exact referral maths, failed-payment cart retention, purchase ordering after reload, and no browser JavaScript errors. The complete backend smoke suite passes.
