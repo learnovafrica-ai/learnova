@@ -430,10 +430,13 @@ h1,h2,h3{letter-spacing:-.02em}
 <section class="view on" id="home">
   <div class="top"><button class="av" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu" style="cursor:pointer;color:inherit;font-family:inherit;font-size:16px;font-weight:800">K<span class="abadge" id="abadge" aria-hidden="true"></span></button><span class="ig-word" role="img" aria-label="learnOVA">learnOVA</span><button class="wpill" id="walbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Learning wallet menu"><span>Learning wallet</span><b id="bal">$60.00</b></button></div>
   <div class="hh" id="hhero">
+    <div class="hh-top"><button type="button" class="hh-chip" id="hstreak" data-go="daily">Start a streak today</button><button type="button" class="hh-chip hh-tipbtn" id="htip" aria-controls="htipline">&#128161; Tip</button></div>
     <h2 id="hgreet">Welcome back</h2><p id="hp">Buy a course to start learning</p>
-    <div class="bar"><i id="prog"></i></div>
-    <div style="height:12px"></div>
+    <div class="hh-steps" id="hsteps" role="group" aria-label="Your level path" hidden></div>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
     <button class="btn" id="hb">Browse courses</button>
+    <p class="hh-tipline" id="htipline" role="status" hidden></p>
+    <div class="hh-quick" id="hquick"></div>
   </div>
   <div class="pcard" id="learn"></div>
   <div id="dcard"></div>
@@ -1019,7 +1022,7 @@ function showTip(){if(chatOpen)return;var b=$('rbub'),r=$('robot'),w=$('botwrap'
   if(r.classList.contains('go')){setTimeout(showTip,3500);return}
   var y=r.offsetTop;b.textContent=tipTxt();b.style.left=Math.max(0,Math.min(w-190,r.offsetLeft-60))+'px';b.style.top=(y>120?y-70:y+82)+'px';b.style.display='block';hold=Date.now()+7000;setTimeout(function(){b.style.display='none'},6500)}
 function wander(){
-  if(chatOpen||asleep||RM||!ST.roam||ST.motion==='reduce'||Date.now()<hold)return;var r=$('robot'),wr=$('botwrap'),x=Math.round(Math.random()*Math.max(0,wr.clientWidth-70)),y=Math.round(70+Math.random()*Math.max(0,wr.clientHeight-260));
+  if(chatOpen||asleep||RM||!ST.roam||ST.motion==='reduce'||Date.now()<hold)return;if(window.flyRoam&&window.flyRoam())return;var r=$('robot'),wr=$('botwrap'),x=Math.round(Math.random()*Math.max(0,wr.clientWidth-70)),y=Math.round(70+Math.random()*Math.max(0,wr.clientHeight-260));
   r.classList.add('go');r.style.left=x+'px';r.style.top=y+'px';setTimeout(function(){r.classList.remove('go')},3400);
 }
 var hold=0,VOICE=true,SYN=window.speechSynthesis;
@@ -1070,7 +1073,7 @@ function welcomeOnce(){
   bubble(g+(n?', '+n:'')+'! Welcome to learnOVA. Tap me to chat.',8000);
   speak(msg,function(){if(armed)return;armed=true;document.addEventListener('pointerdown',function(){speak(msg)},{once:true})});
 }
-document.addEventListener('pointermove',function(e){var el=$('robot'),rg=el.querySelector('.b3-rig'),em=el.querySelector('.b3-eyem');if(!rg||asleep)return;var r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.max(1,Math.hypot(dx,dy)),k=Math.min(1,d/220);rg.style.setProperty('--ry',(-24+dx/d*k*40).toFixed(1)+'deg');rg.style.setProperty('--rx',(-8-dy/d*k*22).toFixed(1)+'deg');if(em)em.style.transform='translate('+(dx/d*k*2.4).toFixed(2)+'px,'+(dy/d*k*2).toFixed(2)+'px)'});
+document.addEventListener('pointermove',function(e){var el=$('robot'),rg=el.querySelector('.b3-rig'),em=el.querySelector('.b3-eyem');if(!rg||asleep||window.FLYING)return;var r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.max(1,Math.hypot(dx,dy)),k=Math.min(1,d/220);rg.style.setProperty('--ry',(-24+dx/d*k*40).toFixed(1)+'deg');rg.style.setProperty('--rx',(-8-dy/d*k*22).toFixed(1)+'deg');if(em)em.style.transform='translate('+(dx/d*k*2.4).toFixed(2)+'px,'+(dy/d*k*2).toFixed(2)+'px)'});
 (function(){var r=$('robot'),sx,sy,ox,oy,mv=false,down=false;
   r.addEventListener('pointerdown',function(e){down=true;mv=false;sx=e.clientX;sy=e.clientY;ox=r.offsetLeft;oy=r.offsetTop;try{r.setPointerCapture(e.pointerId)}catch(x){}});
   r.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<6)return;mv=true;r.style.transition='none';var wr=$('botwrap');r.style.left=Math.max(0,Math.min(wr.clientWidth-64,ox+dx))+'px';r.style.top=Math.max(0,Math.min(wr.clientHeight-76,oy+dy))+'px';hold=Date.now()+6000});
@@ -1488,7 +1491,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeVid()})
 function outline(c,L,p){var dn=DN[cur.id+':'+cur.lv]||[],pas=cur.lv<p,all=pas||dn.length>=L.length,h='<div class="lesson"><b>Level '+(cur.lv+1)+': '+LV[cur.lv]+'</b><br>Course outline: '+(pas?L.length:Math.min(dn.length,L.length))+' of '+L.length+' topics complete. All topics are needed to unlock the level test.<div class="bar"><i style="width:'+Math.round(100*(pas?L.length:Math.min(dn.length,L.length))/L.length)+'%"></i></div></div>';
   h+=L.map(function(s,i){var ok=pas||dn.indexOf(i)>-1;return '<button class="opt'+(ok?' on':'')+'" data-pn2="'+i+'">'+(i+1)+'. '+tt(s)+(ok?' (done)':'')+'</button>'}).join('');
   return h+'<div style="height:12px"></div><button class="btn dark" data-ws="1">Download level worksheet</button><div style="height:10px"></div><button class="btn" data-pt="1"'+(all?'':' disabled style="opacity:.45"')+'>'+(all?'Take the level test':'Finish all topics to unlock the test')+'</button>'}
-var owned=[],prog={},cur=null,DN={},PRA={},CN='',RV={},NT={};
+var owned=[],prog={},cur=null,DN={},PRA={},CN='',AV='',RV={},NT={};
 function openC(id){cur={id:id,lv:Math.min(prog[id]||0,3),m:(prog[id]||0)>3?'c':'o'};go('player');drawP()}
 function shuf(a){return a.sort(function(){return Math.random()-.5})}
 function drawP(){
@@ -1735,7 +1738,7 @@ $("rtrack").onclick=function(){$("rlisthead").scrollIntoView({behavior:"smooth",
   if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){})});
 })();
 var DB=null,UID=null,CODE='',PR=null;
-function saveP(){if(!DB||!PR)return;DB.doc('data/users/'+UID+'/profile').set({owned:owned,prog:prog,fp:FP,stt:STT,dn:DN,pra:PRA,nt:NT,int:INT,dly:DLY,set:ST,name:CN,bal:bal,claimed:PR.claimed||0,used:PR.used||'',code:CODE}).catch(function(){})}
+function saveP(){if(!DB||!PR)return;DB.doc('data/users/'+UID+'/profile').set({owned:owned,prog:prog,fp:FP,stt:STT,dn:DN,pra:PRA,nt:NT,int:INT,dly:DLY,set:ST,name:CN,av:AV,bal:bal,claimed:PR.claimed||0,used:PR.used||'',code:CODE}).catch(function(){})}
 function drawR(n,docs,bought){bought=bought||0;$('nref').textContent=n;$('rcount').textContent=n;$('eref').textContent='$'+bought;document.querySelector('#refer .list').innerHTML=n?docs.map(function(d,i){var ok=d.bought!==false&&(d.bought||!window.LNAPI);return '<div class="row"><div><b>Friend '+(i+1)+'</b><span>'+(ok?'Bought a course with your code':'Joined. You earn $1 when they buy a course')+'</span></div><div class="tag '+(ok?'ok':'wait')+'">'+(ok?'+$1':'Waiting')+'</div></div>'}).join(''):'<div class="row"><span>No referrals yet. Share your code and earn $1 when a friend buys a course.</span></div>'}
 async function sync(){$('code').textContent=CODE;paintLink();if(window.LNAPI){try{var rf=await window.LNAPI('/api/referrals',{});showBal();drawR(rf.joined,rf.list,rf.bought)}catch(e){drawR(0,[])}return}var q=await DB.collection('refs/'+CODE+'/uses').get(),n=q.size;if(n>(PR.claimed||0)){bal+=n-(PR.claimed||0);PR.claimed=n;saveP()}showBal();drawR(n,q.docs,n)}
 drawR(0,[]);
@@ -1751,7 +1754,7 @@ $('rbtn').onclick=async function(){
   var U=await claude.use('user'),d=await claude.use('db');if(!U||!d)return;
   UID=await U.id();if(!UID)return;DB=d;
   var s=await DB.doc('data/users/'+UID+'/profile').get(),p=s.exists?s.data():{};
-  PR={claimed:p.claimed||0,used:p.used||''};owned=p.owned||[];prog=p.prog||{};DN=p.dn||{};PRA=p.pra||{};CN=p.name||'';NT=p.nt||{};FP=p.fp||{};STT=p.stt||{};setTimeout(trackDay,2500);INT=p.int;DLY=p.dly||{};mergeLocal();if(p.set){ST=Object.assign(ST,p.set);applySettings();try{localStorage.setItem('ln_settings',JSON.stringify(ST))}catch(e){}}try{var rs=await DB.doc('reviews/'+UID).get();RV=rs.exists?rs.data():{}}catch(x){}if(typeof p.bal==='number')bal=p.bal;
+  PR={claimed:p.claimed||0,used:p.used||''};owned=p.owned||[];prog=p.prog||{};DN=p.dn||{};PRA=p.pra||{};CN=p.name||'';AV=p.av||'';NT=p.nt||{};FP=p.fp||{};STT=p.stt||{};setTimeout(trackDay,2500);INT=p.int;DLY=p.dly||{};mergeLocal();if(p.set){ST=Object.assign(ST,p.set);applySettings();try{localStorage.setItem('ln_settings',JSON.stringify(ST))}catch(e){}}try{var rs=await DB.doc('reviews/'+UID).get();RV=rs.exists?rs.data():{}}catch(x){}if(typeof p.bal==='number')bal=p.bal;
   CODE=p.code;if(!CODE){CODE='LN-'+Math.random().toString(36).slice(2,8).toUpperCase();await DB.doc('codes/'+CODE).set({owner:UID})}
   saveP();await sync();drawCourses();drawCart();drawHome();welcomeOnce();
 }catch(x){}})();
