@@ -87,3 +87,11 @@ The preview uses a test learner; it does not expose production credentials and d
 Psychology (28), Political Science (29), Data Science (30), Agricultural Science (31), Agribusiness (32), Civil Engineering (33).
 Each has 4 levels x 5 lessons with a quiz question per lesson, topic diagrams in public/img/topics, slots in topic-images.json,
 prices in server.js PRICES, new category chips (Social Science, Data, Agriculture, Engineering) in enhancements.js, and service worker bumped to v7.
+
+## Videos and 10 topics per level for the newer courses
+- Courses 23, 24, 25, 26, 28, 29, 30, 31, 32 and 33 now have **10 topics per level** (40 per course, plus the practical activity). The five new topics at each level are added after the existing ones, so saved progress and existing topic diagrams are unchanged. In course 26 the level 4 case study stays last.
+- Each level test now has 10 questions (one per topic). The existing rule still applies: every answer must be right to unlock the next level.
+- Videos: the courses without any now have 2 or 3 each in the `VID` table in `public/index.html` (the same "Watch and learn" list and in-app player the older courses use). Course 26 already had its videos. Titles were taken from YouTube search listings; whether a given uploader allows embedding could not be tested from the build environment. The player already has an "Open on YouTube" fallback.
+- 220 new topic diagrams in `public/img/topics/` (this includes course 26, which had none). `illustrate()` in `public/enhancements.js` now covers topics 1 to 10 instead of 1 to 5. New slots were added to `public/topic-images.json`.
+- Service worker bumped to `learnova-v8`.
+- Source text: `tools/more-topics-a.js` and `tools/more-topics-b.js`; `node tools/extend-courses.js` applies them (safe to re-run).
