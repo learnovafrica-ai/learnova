@@ -75,3 +75,15 @@ The preview uses a test learner; it does not expose production credentials and d
 - The community photo appears in the profile "About us" panel.
 - Confirm you hold the rights to the supplied photos and add credits in `topic-images.json` if their licences require attribution.
 - `.gitignore` added (node_modules, data).
+
+## Added: Spanish and three more free courses
+
+- **Master Spanish** (course id 27, $18, Languages): 4 levels, each with 5 lessons, a speaking/writing practical and 4 test questions. Price is set in the course list in `index.html` and in `PRICES` in `server.js`; keep them matching.
+- **Free courses** IT Basics (104), Business Basics (105) and Economics Basics (106), 6 topics each, in `FREE` in `index.html`. Topics with a verified YouTube video show it; the others show a "Search YouTube" link. To pin a specific video, add `v:["VIDEO_ID","Title"]` to that topic.
+- Course names added to `admin.html` and `portfolio.html`; service worker bumped to `learnova-v6`.
+- Source text for the new courses is in `tools/spanish-course.js` and `tools/free-courses.js`.
+
+## Courses 28-33 added
+Psychology (28), Political Science (29), Data Science (30), Agricultural Science (31), Agribusiness (32), Civil Engineering (33).
+Each has 4 levels x 5 lessons with a quiz question per lesson, topic diagrams in public/img/topics, slots in topic-images.json,
+prices in server.js PRICES, new category chips (Social Science, Data, Agriculture, Engineering) in enhancements.js, and service worker bumped to v7.

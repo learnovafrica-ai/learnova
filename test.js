@@ -1,7 +1,7 @@
 // Smoke tests for the backend: npm test (starts its own server on port 3200, no data is kept).
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
 const PORT=3200,DATA=path.join(__dirname,'data','ln-test-'+Date.now()+'.json');
-const srv=spawn('node',['server.js'],{env:{...process.env,PORT,DATA_FILE:DATA,ADMIN_EMAIL:'boss@x.co',MIN_PAYOUT:'1',AUTO_RELEASE_DAYS:'0.00004'},stdio:'ignore'});
+const srv=spawn('node',['server.js'],{env:{...process.env,PORT,DATA_FILE:DATA,ADMIN_EMAIL:'boss@x.co',MIN_PAYOUT:'1',AUTO_RELEASE_DAYS:'0.00004',MERCHANT_DAY_MS:'400',MERCHANT_RETRY_MS:'400'},stdio:'ignore'});
 const api=async(p,b,t)=>{const r=await fetch('http://localhost:'+PORT+'/api/'+p,{method:'POST',headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:JSON.stringify(b||{})});return {s:r.status,j:await r.json()}};
 let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
 (async()=>{
@@ -276,6 +276,44 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   ok('chat rooms are combined and the old room disappears',(await a2('c/room',{group:6})).j.msgs.map(m=>m.text).join()==='old prompt room,old ai room');
   ok('retired courses can no longer be bought',(await a2('buy',{ids:[8]})).s===400&&(await a2('buy',{ids:[17]})).s===400);
   srv2.kill();fs.rmSync(DATA2,{force:true});
+  // ---- become a merchant: training, final test, application, admin approval
+  {
+    const src=fs.readFileSync(path.join(__dirname,'server.js'),'utf8'),good={};
+    for(const m of src.matchAll(/\{id:'(q\d+)',q:'[^']*',o:\['([^']*)'/g))good[m[1]]=m[2];
+    const cand=(await api('signup',{email:'cand@x.co',password:'secret1'})).j,tk=cand.token;
+    ok('no application before starting',(await api('mapp/status',{},tk)).j.state==='none');
+    ok('cannot read lessons before starting',(await api('mapp/read',{id:'1a'},tk)).s===400);
+    await api('mapp/start',{},tk);
+    let st=(await api('mapp/status',{},tk)).j;
+    ok('day 1 is open and day 3 is locked',st.days[0].unlocked&&!st.days[2].unlocked&&st.days[2].lessons[0].x==='');
+    ok('cannot read a locked lesson',(await api('mapp/read',{id:'3a'},tk)).s===400);
+    ok('final test is locked at the start',(await api('mapp/test',{},tk)).s===400);
+    await new Promise(r=>setTimeout(r,1300));
+    for(const id of ['1a','1b','1c','1d','2a','2b','2c','3a','3b','3c'])await api('mapp/read',{id},tk);
+    st=(await api('mapp/status',{},tk)).j;
+    ok('after 3 days and all lessons the test opens',st.canTest===true);
+    let tst=(await api('mapp/test',{},tk)).j;
+    ok('test has 12 questions and never reveals answers',tst.questions.length===12&&!JSON.stringify(tst).includes('"a":'));
+    const app={name:'Kofi Mensah',country:'Ghana, Accra',phone:'0240000000',payment:'MTN MoMo and Telecel Cash',hours:'8am to 8pm',why:'I already help friends send and receive money and want to do it properly for learners.',scenario:'I check my own account and statement, ask for the reference, tell the admin, and never release value until I see the money.'};
+    ok('incomplete application is refused',(await api('mapp/submit',{answers:{},app:{...app,why:'short'},agree:true},tk)).s===400);
+    const bad={};tst.questions.forEach(q=>bad[q.id]=q.o.find(o=>o!==good[q.id]));
+    let rs=(await api('mapp/submit',{answers:bad,app,agree:true},tk)).j;
+    ok('a failing score is not submitted',rs.passed===false&&rs.score<80);
+    ok('retry is blocked during cooldown',(await api('mapp/test',{},tk)).s===400);
+    await new Promise(r=>setTimeout(r,500));
+    tst=(await api('mapp/test',{},tk)).j;const gd={};tst.questions.forEach(q=>gd[q.id]=good[q.id]);
+    ok('cannot submit without agreeing',(await api('mapp/submit',{answers:gd,app,agree:false},tk)).s===400);
+    tst=(await api('mapp/test',{},tk)).j;const gd2={};tst.questions.forEach(q=>gd2[q.id]=good[q.id]);
+    rs=(await api('mapp/submit',{answers:gd2,app,agree:true},tk)).j;
+    ok('a passing score submits the application',rs.passed===true&&rs.score===100);
+    ok('status is pending and not a merchant yet',(await api('mapp/status',{},tk)).j.state==='pending'&&(await api('merchant/queue',{},tk)).s===403);
+    ok('a student cannot decide applications',(await api('admin/mapp',{uid:cand.id,status:'approved'},tk)).s===403);
+    const ov=(await api('admin/overview',{},boss.token)).j;
+    ok('admin sees the application with answers',ov.mapps.length===1&&ov.mapps[0].app.name==='Kofi Mensah'&&ov.mapps[0].score===100);
+    await api('admin/mapp',{uid:cand.id,status:'approved'},boss.token);
+    ok('approval makes the user a merchant',(await api('mapp/status',{},tk)).j.state==='approved'&&(await api('merchant/queue',{},tk)).s===200);
+  }
   srv.kill();fs.rmSync(DATA,{force:true});
+
   console.log(fails?fails+' FAILED':'All tests passed');process.exit(fails?1:0);
 })();

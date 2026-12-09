@@ -112,6 +112,9 @@ Set these environment variables:
 - `MAIL_FROM` : optional, e.g. `learnOVA <alerts@yourdomain.com>`. Default is Resend's test sender `onboarding@resend.dev`, which can only email the address you signed up to Resend with.
 Without `RESEND_API_KEY` the app runs normally and sends no emails.
 
+### Emails to learners
+Learners also get an email when they sign up (welcome) and when they finish all 4 levels of a course (once per course). These go to the learner's own address, so Resend's test sender will NOT work for them: verify your domain in Resend and set `MAIL_FROM` (for example `learnOVA <hello@yourdomain.com>`). Set `APP_URL` (your site address) so the emails include a button back to the app. Server logs show `Email sent to learner: ...` or the reason Resend rejected it.
+
 Alert emails include an **Open admin page** button when `APP_URL` is set (Render sets `RENDER_EXTERNAL_URL` automatically, so it works there without extra setup).
 
 ## Course videos

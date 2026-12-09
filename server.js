@@ -12,24 +12,46 @@ const IG_URL=(function(v){
   const m=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?$/);
   return m?'https://www.instagram.com/'+m[1]+'/':'';
 })(process.env.INSTAGRAM_URL);
-const PRICES={"1":16,"2":20,"3":19,"4":13,"5":20,"6":15,"7":8,"11":16,"12":20,"13":12,"14":16,"15":19,"16":11,"21":18,"22":19,"23":15,"24":15,"25":15};
+const PRICES={"1":16,"2":20,"3":19,"4":13,"5":20,"6":15,"7":8,"11":16,"12":20,"13":12,"14":16,"15":19,"16":11,"21":18,"22":19,"23":15,"24":15,"25":15,"26":20,"27":18,"28":18,"29":18,"30":22,"31":20,"32":20,"33":22};
 fs.mkdirSync(path.dirname(DATA),{recursive:true});
 let db={users:{},sessions:{},docs:{}};
 try{db=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch(e){}
 // Email alerts through Resend. Set RESEND_API_KEY and ADMIN_EMAIL (or NOTIFY_EMAIL). Without a key this does nothing.
 const RKEY=process.env.RESEND_API_KEY||'',NOTIFY=process.env.NOTIFY_EMAIL||process.env.ADMIN_EMAIL||'',FROM=process.env.MAIL_FROM||'learnOVA <onboarding@resend.dev>',RURL=process.env.RESEND_API_URL||'https://api.resend.com/emails',APPURL=(process.env.APP_URL||process.env.RENDER_EXTERNAL_URL||'').replace(/\/$/,'');
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+console.log('Email alerts: '+(RKEY&&NOTIFY?'ON, sending to '+NOTIFY+' from '+FROM:'OFF ('+(!RKEY?'RESEND_API_KEY is missing':'ADMIN_EMAIL or NOTIFY_EMAIL is missing')+')'));
 function notify(subject,rows){
-  if(!RKEY||!NOTIFY)return;
+  if(!RKEY||!NOTIFY){console.log('Email skipped ('+subject+'): '+(!RKEY?'RESEND_API_KEY is missing':'ADMIN_EMAIL or NOTIFY_EMAIL is missing'));return}
   const html='<div style="font-family:system-ui,sans-serif;max-width:480px"><h2 style="margin:0 0 12px">'+esc(subject)+'</h2>'+rows.map(r=>'<p style="margin:4px 0"><b>'+esc(r[0])+':</b> '+esc(r[1])+'</p>').join('')+(APPURL?'<p style="margin-top:18px"><a href="'+esc(APPURL)+'/admin.html" style="background:#0a78cc;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;display:inline-block">Open admin page</a></p>':'<p style="color:#667;margin-top:16px">Open /admin.html to review it.</p>')+'</div>';
   const text=subject+'\n'+rows.map(r=>r[0]+': '+r[1]).join('\n')+(APPURL?'\nReview: '+APPURL+'/admin.html':'');
   fetch(RURL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+RKEY},body:JSON.stringify({from:FROM,to:[NOTIFY],subject,html,text})})
-    .then(x=>{if(!x.ok)x.text().then(t=>console.log('Resend error',x.status,t.slice(0,200)))}).catch(e=>console.log('Resend failed',e.message));
+    .then(x=>{if(!x.ok)x.text().then(t=>console.log('Resend REJECTED the email',x.status,t.slice(0,300)));else console.log('Email sent: '+subject)}).catch(e=>console.log('Resend failed',e.message));
 }
+
+// ---- Emails to learners (welcome + course finished), sent through Resend to the learner's own address.
+// Needs RESEND_API_KEY. To email learners (not just yourself) verify a domain in Resend and set MAIL_FROM to an address on it.
+const COURSE_T={};
+try{
+  const ix=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8'),blk=(ix.match(/var courses=\[([\s\S]*?)\n\];/)||[])[1]||'';
+  blk.replace(/\{id:(\d+),t:"([^"]+)"/g,(m,i,t)=>{COURSE_T[+i]=t});
+  JSON.parse(fs.readFileSync(path.join(__dirname,'public','new-courses.json'),'utf8')).forEach(c=>{if(c&&c.id&&c.t)COURSE_T[+c.id]=c.t});
+}catch(e){console.log('Course titles not loaded:',e.message)}
+function mailUser(to,subject,heading,paras,btn){
+  if(!RKEY||!/^\S+@\S+\.\S+$/.test(to||'')){if(!RKEY)console.log('Email to learner skipped ('+subject+'): RESEND_API_KEY is missing');return}
+  const link=APPURL||'';
+  const html='<div style="font-family:system-ui,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#10253a"><div style="font-size:22px;font-weight:800;color:#0a78cc;margin-bottom:14px">learnOVA</div><h2 style="margin:0 0 12px;font-size:22px">'+esc(heading)+'</h2>'+paras.map(p=>'<p style="margin:10px 0;line-height:1.6;font-size:15px">'+esc(p)+'</p>').join('')+(link?'<p style="margin:22px 0"><a href="'+esc(link)+'" style="background:#0a78cc;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px;display:inline-block">'+esc(btn||'Open learnOVA')+'</a></p>':'')+'<p style="color:#667;font-size:12px;margin-top:26px">You are getting this because you have a learnOVA account.</p></div>';
+  const text=heading+'\n\n'+paras.join('\n\n')+(link?'\n\n'+(btn||'Open learnOVA')+': '+link:'');
+  fetch(RURL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+RKEY},body:JSON.stringify({from:FROM,to:[to],subject,html,text})})
+    .then(x=>{if(!x.ok)x.text().then(t=>console.log('Resend REJECTED the email to a learner',x.status,t.slice(0,300)));else console.log('Email sent to learner: '+subject)}).catch(e=>console.log('Resend failed',e.message));
+}
+function welcomeMail(email){mailUser(email,'Welcome to learnOVA','Welcome to learnOVA!',['Your account is ready. You can now browse courses, learn at your own pace, pass each level and earn a portfolio that shows what you can do.','Tip: start with one short course and finish all 4 levels. Small steps add up.'],'Start learning')}
+function courseDoneMail(uid,cid){
+  const u=db.users[uid];if(!u)return;const t=COURSE_T[+cid]||'your course',pr=db.docs['data/users/'+uid+'/profile']||{},nm=pr.name&&pr.name!=='Learner'?pr.name:'';
+  mailUser(u.email,'You finished '+t,'Congratulations'+(nm?', '+nm:'')+'! You finished '+t,['You passed all 4 levels of '+t+'. That is real progress and you should be proud of it.','Your finished course now shows on your portfolio. Add a practical to get it verified, then pick your next course and keep going.'],'See my progress')}
 const emailOf=u=>(db.users[u]&&db.users[u].email)||'unknown';
 // ---- Storage. Render free instances lose local files whenever they sleep or redeploy, so when
 // SUPABASE_URL and SUPABASE_KEY are set, the whole database is also kept in Supabase (free) and reloaded at startup.
-const SB_URL=(process.env.SUPABASE_URL||'').replace(/\/+$/,''),SB_KEY=process.env.SUPABASE_KEY||'',SB=!!(SB_URL&&SB_KEY);
+const SB_URL=(process.env.SUPABASE_URL||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,''),SB_KEY=process.env.SUPABASE_KEY||'',SB=!!(SB_URL&&SB_KEY);
 // New-style keys (sb_secret_...) are not JWTs: send them in apikey only. Legacy service_role keys are JWTs and also go in Authorization.
 const sbH=()=>Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},/^sb_/.test(SB_KEY)?{}:{Authorization:'Bearer '+SB_KEY});
 async function sbLoad(){const r=await fetch(SB_URL+'/rest/v1/learnova_kv?id=eq.main&select=data',{headers:sbH()});if(!r.ok)throw new Error('Supabase load '+r.status+' '+(await r.text()).slice(0,200));const j=await r.json();return j.length?j[0].data:null}
@@ -162,6 +184,7 @@ function api(q,r,j){
       id=crypto.randomUUID();const salt=crypto.randomBytes(16).toString('hex');
       db.users[id]={email,salt,hash:hash(pw,salt)};
       if(rc){db.docs['refs/'+rc+'/uses/'+id]={at:Date.now()};db.docs['data/users/'+id+'/profile']={used:rc}}
+      welcomeMail(email);
     }else if(!id||db.users[id].hash!==hash(pw,db.users[id].salt))return send(r,401,{error:'Wrong email or password'});
     if(MER_EMAILS.includes(email)){db.users[id].merchant=true;if(!(db.docs['merchants/'+id]||{}).name)db.docs['merchants/'+id]=Object.assign({info:MERCHANT,buy:0,sell:0},db.docs['merchants/'+id],{name:'learnOVA Merchant'})}
     const token=crypto.randomBytes(24).toString('hex');db.sessions[token]=id;save();
@@ -230,6 +253,93 @@ function api(q,r,j){
     notify('Withdrawal request: $'+amt.toFixed(2),[['Code',pcode],['User',emailOf(id)],['Amount','$'+amt.toFixed(2)+' (fee $'+fee.toFixed(2)+', pay out $'+net.toFixed(2)+(prate?' = GHS '+ghs(net,prate).toFixed(2)+' at '+prate:'')+')'],['Send to',det],['Merchant',merName(m)]]);
     save();return send(r,200,{ok:1});
   }
+
+  // ---- Become a merchant: free 3-day training, then a final test + application questions, then admin approval.
+  if(u.startsWith('/api/mapp/')){
+    const DAY=+process.env.MERCHANT_DAY_MS||864e5,DAYS=3,PASS=0.8,RETRY=+process.env.MERCHANT_RETRY_MS||864e5,NQ=12;
+    const TR=[
+      {n:1,t:'Day 1: What a merchant does',l:[
+        {id:'1a',t:'Your role',x:'A learnOVA merchant is a trusted local agent who helps learners move money in and out of their wallet. Learners send you cedis to deposit dollars, and you pay them cedis when they cash out. Your reputation is your business: every learner who trusts you will tell others.'},
+        {id:'1b',t:'Trust and honesty',x:'Be honest about your rates, your opening hours and how long you take to reply. Never promise what you cannot do. Never ask a learner for their password, reset code or any code sent to their phone. Real merchants never need these.'},
+        {id:'1d',t:'Communication and good service',x:'Reply quickly and politely, in simple clear words. Tell the learner each step: what to send, where to send it and how long it will take. If you will be away, say so in advance. Calm, respectful service is what makes learners come back and recommend you.'},
+        {id:'1c',t:'Rates and fees',x:'You set two rates per US$1: the rate a learner pays to deposit and the rate you pay for a cash out. Keep them fair, clear and up to date. A cash out has a small platform fee. Always show the learner the full cedi amount before they pay or before you send.'}]},
+      {n:2,t:'Day 2: Deposits and cash outs safely',l:[
+        {id:'2a',t:'Handling a deposit',x:'A learner creates a deposit and sends the cedis to you. Only confirm money you can see in your own account or hand. Check the amount, the sender name and the payment reference. A screenshot alone is not proof: always check your own balance or statement.'},
+        {id:'2b',t:'Handling a cash out',x:'When a learner asks to cash out, pay the exact cedi amount shown to the account they gave. Check the number or account name twice before sending. Mark the request paid only after the money has really gone, and keep the receipt.'},
+        {id:'2c',t:'Common scams',x:'Watch for fake payment screenshots, a payment that is "pending" or reversed later, overpayment followed by a request for a refund, and payments from a third party you do not know. Never release value until the money is confirmed in your own account. If something feels wrong, stop and tell the admin.'}]},
+      {n:3,t:'Day 3: Records, disputes and rules',l:[
+        {id:'3a',t:'Keeping records',x:'Keep a simple record of every deposit and cash out: date, code, amount, rate, reference and receipt. Good records solve disputes quickly and protect both you and the learner.'},
+        {id:'3b',t:'Disputes and mistakes',x:'If a learner says they paid and you cannot see it, or you sent to the wrong account, stay calm and polite, share the facts and record, and ask the admin to help. Never insult, threaten or ignore a learner. Fix honest mistakes quickly.'},
+        {id:'3c',t:'Rules, privacy and unusual activity',x:'Follow the law in your country, including any rules on money services in your area. Keep learner details private and use them only to complete the transaction. Do not process payments that look unusual, such as large unexplained amounts, many payments split to avoid checks, or money that someone tells you came from something illegal. Report these to the admin. The admin can remove a merchant who breaks these rules.'}]}];
+    const QS=[
+      {id:'q1',q:'A learner sends you a screenshot saying they paid. What do you do before confirming?',o:['Check the money in your own account or statement','Confirm because the screenshot looks real','Ask them to send it again','Confirm to be fast'],a:0},
+      {id:'q2',q:'A learner asks for their reset code or password to "help" them. You should',o:['Never ask for or accept these','Ask for it to speed things up','Ask only for the reset code','Ask only on weekends'],a:0},
+      {id:'q3',q:'Before you mark a cash out as paid you must',o:['Really send the money and keep the receipt','Mark it paid first and send later','Wait for the learner to thank you','Round the amount down'],a:0},
+      {id:'q4',q:'A payment shows as "pending" in your mobile money account. You should',o:['Wait until it is fully confirmed','Release value immediately','Cancel the learner account','Ask for a bigger payment'],a:0},
+      {id:'q5',q:'Someone overpays and asks you to refund the extra to a different account. This is',o:['A common scam sign, so stop and check','Always safe','A reason to raise your rate','Required by learnOVA'],a:0},
+      {id:'q6',q:'What should you do with learner personal details?',o:['Keep them private and use them only for the transaction','Share them in chat groups','Sell them','Post them online'],a:0},
+      {id:'q7',q:'You sent a cash out to the wrong number by mistake. Best action?',o:['Be honest, share your record and tell the admin','Hide it','Blame the learner','Delete your records'],a:0},
+      {id:'q8',q:'Your rates should be',o:['Clear, fair and kept up to date','Secret','Changed after the learner pays','Different for each message'],a:0},
+      {id:'q9',q:'Why keep records of every transaction?',o:['To solve disputes quickly and protect everyone','Only to look busy','Because learners ask for gifts','No reason'],a:0},
+      {id:'q10',q:'A person asks you to split one big payment into many small ones to avoid checks. You should',o:['Refuse and report it to the admin','Agree for a fee','Agree if they are polite','Ignore the amounts'],a:0},
+      {id:'q11',q:'A deposit payment comes from a third party you do not know. You should',o:['Pause and check with the admin before confirming','Confirm at once','Keep the money and say nothing','Ask for a tip'],a:0},
+      {id:'q12',q:'If a learner is angry about a delay you should',o:['Stay polite, explain and update them','Insult them','Block them without a reply','Threaten them'],a:0},
+      {id:'q13',q:'Who may remove a merchant who breaks the rules?',o:['The admin','Nobody','Any learner','A random user'],a:0},
+      {id:'q14',q:'You must follow',o:['The law in your country and learnOVA merchant rules','Only your own ideas','Rules only when watched','Social media trends'],a:0},
+      {id:'q15',q:'Why show the learner the full cedi amount before they pay?',o:['So everyone agrees and no one is surprised','To hide the fee','To confuse them','It is not needed'],a:0}];
+    const AQ=[
+      {k:'name',l:'Your full legal name (as on your ID)',min:3,max:80},
+      {k:'country',l:'Country and city where you operate',min:2,max:80},
+      {k:'phone',l:'Phone number learners can reach you on',min:6,max:30},
+      {k:'payment',l:'Which mobile money or bank accounts will you use to receive and send cedis?',min:3,max:200},
+      {k:'hours',l:'Which hours are you available each day?',min:2,max:120},
+      {k:'why',l:'Why do you want to be a learnOVA merchant, and do you have any experience handling money for others?',min:40,max:800},
+      {k:'scenario',l:'A learner says they paid you 200 cedis but you cannot see it in your account. What exactly do you do?',min:40,max:800}];
+    const mk='mapps/'+id,m=db.docs[mk];
+    const unlockAt=n=>m.startedAt+(n-1)*DAY,finalAt=()=>m.startedAt+DAYS*DAY;
+    const allRead=()=>TR.every(d=>d.l.every(x=>(m.read||[]).includes(x.id)));
+    const stateOf=()=>isMer(id)?'approved':(m.status==='approved'?'rejected':m.status);
+    const canTest=()=>{const st=stateOf();return st==='training'||st==='rejected'?(Date.now()>=finalAt()&&allRead()&&Date.now()>=(m.nextAt||0)):false};
+    if(u==='/api/mapp/start'){
+      if(isMer(id))return send(r,400,{error:'You are already a merchant'});
+      if(!m){db.docs[mk]={startedAt:Date.now(),status:'training',read:[],attempts:0};save()}
+      return send(r,200,{ok:1});
+    }
+    if(u==='/api/mapp/status'){
+      if(!m)return send(r,200,{state:isMer(id)?'approved':'none',passPct:PASS*100,days:DAYS});
+      const now=Date.now();
+      return send(r,200,{state:stateOf(),now,startedAt:m.startedAt,finalAt:finalAt(),passPct:PASS*100,nextAt:m.nextAt||0,lastScore:m.lastScore==null?null:m.lastScore,attempts:m.attempts||0,note:m.note||'',submittedAt:m.submittedAt||0,allRead:allRead(),canTest:canTest(),
+        days:TR.map(d=>({n:d.n,t:d.t,unlockAt:unlockAt(d.n),unlocked:now>=unlockAt(d.n),lessons:d.l.map(x=>({id:x.id,t:x.t,read:(m.read||[]).includes(x.id),x:now>=unlockAt(d.n)?x.x:''}))}))});
+    }
+    if(!m)return send(r,400,{error:'Start the free training first'});
+    if(u==='/api/mapp/read'){
+      const d=TR.find(dd=>dd.l.some(x=>x.id===j.id));
+      if(!d||Date.now()<unlockAt(d.n))return send(r,400,{error:'That lesson is not open yet'});
+      m.read=m.read||[];if(!m.read.includes(j.id)){m.read.push(j.id);save()}
+      return send(r,200,{ok:1});
+    }
+    if(u==='/api/mapp/test'){
+      if(!canTest())return send(r,400,{error:Date.now()<finalAt()?'The final test opens after 3 days of training':!allRead()?'Read every lesson first':'Please wait before your next attempt'});
+      const ids=QS.map(q=>q.id).sort(()=>Math.random()-.5).slice(0,NQ);
+      m.attempt={ids,at:Date.now()};save();
+      return send(r,200,{questions:ids.map(i=>{const q=QS.find(x=>x.id===i);return {id:q.id,q:q.q,o:q.o.slice().sort(()=>Math.random()-.5)}}),app:AQ.map(a=>({k:a.k,l:a.l,min:a.min})),passPct:PASS*100});
+    }
+    if(u==='/api/mapp/submit'){
+      if(!canTest()||!m.attempt)return send(r,400,{error:'Open the final test first'});
+      const A=j.app||{},clean={};
+      for(const a of AQ){clean[a.k]=tx(A[a.k],a.max);if(clean[a.k].length<a.min)return send(r,400,{error:'Please complete: '+a.l})}
+      if(!j.agree)return send(r,400,{error:'Please agree to the merchant rules'});
+      const ans=j.answers||{};let right=0;
+      for(const qid of m.attempt.ids){const q=QS.find(x=>x.id===qid);if(q&&typeof ans[qid]==='string'&&ans[qid]===q.o[0])right++}
+      const score=Math.round(100*right/m.attempt.ids.length);
+      m.attempts=(m.attempts||0)+1;m.lastScore=score;delete m.attempt;
+      if(score<PASS*100){m.nextAt=Date.now()+RETRY;save();return send(r,200,{passed:false,score,need:PASS*100,nextAt:m.nextAt})}
+      m.status='pending';m.app=clean;m.score=score;m.submittedAt=Date.now();m.note='';save();
+      notify('Merchant application: '+clean.name,[['User',emailOf(id)],['Test score',score+'%'],['Country',clean.country],['Phone',clean.phone],['Accounts',clean.payment]]);
+      return send(r,200,{passed:true,score});
+    }
+    return send(r,404,{error:'Not found'});
+  }
   if(u.startsWith('/api/merchant/')){
     if(!isMer(id))return send(r,403,{error:'Merchant only'});
     if(u==='/api/merchant/profile'){
@@ -264,7 +374,9 @@ function api(q,r,j){
     if(amt>1000)return send(r,400,{error:'The maximum single deposit is $1000'});
     if(!isMer(m)||!merName(m)||m===id)return send(r,400,{error:'Choose a merchant to send your money to'});
     const code='DEP-'+crypto.randomBytes(3).toString('hex').toUpperCase();
-    const drate=merRate(m,'sell');db.docs['deposits/'+code]={uid:id,amount:amt,merchant:m,status:'awaiting',ref:'',rate:drate,ghs:ghs(amt,drate),at:Date.now()};save();return send(r,200,{ok:1,code});
+    const drate=merRate(m,'sell');db.docs['deposits/'+code]={uid:id,amount:amt,merchant:m,status:'awaiting',ref:'',rate:drate,ghs:ghs(amt,drate),at:Date.now()};
+    notify('Deposit started: $'+amt.toFixed(2),[['Code',code],['User',emailOf(id)],['Amount','$'+amt.toFixed(2)+(drate?' = GHS '+ghs(amt,drate).toFixed(2)+' at '+drate:'')],['Merchant',merName(m)],['Status','Waiting for the user to send the money']]);
+    save();return send(r,200,{ok:1,code});
   }
   if(u==='/api/deposit/paid'){
     const d=db.docs['deposits/'+j.code],ref=tx(j.ref,120);
@@ -516,7 +628,8 @@ function api(q,r,j){
       const live=Object.keys(db.docs).filter(k=>k.startsWith('live/')).map(k=>Object.assign({id:k.slice(5)},db.docs[k])).sort((a,b)=>a.when-b.when);
       const gigs=gigsAll().map(g=>Object.assign({},g,{email:(db.users[g.uid]||{}).email})).sort((a,b)=>b.at-a.at);
       const disputes=mordersAll().filter(o=>o.status==='disputed').map(o=>Object.assign({},o,{buyerEmail:(db.users[o.buyer]||{}).email,sellerEmail:(db.users[o.seller]||{}).email}));
-      return send(r,200,{stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length},users,practicals,requests,deposits,jobs,payouts,reports,live,gigs,disputes});
+      const mapps=Object.keys(db.docs).filter(k=>k.startsWith('mapps/')&&db.docs[k].app).map(k=>{const o=db.docs[k],uid=k.slice(6);return {uid,email:(db.users[uid]||{}).email,status:isMer(uid)?'approved':(o.status==='approved'?'rejected':o.status),score:o.score,at:o.submittedAt||0,app:o.app,note:o.note||'',started:o.startedAt,attempts:o.attempts||0}}).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at);
+      return send(r,200,{stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length},users,practicals,requests,deposits,jobs,payouts,reports,live,gigs,disputes,mapps});
     }
     if(u==='/api/admin/resetcode'){
       const us=db.users[j.uid];if(!us)return send(r,404,{error:'No such user'});
@@ -525,6 +638,12 @@ function api(q,r,j){
     if(u==='/api/admin/job'){
       const jb=db.docs['jobs/'+j.code];if(!jb)return send(r,404,{error:'No such post'});
       jb.status=j.status==='approved'?'approved':'rejected';save();return send(r,200,{ok:1});
+    }
+    if(u==='/api/admin/mapp'){
+      const o=db.docs['mapps/'+j.uid];if(!o||!db.users[j.uid])return send(r,404,{error:'No such application'});
+      if(j.status==='approved'){o.status='approved';db.users[j.uid].merchant=true;o.nextAt=0}
+      else{o.status='rejected';o.nextAt=Date.now()+(+process.env.MERCHANT_RETRY_MS||864e5*7);db.users[j.uid].merchant=false}
+      o.note=tx(j.note,200);o.decidedAt=Date.now();save();return send(r,200,{ok:1});
     }
     if(u==='/api/admin/merchant'){
       if(!db.users[j.uid])return send(r,404,{error:'No such user'});
@@ -592,6 +711,11 @@ function api(q,r,j){
         const old=db.docs[p]||{},rv=db.docs['reviews/'+id];
         if(rv&&old.pra)for(const k in rv)if(old.pra[k]!==(j.data.pra||{})[k])delete rv[k]; // edited after review: needs review again
         j.data.owned=old.owned||[];delete j.data.bal;
+        // which courses were just finished (all 4 levels passed) for the first time? Email the learner once per course.
+        const mailed=(old.mailed||[]).map(Number);j.data.mailed=mailed;
+        var fresh=Object.keys(j.data.prog||{}).filter(c=>+j.data.prog[c]>=4&&!(+((old.prog||{})[c])>=4)&&!mailed.includes(+c));
+        fresh.forEach(c=>mailed.push(+c));
+        db.docs[p]=j.data;save();fresh.forEach(c=>courseDoneMail(id,c));return send(r,200,{ok:1});
       }
       db.docs[p]=j.data;save();return send(r,200,{ok:1});
     }
