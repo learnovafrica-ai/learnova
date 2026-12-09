@@ -13,7 +13,7 @@
       o.style.cssText='position:fixed;inset:0;z-index:99;background:#33aefd;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;color:#fff;overflow-y:auto';
       var f='width:100%;padding:16px;border-radius:16px;border:0;background:#fff;color:#0d2238;font-size:16px;margin-bottom:10px;box-sizing:border-box';
       var tab='flex:1;padding:12px;border:0;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;';
-      o.innerHTML='<div style="width:100%;max-width:380px"><div style="text-align:center;margin:0 0 24px"><img src="/img/logo-white.png" alt="learnOVA" style="width:280px;max-width:100%;height:auto"></div>'+
+      o.innerHTML='<div style="width:100%;max-width:380px"><h1 style="text-align:center;margin:0 0 26px;font:800 clamp(44px,15vw,64px)/1 Lexend,system-ui,sans-serif;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 0 #0a78cc66">learn<span style="color:#06223d">OVA</span></h1>'+
         '<div role="group" aria-label="Sign in or sign up" style="display:flex;gap:6px;background:#ffffff33;border-radius:999px;padding:4px;margin-bottom:16px"><button id="tin" style="'+tab+'">Sign in</button><button id="tup" style="'+tab+'">Sign up</button></div>'+
         '<p id="lt" style="color:#fff;margin:0 0 16px;text-align:center;line-height:1.5"></p>'+
         '<input id="le" type="email" autocomplete="email" placeholder="Email" aria-label="Email" style="'+f+'">'+
