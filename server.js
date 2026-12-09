@@ -30,7 +30,8 @@ const emailOf=u=>(db.users[u]&&db.users[u].email)||'unknown';
 // ---- Storage. Render free instances lose local files whenever they sleep or redeploy, so when
 // SUPABASE_URL and SUPABASE_KEY are set, the whole database is also kept in Supabase (free) and reloaded at startup.
 const SB_URL=(process.env.SUPABASE_URL||'').replace(/\/+$/,''),SB_KEY=process.env.SUPABASE_KEY||'',SB=!!(SB_URL&&SB_KEY);
-const sbH=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'});
+// New-style keys (sb_secret_...) are not JWTs: send them in apikey only. Legacy service_role keys are JWTs and also go in Authorization.
+const sbH=()=>Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},/^sb_/.test(SB_KEY)?{}:{Authorization:'Bearer '+SB_KEY});
 async function sbLoad(){const r=await fetch(SB_URL+'/rest/v1/learnova_kv?id=eq.main&select=data',{headers:sbH()});if(!r.ok)throw new Error('Supabase load '+r.status+' '+(await r.text()).slice(0,200));const j=await r.json();return j.length?j[0].data:null}
 async function sbPut(){const r=await fetch(SB_URL+'/rest/v1/learnova_kv?on_conflict=id',{method:'POST',headers:Object.assign(sbH(),{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({id:'main',data:db})});if(!r.ok)throw new Error('Supabase save '+r.status+' '+(await r.text()).slice(0,200))}
 let rt=null,rBusy=false,rDirty=false,storeReady=!SB;
