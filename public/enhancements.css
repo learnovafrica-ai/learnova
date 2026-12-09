@@ -37,20 +37,31 @@
 .avopt:focus-visible{outline:3px solid #0a78cc;outline-offset:2px}
 @media(max-width:360px){.avgrid{grid-template-columns:repeat(3,1fr)}}
 
-/* Iron Man flight */
-#robot .jet{position:absolute;top:69px;width:9px;height:28px;border-radius:50% 50% 60% 60%/18% 18% 82% 82%;background:linear-gradient(#fff,#9fe2ff 30%,#33aefd 62%,#33aefd00);opacity:0;transform:scaleY(.2);transform-origin:50% 0;transition:opacity .3s,transform .3s;pointer-events:none;filter:drop-shadow(0 0 6px #33aefd)}
-#robot .jet.l{left:18px}#robot .jet.r{left:33px}
-#robot.fly .jet{opacity:1;transform:scaleY(1);animation:jetflick .09s linear infinite alternate}
-@keyframes jetflick{to{transform:scaleY(1.45);opacity:.85}}
-#robot.fly{filter:drop-shadow(0 0 9px #33aefdd0)}
-#robot.fly .b3::after{opacity:0}
-#robot.fly .b3-arm.l{transform:rotateZ(16deg)}#robot.fly .b3-arm.r{transform:rotateZ(-16deg)}
-#robot.fly .b3-body .fr::after{box-shadow:0 0 12px 6px #8fdcffcc}
+/* Iron Man flight: flames come out of the boots, right fist goes up, palms glow */
+#robot .robot-humanoid{overflow:visible}
+#robot .fl-s,#robot .palm-fl{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.05);opacity:0;transition:transform .2s,opacity .15s}
+#robot .palm{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .2s}
+#robot.ignite .fl-s,#robot.fly .fl-s{opacity:1;animation:flflick .08s linear infinite alternate}
+#robot.ignite .fl-s{transform:scaleY(1.5)}
+#robot.fly .fl-s{transform:scaleY(var(--thr,1))}
+@keyframes flflick{to{filter:drop-shadow(0 0 5px #8fe0ff);opacity:.85}}
+#robot.ignite .palm,#robot.fly .palm{opacity:1;animation:palmpulse .22s ease-in-out infinite alternate}
+@keyframes palmpulse{to{transform:scale(1.4)}}
+#robot.fly .r-shadow,#robot.ignite .r-shadow{opacity:0}
+/* pose from the reference photos: upright hover, arms down a little out and back, palms jetting down, legs together */
+#robot .arm-l,#robot .arm-r{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+#robot.ignite .arm-r,#robot.fly .arm-r{animation:none;transform-origin:129px 129px;transform:rotate(-16deg)}
+#robot.ignite .arm-l,#robot.fly .arm-l{transform-origin:51px 129px;transform:rotate(16deg)}
+#robot.fly .palm-fl,#robot.ignite .palm-fl{opacity:.95;transform:scaleY(var(--thr,1));animation:flflick .08s linear infinite alternate}
+#robot.ignite .fl-s{transform:scaleY(1.3)}
+#robot.fly,#robot.ignite{filter:drop-shadow(0 0 10px #33aefdd0)}
+.fring{position:absolute;width:20px;height:8px;margin:-4px 0 0 -10px;border:2px solid #bff0ff;border-radius:50%;box-shadow:0 0 10px #33aefd;pointer-events:none;animation:fring .8s ease-out forwards}
+@keyframes fring{to{transform:scale(7,3);opacity:0}}
 .ftrail{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,#8fdcff 34%,#33aefd00 70%);pointer-events:none;transform:translate(-50%,-50%) scale(1);opacity:.9;animation:ftrail .75s ease-out forwards}
 @keyframes ftrail{to{opacity:0;transform:translate(-50%,-50%) scale(.15)}}
 .fstar{position:absolute;width:2px;height:18px;border-radius:2px;background:linear-gradient(#fff,#fff0);pointer-events:none;opacity:.95;transform:rotate(var(--a,0deg));animation:fstar .72s linear forwards}
 @keyframes fstar{to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--a,0deg))}}
-@media (prefers-reduced-motion:reduce){#robot .jet,.ftrail,.fstar{display:none}}
+@media (prefers-reduced-motion:reduce){#robot .fl-s,#robot .palm,#robot .palm-fl{animation:none!important}.ftrail,.fstar,.fring{display:none}}
 
 /* ===== Home hero card ===== */
 #home .hh{background:linear-gradient(140deg,#0a5fae 0%,#0a78cc 48%,#2fa8f5 100%)!important;align-items:stretch;gap:0}

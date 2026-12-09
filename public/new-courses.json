@@ -766,5 +766,1145 @@
 "https://www.cdc.gov/antimicrobial-resistance/"
 ]
 ]
+},
+{
+"id": 28,
+"t": "Psychology",
+"c": "Social Science",
+"p": 18,
+"o": 26,
+"e": "",
+"bg": "#7a4fa3",
+"m": "20 illustrated topics · 4 levels",
+"levels": [
+[
+[
+"What psychology studies",
+"Psychology is the scientific study of behaviour and mental processes. Psychologists use observation, surveys and experiments to test ideas rather than relying on opinion.",
+"Psychology studies",
+"Behaviour and mental processes",
+"Only dreams",
+"Only star signs"
+],
+[
+"Brain and behaviour",
+"The brain contains billions of neurons that send signals to each other. Different regions support movement, memory, emotion and language, and they work together.",
+"Neurons are cells that",
+"Send signals",
+"Store only water",
+"Digest food"
+],
+[
+"Learning and habits",
+"People learn by association, by consequences and by watching others. Rewarded behaviour tends to be repeated, so small rewards help build habits.",
+"A rewarded behaviour is usually",
+"Repeated more often",
+"Never repeated",
+"Instantly forgotten"
+],
+[
+"Memory basics",
+"Memory involves taking in, storing and retrieving information. Spacing practice over several days and testing yourself work better than rereading once.",
+"A strong study method is",
+"Spaced self-testing",
+"One late cramming night",
+"Only highlighting"
+],
+[
+"Emotions and stress",
+"Emotions are body and mind responses to events. Stress is the reaction to demands; short breaks, sleep, movement and talking to someone you trust can help.",
+"A healthy response to stress is",
+"Rest and support",
+"Ignoring sleep",
+"Hiding it forever"
+]
+],
+[
+[
+"Research methods",
+"Good studies define their question, use fair samples and measure results. An experiment changes one factor and compares groups to see its effect.",
+"An experiment compares",
+"Groups under different conditions",
+"Only opinions",
+"Only one person's story"
+],
+[
+"Correlation and causation",
+"Two things can move together without one causing the other. Causation needs stronger evidence, such as a well designed experiment.",
+"Correlation alone does not prove",
+"Causation",
+"Any pattern",
+"Any average"
+],
+[
+"Perception and attention",
+"The brain builds perception from sensory input and expectations, so people can miss things when attention is elsewhere. Illusions show how the process works.",
+"Attention is",
+"Limited and selective",
+"Unlimited",
+"Always automatic"
+],
+[
+"Motivation",
+"Motivation can come from inside, such as interest, or from outside, such as rewards. Clear goals, progress feedback and a sense of choice support it.",
+"Goals work best when they are",
+"Clear and achievable",
+"Vague and huge",
+"Hidden"
+],
+[
+"Child development",
+"Children develop physically, thinking and socially in stages that vary between individuals. Safe, responsive relationships support healthy development.",
+"Healthy development is supported by",
+"Safe responsive care",
+"Constant fear",
+"Isolation"
+]
+],
+[
+[
+"Social influence",
+"People are influenced by groups through norms, conformity and obedience to authority. Knowing this helps you notice pressure and still choose for yourself.",
+"A social norm is",
+"An unwritten group expectation",
+"A law only",
+"A medicine"
+],
+[
+"Bias and thinking shortcuts",
+"The mind uses shortcuts called heuristics. They save effort but can cause errors such as confirmation bias, where we favour evidence that fits our beliefs.",
+"Confirmation bias is favouring",
+"Information that fits our view",
+"All evidence equally",
+"Only experts"
+],
+[
+"Personality",
+"Personality describes fairly stable patterns of thinking, feeling and acting. Common models describe traits on a scale, and traits do not label a person as good or bad.",
+"Traits are best seen as",
+"Patterns on a scale",
+"Fixed labels",
+"Medical diagnoses"
+],
+[
+"Intelligence and testing",
+"Tests should be reliable, giving consistent results, and valid, measuring what they claim. Results are affected by language, culture, health and opportunity.",
+"A valid test",
+"Measures what it claims",
+"Gives random scores",
+"Is always perfect"
+],
+[
+"Group behaviour",
+"In groups people may work harder, share the load or hold back. Clear roles, shared goals and open discussion help teams make better decisions.",
+"Teams decide better with",
+"Open discussion",
+"Silence",
+"One loud voice only"
+]
+],
+[
+[
+"Mental health basics",
+"Mental health sits on a spectrum. Common conditions such as anxiety and depression are treatable, and early support improves outcomes.",
+"Common mental health conditions are",
+"Treatable",
+"Always permanent",
+"A character flaw"
+],
+[
+"Therapy approaches",
+"Talking therapies such as cognitive behavioural therapy help people notice thoughts, feelings and actions and practise new responses with a trained professional.",
+"Therapy is delivered by",
+"Trained professionals",
+"Anyone online",
+"Strangers selling cures"
+],
+[
+"Ethics in psychology",
+"Research and practice follow ethics: informed consent, confidentiality, avoiding harm and the right to withdraw. Ethics boards review studies.",
+"Participants must give",
+"Informed consent",
+"No information",
+"Payment only"
+],
+[
+"Evaluating claims",
+"Be careful with quick personality tests and miracle self-help claims. Look for peer-reviewed evidence, large samples and replication of results.",
+"Reliable claims have",
+"Replicated evidence",
+"Only testimonials",
+"Only a catchy name"
+],
+[
+"Careers and next steps",
+"Psychology leads to roles in counselling, education, health, research, human resources and data analysis. Clinical practice needs formal training and a licence.",
+"Practising as a clinician needs",
+"Formal training and licence",
+"A weekend course only",
+"No qualification"
+]
+]
+],
+"sources": [
+[
+"APA: About psychology",
+"https://www.apa.org/about"
+],
+[
+"NIMH: Mental health information",
+"https://www.nimh.nih.gov/health"
+]
+]
+},
+{
+"id": 29,
+"t": "Political Science",
+"c": "Social Science",
+"p": 18,
+"o": 26,
+"e": "",
+"bg": "#b5472f",
+"m": "20 illustrated topics · 4 levels",
+"levels": [
+[
+[
+"What political science studies",
+"Political science studies power, governments, public policy and how decisions are made and challenged. It uses evidence, comparison and theory.",
+"Political science studies",
+"Power and governance",
+"Only elections in one year",
+"Only sports"
+],
+[
+"The state and government",
+"A state has people, territory and a government with authority. Governments make rules, collect taxes and provide services such as security and roads.",
+"Governments commonly provide",
+"Public services and rules",
+"Only entertainment",
+"Only private loans"
+],
+[
+"Types of political systems",
+"Systems include democracies, monarchies and authoritarian states. Democracies rely on free elections, rights and peaceful transfer of power.",
+"A feature of democracy is",
+"Free and fair elections",
+"No voting",
+"Rule without limits"
+],
+[
+"Rights and citizenship",
+"Citizens hold rights and duties, such as freedom of expression and paying taxes. Human rights are meant to protect everyone.",
+"Human rights protect",
+"Everyone",
+"Only officials",
+"Only the wealthy"
+],
+[
+"Political participation",
+"People take part by voting, joining parties, petitioning, volunteering and peaceful protest. Participation helps leaders hear public concerns.",
+"Voting is a form of",
+"Political participation",
+"Tax evasion",
+"Censorship"
+]
+],
+[
+[
+"Separation of powers",
+"Many constitutions divide power among legislature, executive and judiciary. Each branch checks the others so no one holds all authority.",
+"Courts mainly",
+"Interpret and apply law",
+"Collect all taxes",
+"Write every budget"
+],
+[
+"Constitutions",
+"A constitution sets out how a state is organised and what rights people have. Amending it usually needs a special, harder process.",
+"A constitution describes",
+"Basic rules of the state",
+"Only holidays",
+"Only prices"
+],
+[
+"Elections and voting systems",
+"Systems such as first past the post and proportional representation turn votes into seats differently. Each has strengths and trade-offs.",
+"Different systems can",
+"Produce different seat results",
+"Always give the same result",
+"Remove all voters"
+],
+[
+"Political parties",
+"Parties organise candidates, shape policy proposals and mobilise voters. Coalitions form when no party wins a majority and parties must cooperate.",
+"A coalition is",
+"Parties governing together",
+"One party alone",
+"A court ruling"
+],
+[
+"Interest groups and media",
+"Interest groups, unions and media try to inform and influence policy. A free press helps the public hold leaders accountable.",
+"A free press helps",
+"Public accountability",
+"Hide decisions",
+"Remove debate"
+]
+],
+[
+[
+"Public policy cycle",
+"Policy usually moves through agenda setting, drafting, adoption, implementation and evaluation. Evidence and public feedback can improve each stage.",
+"Evaluation asks whether a policy",
+"Worked as intended",
+"Was popular on day one",
+"Was free"
+],
+[
+"Comparative politics",
+"Comparing countries helps explain why institutions work differently. Researchers compare cases using clear criteria rather than assumptions.",
+"Comparison works best with",
+"Clear criteria",
+"Stereotypes",
+"Guesswork"
+],
+[
+"International relations",
+"States interact through diplomacy, trade, alliances and international law. Organisations such as the United Nations provide forums for cooperation.",
+"Diplomacy is mainly",
+"Negotiation between states",
+"Secret theft",
+"Only war"
+],
+[
+"Political economy",
+"Politics and economics are linked: budgets, taxes, regulation and trade reflect choices about who gets resources and who bears costs.",
+"A government budget reflects",
+"Policy choices",
+"Random numbers",
+"Only weather"
+],
+[
+"Corruption and accountability",
+"Corruption is abuse of public power for private gain. Audits, open data, independent courts and a free press help reduce it.",
+"Transparency helps reduce",
+"Corruption",
+"Elections",
+"Public services"
+]
+],
+[
+[
+"Political ideas",
+"Ideologies such as liberalism, conservatism and socialism offer different views on liberty, equality and the role of the state. Understanding them means reading their own arguments fairly.",
+"To understand an ideology, read",
+"Its own arguments fairly",
+"Only its critics",
+"Only slogans"
+],
+[
+"Public opinion and polling",
+"Polls estimate opinion from a sample. Quality depends on sample design, question wording and margin of error, so single polls should be read carefully.",
+"A margin of error shows",
+"Uncertainty in an estimate",
+"A guaranteed result",
+"A winner"
+],
+[
+"Misinformation in politics",
+"False or misleading claims spread quickly online. Check the original source, the date and whether independent outlets report the same facts before sharing.",
+"Before sharing a claim, check",
+"The original source",
+"Only the headline",
+"Only the likes"
+],
+[
+"Writing a policy brief",
+"A brief states the problem, options, evidence and a recommendation in plain language. Keep it short and cite sources the reader can verify.",
+"A policy brief should include",
+"Problem, options and evidence",
+"Only opinions",
+"Only quotes"
+],
+[
+"Careers and next steps",
+"Political science supports work in public service, research, journalism, law, non-profits and international organisations. Skills include analysis, writing and negotiation.",
+"A useful skill in this field is",
+"Clear analysis and writing",
+"Avoiding evidence",
+"Ignoring law"
+]
+]
+],
+"sources": [
+[
+"United Nations: Human rights",
+"https://www.un.org/en/global-issues/human-rights"
+],
+[
+"Library of Congress: Constitution Annotated",
+"https://constitution.congress.gov/"
+]
+]
+},
+{
+"id": 30,
+"t": "Data Science",
+"c": "Data",
+"p": 22,
+"o": 30,
+"e": "",
+"bg": "#2e6fb0",
+"m": "20 illustrated topics · 4 levels",
+"levels": [
+[
+[
+"What data science is",
+"Data science uses data, statistics and computing to answer questions and support decisions. It combines asking good questions, cleaning data, analysis and communication.",
+"Data science helps to",
+"Answer questions with data",
+"Avoid evidence",
+"Remove all errors by magic"
+],
+[
+"Types of data",
+"Data can be numbers (quantitative) or categories (qualitative). Knowing the type decides which summaries and charts make sense.",
+"Colour of a car is",
+"Categorical data",
+"A continuous number",
+"A probability"
+],
+[
+"Spreadsheets and tables",
+"Data is often stored in tables with rows for records and columns for variables. A clear, consistent layout makes analysis easier.",
+"In a tidy table each row is",
+"One record",
+"One whole file",
+"A blank space"
+],
+[
+"Mean, median and mode",
+"The mean is the average, the median is the middle value and the mode is the most common. The median resists extreme values better than the mean.",
+"The middle value is the",
+"Median",
+"Mode",
+"Range"
+],
+[
+"Reading simple charts",
+"Bar charts compare categories, line charts show change over time and scatter plots show relationships. Always read titles, labels and axes first.",
+"A line chart is good for",
+"Change over time",
+"Only names",
+"Only addresses"
+]
+],
+[
+[
+"Cleaning data",
+"Real data has missing values, duplicates and typing errors. Check, fix and document your changes so the analysis can be repeated.",
+"Cleaning data includes",
+"Fixing duplicates and errors",
+"Deleting the source file",
+"Guessing silently"
+],
+[
+"Python and notebooks",
+"Python is widely used for analysis. Notebooks combine code, results and notes, which makes work easy to read and share.",
+"A notebook combines",
+"Code, results and notes",
+"Only photos",
+"Only invoices"
+],
+[
+"Variation and spread",
+"Range and standard deviation describe how spread out values are. Two groups can have the same mean but very different spread.",
+"Standard deviation measures",
+"Spread of values",
+"The total only",
+"The file size"
+],
+[
+"Probability basics",
+"Probability measures how likely an event is, from 0 to 1. Independent events do not affect each other's chances.",
+"A probability of 1 means",
+"Certain",
+"Impossible",
+"Fifty-fifty"
+],
+[
+"Sampling",
+"A sample should represent the population. Random sampling reduces bias, while convenience samples can mislead.",
+"Random sampling helps reduce",
+"Bias",
+"All variation",
+"Data entirely"
+]
+],
+[
+[
+"Visualising data well",
+"Use simple charts, honest axes and clear labels. Avoid decoration that hides the message or exaggerates differences.",
+"A good chart has",
+"Honest axes and clear labels",
+"Hidden scale",
+"Crowded decoration"
+],
+[
+"Correlation and regression",
+"Correlation measures how two variables move together. Linear regression fits a line to predict one variable from another, but it does not prove cause.",
+"Regression can be used to",
+"Predict from a relationship",
+"Prove every cause",
+"Replace data"
+],
+[
+"Hypothesis testing",
+"A test checks whether a result could plausibly happen by chance. A small p-value suggests chance is unlikely but does not measure importance.",
+"A p-value does not measure",
+"The size or importance of an effect",
+"How unlikely chance results are",
+"The data in a test"
+],
+[
+"SQL and databases",
+"SQL queries select, filter, group and join data stored in databases. Clear table keys help join information correctly.",
+"SQL is used to",
+"Query databases",
+"Draw logos",
+"Edit photos"
+],
+[
+"Machine learning basics",
+"Machine learning finds patterns in data to make predictions. Models are trained on examples and tested on separate data to check they generalise.",
+"Models should be tested on",
+"Separate data",
+"Only training data",
+"No data"
+]
+],
+[
+[
+"Model evaluation",
+"Accuracy alone can mislead when classes are unbalanced. Precision, recall and error analysis give a fuller picture of model quality.",
+"Unbalanced data can make accuracy",
+"Misleading",
+"Always perfect",
+"Unimportant"
+],
+[
+"Overfitting",
+"An overfit model memorises noise in training data and performs poorly on new data. Simpler models, more data and validation help.",
+"Overfitting means a model",
+"Fails on new data",
+"Is too simple",
+"Has no data"
+],
+[
+"Ethics and bias",
+"Data can reflect unfair patterns. Check who is missing, how labels were made and who may be harmed, and protect personal data.",
+"Biased data can lead to",
+"Unfair predictions",
+"Perfect fairness",
+"No effect"
+],
+[
+"Communicating results",
+"Lead with the question and the finding, then show evidence and limits. Use plain language and a clear next step for the audience.",
+"Results should state",
+"Findings and limits",
+"Only code",
+"Only jargon"
+],
+[
+"Careers and next steps",
+"Data roles include analyst, scientist, engineer and researcher. Build a portfolio of small projects with real data, clear writing and shared code.",
+"A strong portfolio shows",
+"Real projects with clear writing",
+"Only certificates",
+"Only screenshots"
+]
+]
+],
+"sources": [
+[
+"Python documentation tutorial",
+"https://docs.python.org/3/tutorial/"
+],
+[
+"NIST/SEMATECH e-Handbook of Statistical Methods",
+"https://www.itl.nist.gov/div898/handbook/"
+]
+]
+},
+{
+"id": 31,
+"t": "Agricultural Science",
+"c": "Agriculture",
+"p": 20,
+"o": 28,
+"e": "",
+"bg": "#4f8a2f",
+"m": "20 illustrated topics · 4 levels",
+"levels": [
+[
+[
+"What agricultural science is",
+"Agricultural science applies biology, chemistry and earth science to produce food, fibre and fuel sustainably. It covers crops, animals, soils and water.",
+"Agricultural science covers",
+"Crops, animals, soil and water",
+"Only computers",
+"Only clothing designs"
+],
+[
+"Soil basics",
+"Soil is made of mineral particles, organic matter, water and air. Sand, silt and clay proportions set texture, drainage and how well soil holds nutrients.",
+"Soil texture depends on",
+"Sand, silt and clay",
+"Only colour",
+"Only rainfall"
+],
+[
+"Plant growth needs",
+"Plants need light, water, air, warmth and nutrients. Photosynthesis turns light, carbon dioxide and water into sugars.",
+"Photosynthesis needs",
+"Light, water and carbon dioxide",
+"Only fertiliser",
+"Only darkness"
+],
+[
+"Seeds and planting",
+"Use healthy seed of a suited variety. Plant at the right depth and spacing and at the right season so seedlings emerge evenly.",
+"Good planting depends on",
+"Depth, spacing and season",
+"Random timing",
+"Only luck"
+],
+[
+"Water for crops",
+"Crops need water at key stages. Rainfall, irrigation and mulch affect supply, and overwatering can waste water and harm roots.",
+"Mulch helps",
+"Keep soil moisture",
+"Remove all water",
+"Stop growth"
+]
+],
+[
+[
+"Soil fertility",
+"Plants need nitrogen, phosphorus and potassium and other nutrients. Soil tests, compost and balanced fertiliser keep fertility without waste.",
+"A soil test helps decide",
+"Nutrient needs",
+"The weather",
+"Market prices"
+],
+[
+"Crop rotation",
+"Growing different crops in turn breaks pest cycles and supports soil health. Legumes can add nitrogen to the soil.",
+"Crop rotation can",
+"Reduce pest build-up",
+"Increase all pests",
+"Remove soil"
+],
+[
+"Pests and diseases",
+"Integrated pest management combines monitoring, resistant varieties, field hygiene and biological controls before using pesticides.",
+"Integrated pest management starts with",
+"Monitoring",
+"Spraying everything",
+"Ignoring crops"
+],
+[
+"Livestock basics",
+"Animals need clean water, suitable feed, shelter and health care. Calm handling and regular checks improve welfare and productivity.",
+"Healthy livestock need",
+"Clean water and suitable feed",
+"Only sunlight",
+"No shelter"
+],
+[
+"Weather and climate",
+"Weather affects planting, growth and harvest. Climate change brings more variable rainfall and heat, so farmers adapt varieties and practices.",
+"Adapting to climate can include",
+"Suitable varieties and water plans",
+"Ignoring forecasts",
+"Only luck"
+]
+],
+[
+[
+"Plant breeding and varieties",
+"Breeding selects plants for yield, quality and resistance. Improved varieties may suit particular climates and need good management.",
+"Breeding selects for",
+"Useful traits",
+"Random loss",
+"Only size of leaves"
+],
+[
+"Conservation agriculture",
+"Minimum soil disturbance, soil cover and diverse rotations reduce erosion and protect soil life. Benefits build over seasons.",
+"Soil cover helps",
+"Reduce erosion",
+"Increase erosion",
+"Remove nutrients"
+],
+[
+"Irrigation methods",
+"Drip, sprinkler and furrow irrigation differ in cost and efficiency. Drip puts water near roots and can save water.",
+"Drip irrigation can",
+"Save water",
+"Waste more water",
+"Need no equipment"
+],
+[
+"Animal nutrition",
+"Rations balance energy, protein, minerals and vitamins for the animal's age and purpose. Poor feeding reduces growth and health.",
+"A balanced ration",
+"Meets the animal's needs",
+"Is one random feed",
+"Has no minerals"
+],
+[
+"Postharvest handling",
+"Harvest at the right stage, handle gently, dry and store in clean, ventilated places. Good handling reduces losses and spoilage.",
+"Postharvest losses reduce with",
+"Careful handling and storage",
+"Rough handling",
+"Wet storage"
+]
+],
+[
+[
+"Agroecology and biodiversity",
+"Hedgerows, cover crops and varied landscapes support pollinators and natural pest enemies. Biodiversity makes farms more resilient.",
+"Pollinators help with",
+"Fruit and seed production",
+"Soil erosion",
+"Water loss"
+],
+[
+"Precision agriculture",
+"Sensors, satellite images and GPS can guide seed, water and fertiliser to where they are needed. The data helps only if used correctly.",
+"Precision tools aim to",
+"Apply inputs where needed",
+"Ignore the field",
+"Increase waste"
+],
+[
+"Food safety on farms",
+"Clean water, hygiene, safe chemicals and correct withdrawal periods protect consumers. Keep records of inputs and treatments.",
+"Withdrawal periods protect",
+"Food safety",
+"Only prices",
+"Only seeds"
+],
+[
+"Sustainable intensification",
+"The goal is to grow more on the same land with less harm to soil, water and climate. It combines good varieties, nutrients, water and pest management.",
+"Sustainable intensification seeks",
+"More output with less harm",
+"Output at any cost",
+"Only expansion"
+],
+[
+"Careers and next steps",
+"Careers include agronomy, extension, research, food safety and farm management. Practical field experience and study both matter.",
+"Extension officers",
+"Advise and support farmers",
+"Only trade crops",
+"Only build roads"
+]
+]
+],
+"sources": [
+[
+"FAO: Sustainable agriculture",
+"https://www.fao.org/sustainability/en/"
+],
+[
+"FAO: Soils portal",
+"https://www.fao.org/soils-portal/en/"
+]
+]
+},
+{
+"id": 32,
+"t": "Agribusiness",
+"c": "Agriculture",
+"p": 20,
+"o": 28,
+"e": "",
+"bg": "#8a6a1c",
+"m": "20 illustrated topics · 4 levels",
+"levels": [
+[
+[
+"What agribusiness is",
+"Agribusiness covers all businesses along the food chain: input supply, farming, processing, transport, marketing and retail.",
+"Agribusiness includes",
+"The whole food chain",
+"Only the farm gate",
+"Only supermarkets"
+],
+[
+"Farm as a business",
+"A farm earns income from sales and pays costs such as seed, labour and transport. Profit is income minus costs.",
+"Profit equals",
+"Income minus costs",
+"Costs minus income",
+"Sales only"
+],
+[
+"Records and costs",
+"Record every sale and expense by activity. Fixed costs stay the same, while variable costs change with output.",
+"Seed is usually a",
+"Variable cost",
+"Fixed cost only",
+"Free item"
+],
+[
+"Markets and customers",
+"Know who buys, what quality they want and when. Local markets, traders, processors and supermarkets each have different needs.",
+"Selling starts with knowing",
+"The customer's needs",
+"Only your costs",
+"Only the weather"
+],
+[
+"Prices and seasons",
+"Prices often fall at harvest when supply is high and rise later. Storage and timing can raise returns if costs are controlled.",
+"Prices often fall when supply is",
+"High",
+"Zero",
+"Fixed forever"
+]
+],
+[
+[
+"Value chains",
+"A value chain shows each step from input to consumer and who earns what. Looking at it reveals where to add value or cut costs.",
+"A value chain maps",
+"Steps from input to consumer",
+"Only weather",
+"Only taxes"
+],
+[
+"Adding value",
+"Cleaning, grading, drying, packing and processing can raise the selling price. Check demand and food-safety rules first.",
+"Grading and packing can",
+"Add value",
+"Always lower quality",
+"Remove demand"
+],
+[
+"Budgeting a season",
+"A budget lists expected income and costs before planting. Include a reserve for bad weather, price drops and repairs.",
+"A budget should include",
+"A reserve for risks",
+"Only best case income",
+"No costs"
+],
+[
+"Quality and standards",
+"Buyers set standards for size, freshness and safety. Meeting them can open better markets and prices.",
+"Standards can open",
+"Better markets",
+"No markets",
+"Only losses"
+],
+[
+"Cooperatives and groups",
+"Farmers can pool buying and selling through cooperatives. Groups can get lower input prices and stronger bargaining power.",
+"Cooperatives can",
+"Strengthen bargaining power",
+"Remove all costs",
+"Replace farming"
+]
+],
+[
+[
+"Gross margin analysis",
+"Gross margin is revenue minus variable costs for an activity. Comparing margins helps decide which crops or animals to expand.",
+"Gross margin compares",
+"Revenue and variable costs",
+"Only rainfall",
+"Only land size"
+],
+[
+"Financing and credit",
+"Loans can buy inputs or equipment but must be repaid. Compare interest, fees and repayment dates and borrow only what cash flow can support.",
+"Before borrowing, compare",
+"Interest, fees and repayment",
+"Only the lender's logo",
+"Nothing"
+],
+[
+"Risk and insurance",
+"Farm risks include weather, pests and price swings. Diversifying, saving and crop or livestock insurance can reduce the impact.",
+"Diversifying helps",
+"Spread risk",
+"Concentrate every risk",
+"Remove all costs"
+],
+[
+"Supply chain and logistics",
+"Transport, cold storage and timing affect freshness and cost. Reducing delays and handling reduces losses.",
+"Cold storage helps keep",
+"Produce fresh",
+"Costs hidden",
+"Prices equal"
+],
+[
+"Marketing and branding",
+"A clear name, consistent quality and honest labels build trust. Direct sales, markets and online orders can build repeat customers.",
+"Trust is built by",
+"Consistent quality",
+"Changing quality daily",
+"Hidden labels"
+]
+],
+[
+[
+"Business plan for a farm",
+"A plan describes the product, market, operations, finances and risks. Review it each season and update it with real results.",
+"A business plan should be",
+"Reviewed with real results",
+"Never changed",
+"Only a logo"
+],
+[
+"Contracts and rules",
+"Written agreements set price, quantity, quality and timing. Know licensing, tax and food-safety rules and seek advice before signing.",
+"Before signing a contract",
+"Read terms and seek advice",
+"Sign without reading",
+"Ignore penalties"
+],
+[
+"Trade and export basics",
+"Exporting needs buyer demand, quality and safety certification, packaging, documents and transport planning. Start with small, well-prepared orders.",
+"Export orders need",
+"Documents and standards",
+"Only a good photo",
+"No planning"
+],
+[
+"Sustainability and fair labour",
+"Sustainable agribusiness protects soil and water, treats workers fairly and keeps accurate records. Buyers increasingly require this.",
+"Fair labour practice means",
+"Safe and fair treatment",
+"Unpaid risk",
+"Hidden conditions"
+],
+[
+"Careers and next steps",
+"Careers include farm management, procurement, marketing, finance, processing and extension. Skills in records, negotiation and data are valued.",
+"A valuable skill is",
+"Clear records and analysis",
+"Avoiding numbers",
+"Skipping contracts"
+]
+]
+],
+"sources": [
+[
+"FAO: Agribusiness and value chains",
+"https://www.fao.org/value-chain-development/en/"
+],
+[
+"USDA: Farm business resources",
+"https://www.usda.gov/topics/farming"
+]
+]
+},
+{
+"id": 33,
+"t": "Civil Engineering",
+"c": "Engineering",
+"p": 22,
+"o": 30,
+"e": "",
+"bg": "#5a6b7a",
+"m": "20 illustrated topics · 4 levels",
+"levels": [
+[
+[
+"What civil engineers do",
+"Civil engineers plan, design, build and maintain infrastructure such as roads, bridges, buildings, water supply and drainage. Safety and public benefit come first.",
+"Civil engineers work on",
+"Infrastructure",
+"Only software logos",
+"Only cooking"
+],
+[
+"Structures and loads",
+"Structures carry dead loads (their own weight) and live loads (people, vehicles, wind). Designers check the load path to the ground.",
+"A live load is",
+"Moving or variable weight",
+"The structure's own weight only",
+"No weight"
+],
+[
+"Construction materials",
+"Common materials include concrete, steel, timber and masonry. Concrete is strong in compression and steel adds strength in tension.",
+"Reinforced concrete uses",
+"Steel bars in concrete",
+"Only paper",
+"Only sand"
+],
+[
+"Measuring and surveying",
+"Surveyors measure distances, levels and angles to set out sites accurately. Errors early on can be costly later.",
+"Surveying is used to",
+"Measure and set out sites",
+"Paint buildings",
+"Price goods"
+],
+[
+"Safety on site",
+"Sites need protective equipment, trained people, safe access and clear plans. Hazards are identified before work starts.",
+"Site safety starts with",
+"Hazard identification",
+"Ignoring risks",
+"Working faster"
+]
+],
+[
+[
+"Forces and equilibrium",
+"Structures stay stable when forces balance. Tension pulls, compression pushes and shear slides parts past each other.",
+"A beam in balance has",
+"Forces that balance",
+"No forces",
+"Only wind"
+],
+[
+"Soil and foundations",
+"Foundations transfer loads to the ground. Engineers investigate soil strength and groundwater before choosing the foundation type.",
+"Foundation design needs",
+"Soil investigation",
+"Guesswork",
+"Only colour"
+],
+[
+"Concrete basics",
+"Concrete strength depends on mix proportions, water content, mixing, placing and curing. Too much water weakens it.",
+"Curing concrete means",
+"Keeping it moist while it hardens",
+"Letting it dry fast",
+"Adding more water later"
+],
+[
+"Drainage and stormwater",
+"Drains and channels carry rainwater away so it does not flood or erode. Size them for expected rainfall and keep them clear.",
+"Blocked drains can cause",
+"Flooding",
+"Stronger roads",
+"Less water"
+],
+[
+"Roads and pavements",
+"Roads have layers of compacted soil, base and surface. Good drainage and compaction protect them from damage.",
+"Road layers need good",
+"Compaction and drainage",
+"Only paint",
+"Only signs"
+]
+],
+[
+[
+"Structural analysis",
+"Engineers calculate bending, shear and deflection to check members are strong and stiff enough. Safety factors allow for uncertainty.",
+"Safety factors allow for",
+"Uncertainty",
+"Free materials",
+"Fewer checks"
+],
+[
+"Bridges",
+"Common bridge forms include beam, arch, truss and suspension. The choice depends on span, loads, site conditions and cost.",
+"Span means the",
+"Distance between supports",
+"Colour of a bridge",
+"Cost only"
+],
+[
+"Water supply and treatment",
+"Water supply systems collect, treat, store and distribute safe water. Treatment and testing protect public health.",
+"Water treatment protects",
+"Public health",
+"Only pipes",
+"Only colour"
+],
+[
+"Sewage and sanitation",
+"Safe collection and treatment of wastewater prevent disease and pollution. Systems must be designed, maintained and used properly.",
+"Safe sanitation reduces",
+"Disease",
+"Clean water",
+"Safe hygiene"
+],
+[
+"Project planning",
+"Projects use schedules, budgets and risk lists. Tracking progress helps teams spot delays and cost overruns early.",
+"Risk lists help teams",
+"Plan for problems",
+"Hide problems",
+"Skip budgets"
+]
+],
+[
+[
+"Codes and standards",
+"Design codes set minimum safety rules for loads, materials and detailing. Engineers follow current codes and local regulations.",
+"Design codes set",
+"Minimum safety rules",
+"Optional guesses",
+"Prices only"
+],
+[
+"Sustainable construction",
+"Reducing waste, choosing durable materials and designing for energy and water efficiency lower environmental impact over a building's life.",
+"Durable design can",
+"Reduce long-term impact",
+"Increase waste",
+"Ignore energy"
+],
+[
+"Resilience and climate",
+"Infrastructure must cope with floods, heat, storms and earthquakes. Designers use hazard data and allow for future change.",
+"Resilient design considers",
+"Future hazards",
+"Only today's colour",
+"No risks"
+],
+[
+"Inspection and maintenance",
+"Regular inspection finds cracks, corrosion and drainage faults early. Timely repair is cheaper than failure.",
+"Early maintenance usually",
+"Costs less than failure",
+"Costs more than failure",
+"Adds no value"
+],
+[
+"Careers and next steps",
+"Careers include structural, geotechnical, water, transport and construction engineering. Professional registration needs accredited study and supervised experience.",
+"Professional registration needs",
+"Accredited study and experience",
+"No training",
+"Only a short video"
+]
+]
+],
+"sources": [
+[
+"ASCE: What is civil engineering?",
+"https://www.asce.org/about-civil-engineering"
+],
+[
+"OSHA: Construction safety",
+"https://www.osha.gov/construction"
+]
+]
 }
 ]

@@ -131,3 +131,17 @@
 @media(prefers-reduced-motion:reduce){#clist .ui-course,.cart-summary .btn,.ig-spotlight a{transition:none!important}#clist .ui-course:hover{transform:none}.course-progress i{transition:none}}
 
 #clist .course-art .topic-image{height:142px;border:0;border-radius:0;max-width:none;margin:0!important}#clist .course-art .topic-image img{height:100%;object-fit:cover}.cart-art .topic-image{height:100%;border:0;border-radius:0;margin:0!important}.cart-art .topic-image img{height:100%;object-fit:cover}.cart-course-copy p{color:#5c768b}.cart-course-actions button:hover{text-decoration:underline}.catalog-cart span{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:10px;background:#0a78cc;color:white}.catalog-empty p,.cart-empty p{color:#587089}.catalog-scope[hidden]{display:none!important}#clist .course:not(.ui-course){border-radius:22px;box-shadow:0 6px 18px #102b441a}#clist.catalog-list .course-art .topic-image{height:100%;min-height:190px}@media(max-width:600px){#clist.catalog-list .ui-course{grid-template-columns:1fr}#clist.catalog-list .course-art .thumb,#clist.catalog-list .course-art .topic-image{height:120px;min-height:0}}@media(max-width:430px){#clist .course-art .topic-image{height:126px}}
+
+/* ===== Course cards: show the WHOLE picture. No crop, no fade, no labels sitting on top of it ===== */
+#clist .course-art{display:flex;flex-direction:column;background:#fff}
+#clist .course-art .thumb{height:auto;aspect-ratio:3/2;position:relative;isolation:isolate;overflow:hidden;background:#dcecf8;padding:0}
+#clist .course-art .thumb.hasimg::before{content:'';position:absolute;inset:-24px;background:var(--bgi) center/cover no-repeat;filter:blur(20px) saturate(1.15);z-index:-1}
+#clist .course-art .thumb.hasimg::after{display:none}
+#clist .course-art .thumb.hasimg .ci{background-size:contain;background-repeat:no-repeat;background-position:center!important;background-color:transparent}
+#clist .course-art .thumb.hasimg .ci+.ci{border-left:2px solid #fff}
+#clist .course-art .thumb>span{display:none}
+#clist .course-art .topic-image{height:auto;aspect-ratio:3/2;background:#dcecf8}
+#clist .course-art .topic-image img{width:100%;height:100%;object-fit:contain}
+#clist .course-art-label{position:static;padding:10px 14px 0;background:#fff}
+#clist.catalog-list .course-art .thumb{aspect-ratio:auto;height:100%;min-height:150px}
+#clist.catalog-list .course-art{background:transparent}
