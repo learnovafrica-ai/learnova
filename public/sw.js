@@ -1,10 +1,68 @@
-const V="learnova-v18-signup-name",B=self.registration.scope,SHELL=["./","index.html","manifest.webmanifest","enhancements.css","enhancements.js","interactive-ui.js","interactive-ui.css","new-courses.json","topic-images.json","game-bank.json","img/icon.png","img/logo-white.png","img/logo-blue.png","img/icon-512.png","img/signature.png"].map(x=>new URL(x,B).href);
-self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener("fetch",e=>{
-  const r=e.request,u=new URL(r.url);
-  if(r.method!=="GET"||u.origin!==location.origin||u.pathname.startsWith("/api/"))return;
-  e.respondWith(fetch(r).then(res=>{if(res.status===200){const c=res.clone();caches.open(V).then(x=>x.put(r,c)).catch(()=>{})}return res}).catch(()=>caches.match(r).then(m=>m||caches.match(new URL("index.html",B).href))));
+/* learnOVA service worker: offline shell + safe caching */
+var VERSION = 'learnova-v1';
+var SHELL = [
+  '/',
+  '/index.html',
+  '/enhancements.css',
+  '/enhancements.js',
+  '/interactive-ui.css',
+  '/interactive-ui.js',
+  '/claude-shim.js',
+  '/manifest.webmanifest',
+  '/topic-images.json',
+  '/img/icon.png'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(VERSION).then(function (c) {
+      // add one by one so a single missing file never breaks install
+      return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
+    }).then(function () { return self.skipWaiting(); })
+  );
 });
 
-self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(l=>{for(const c of l){if("focus"in c)return c.focus()}return self.clients.openWindow(self.registration.scope)}))});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  if (url.pathname.indexOf('/api/') === 0) return;   // never cache API calls
+  if (url.pathname === '/sw.js') return;
+
+  // Pages: network first, fall back to cache when offline
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(VERSION).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (m) { return m || caches.match('/index.html') || caches.match('/'); });
+      })
+    );
+    return;
+  }
+
+  // Everything else: stale-while-revalidate
+  e.respondWith(
+    caches.match(req).then(function (cached) {
+      var net = fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(VERSION).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () { return cached; });
+      return cached || net;
+    })
+  );
+});
