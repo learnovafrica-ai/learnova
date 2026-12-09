@@ -18,7 +18,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:8px 0}
 </style></head><body>
 <h1>learnOVA Admin</h1><div id="app"></div>
 <script>
-var N={'1': 'Web Design Basics', '2': 'Python and Bug Fixing', '3': 'Digital and Affiliate Marketing', '4': 'Freelancing 101', '5': 'Trading and Crypto', '6': 'AI Tools and Prompt Engineering', '7': 'Smarter Bet Slips: Managing Risk', '11': 'Business Administration', '12': 'Safety and Security', '13': 'Excel for Work', '14': 'Content Creation and Design', '15': 'Selling Online and Network Marketing', '16': 'Financial Literacy', '21': 'Master French', '22': 'Master Chinese'};
+var N={'26': 'Health & Pharmaceutical Science', '1': 'Web Design Basics', '2': 'Python and Bug Fixing', '3': 'Digital and Affiliate Marketing', '4': 'Freelancing 101', '5': 'Trading and Crypto', '6': 'AI Tools and Prompt Engineering', '7': 'Smarter Bet Slips: Managing Risk', '11': 'Business Administration', '12': 'Safety and Security', '13': 'Excel for Work', '14': 'Content Creation and Design', '15': 'Selling Online and Network Marketing', '16': 'Financial Literacy', '21': 'Master French', '22': 'Master Chinese'};
 var LV=['Beginner','Intermediate','Advanced','Mastery'],tok=localStorage.getItem('ln_token'),D=null,tab='deposits',app=document.getElementById('app');
 function h(t,a,k){var e=document.createElement(t);for(var x in a||{}){if(x==='text')e.textContent=a[x];else if(x==='on')e.onclick=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){e.appendChild(c)});return e}
 function api(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(tok||'')},body:JSON.stringify(b||{})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
@@ -32,8 +32,22 @@ function load(){api('/api/admin/overview').then(function(d){D=d;draw()}).catch(f
 function title(k){var a=k.split(':');return (N[a[0]]||'Course '+a[0])+' - '+(LV[a[1]]||'Level')+' - topic '+(+a[2]+1)}
 function draw(){
   app.textContent='';var s=D.stats;
-  app.appendChild(h('div',{class:'grid'},[['Learners',s.users],['Course purchases',s.purchases],['Referrals',s.referrals],['Booking requests',s.requests],['Practicals to review',s.pending],['Deposits to approve',s.pendingDeposits]].map(function(x){return h('div',{class:'stat'},[h('b',{text:x[1]}),h('span',{class:'mute',text:x[0]})])})));
-  app.appendChild(h('div',{class:'tabs'},['deposits','market','reports','live','payouts','practicals','bookings','learners','jobs'].map(function(t){return h('button',{class:t===tab?'on':'',text:t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
+  app.appendChild(h('div',{class:'grid'},[['Learners',s.users],['Course purchases',s.purchases],['Referrals',s.referrals],['Booking requests',s.requests],['Practicals to review',s.pending],['Deposits to approve',s.pendingDeposits],['Merchant applications',(D.mapps||[]).filter(function(m){return m.status==='pending'}).length]].map(function(x){return h('div',{class:'stat'},[h('b',{text:x[1]}),h('span',{class:'mute',text:x[0]})])})));
+  app.appendChild(h('div',{class:'tabs'},['deposits','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants'].map(function(t){return h('button',{class:t===tab?'on':'',text:t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
+  if(tab==='merchants'){
+    var M=(D.mapps||[]);
+    if(!M.length)app.appendChild(h('p',{class:'mute',text:'No merchant applications yet.'}));
+    M.forEach(function(x){
+      var n=h('input',{placeholder:'Note to applicant (optional)','aria-label':'Note',value:x.note||''});
+      function dec(st){api('/api/admin/mapp',{uid:x.uid,status:st,note:n.value}).then(load).catch(function(e){alert(e.message)})}
+      var A=x.app||{},L=[['Name',A.name],['Country / city',A.country],['Phone',A.phone],['Payment accounts',A.payment],['Hours',A.hours],['Why',A.why],['Scenario answer',A.scenario]];
+      var k=[h('b',{text:(A.name||x.email)+' - test '+x.score+'%'}),h('div',{class:'mute',text:x.email+' - applied '+new Date(x.at).toLocaleString()+' - attempts '+x.attempts})];
+      L.forEach(function(r){k.push(h('div',{class:'mute',text:r[0]+':'}));k.push(h('pre',{text:r[1]||''}))});
+      k.push(h('span',{class:'tag',text:x.status}));k.push(n);
+      k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'Approve as merchant',on:function(){if(confirm('Make '+x.email+' a merchant?'))dec('approved')}}),h('button',{class:'no',text:'Reject',on:function(){dec('rejected')}})]));
+      app.appendChild(h('div',{class:'card'},k));
+    });
+  }
   if(tab==='jobs'){
     var J=D.jobs.slice().sort(function(a,b){return (a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at});
     if(!J.length)app.appendChild(h('p',{class:'mute',text:'No work posts yet.'}));

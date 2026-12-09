@@ -509,6 +509,7 @@ h1,h2,h3{letter-spacing:-.02em}
 </section>
 
 <section class="view" id="mentor"><div data-ban="mentor|Mentorship|Get coaching and feedback so you finish and get results|b"></div><div id="sv"></div></section>
+<section class="view" id="mapply"></section>
 <section class="view" id="about"></section>
 <section class="view" id="games"></section>
 <div id="popbg" style="position:fixed;inset:0;z-index:20;display:none"></div>
@@ -518,6 +519,7 @@ h1,h2,h3{letter-spacing:-.02em}
   <button role="menuitem" data-go="certs"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>Certification</button>
   <button role="menuitem" data-go="refer"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/></svg>Refers</button>
   <button role="menuitem" data-go="mentor"><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>Mentor</button>
+  <button role="menuitem" data-go="mapply"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>Become a merchant</button>
   <button role="menuitem" data-go="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>About us</button>
   <button role="menuitem" data-go="games"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg>Play games</button>
   <button role="menuitem" data-go="mine"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg>Cart<span class="cn" id="cartn"></span></button>
@@ -565,6 +567,7 @@ h1,h2,h3{letter-spacing:-.02em}
   <span class="sep dsk" aria-hidden="true"></span>
   <button class="dsk" data-go="daily"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>Daily practice</button>
   <button class="dsk" data-go="mentor"><i><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg></i>Mentor</button>
+  <button class="dsk" data-go="mapply"><i><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg></i>Become a merchant</button>
   <button class="dsk" data-go="about"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></i>About us</button>
   <button class="dsk" data-go="certs"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg></i>Certificates</button>
   <button class="dsk" data-go="games"><i><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg></i>Play games</button>
@@ -608,6 +611,7 @@ function go(v){if(v!=='comm')stopPoll();
   if(v==="comm"){drawComm()}
   if(v==="profile"){drawProfile()}
   if(v==="certs"){drawCerts()}
+  if(v==="mapply"&&window.drawMapply){drawMapply()}
 }
 document.addEventListener("keydown",function(e){var g=e.target.closest&&e.target.closest("[role=button][data-go]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(g.dataset.go)}});
 document.addEventListener("click",function(e){
@@ -1462,10 +1466,10 @@ function mergeLocal(){
   if(INT&&INT.length){INT=INT.map(function(i){if(MGT[i]){ch=true;return MGT[i][0]}return i}).filter(uniq)}
   if(ch)saveP();
 }
-var CI={1:['p_web'],2:['p_python2'],3:['p_dm'],4:['p_free'],5:['p_trade','crypto'],6:['p_aitools','p_prompt'],7:['p_risk'],11:['p_bba'],12:['p_hs','p_cyber'],14:['p_content'],15:['p_net'],16:['p_finance'],21:['p_french'],22:['chinese'],23:['p_health'],24:['p_circuit'],25:['p_pipes'],101:['p_study'],102:['p_finance'],103:['p_desk']};
+var CI={1:['p_web'],2:['p_python2'],3:['p_dm'],4:['p_free'],5:['p_trade','crypto'],6:['p_aitools','p_prompt'],7:['p_risk'],11:['p_bba'],12:['p_hs','p_cyber'],14:['p_content'],15:['p_net'],16:['p_finance'],21:['p_french'],22:['chinese'],23:['p_health'],26:['p_health'],24:['p_circuit'],25:['p_pipes'],101:['p_study'],102:['p_finance'],103:['p_desk']};
 function cover(c,x){var im=CI[c.id];return '<div class="thumb tm'+(im?' hasimg':'')+(x||'')+'" style="'+(im?'':'background:'+c.bg)+'">'+(im?im.map(function(k){return '<i class="ci" style="background-image:var(--ci-'+k+')'+(CPOS[k]?';background-position:'+CPOS[k]:'')+'"></i>'}).join(''):'')+'<span>'+c.e+'</span></div>'}
 function tt(s){var p=s[0]==='@',t=s.replace(/^@/,'').split(/[:.]/)[0];t=p?'Practical: '+t:t;return t.length>46?t.slice(0,44)+'...':t}
-var VID={"1":[["j6Ule7GXaRs","Learn Web Design For Beginners - Full Course"],["SnxFkHqN1RA","Graphic Design Essentials: Free Course"]],"2":[["K5KVEU3aaeQ","Python Full Course for Beginners"],["yVl_G-F7m8c","Python Projects for Beginners - Master Problem-Solving"]],"3":[["PvpRYIl5oo0","Digital Marketing Full Course for Beginners"],["rWNLsoNoNbY","Full Affiliate Marketing Tutorial for Beginners"]],"4":[["sVVUTyV526E","How to Start Freelancing in 2026: The Ultimate Guide for Beginners"],["6a7Mol6pJ0M","How to Start Freelancing With No Experience (Beginner’s Guide)"]],"5":[["LmhLiVUzPFQ","The Best Stock Trading Course (For Beginners)"],["2dN2WmORaXI","Stock Market For Beginners (Full Course)"],["gt3JUbJPtPg","Cryptocurrency and Blockchain Explained in Plain English for Beginners"],["f-c9wI0Gz_c","Cryptocurrency for Beginners, Simply Explained"]],"6":[["1bKOfp5P8Ww","Prompt Engineering Course: ChatGPT Tutorial for Beginners"],["zLDyNkfjdMw","The Complete Beginner’s Guide To AI Prompting"]],"7":[["W8GawUJ4Vj0","How To Set Betting Limits To Avoid Risk"],["J8ElJZ3XYU0","Bankroll Management Basics Explained in 3 Minutes"]],"11":[["kWLgZmcSXco","Introduction to Business Administration"],["6QM0a8OwVmk","Business Management for Beginners (12 Minutes)"]],"12":[["osWorSTbpB4","The 7 Levels of Cybersecurity"],["2xljJIWUTFQ","What Is Cybersecurity? Viruses, Malware and Phishing Explained"]],"13":[["Vl0H-qTclOg","Microsoft Excel Tutorial for Beginners - Full Course"],["taPGd5Z1whQ","Excel for Beginners Full Course (1 Hour)"]],"14":[["jzWxBuvwuwQ","Master Canva in 15 Minutes: Canva Tutorial For Beginners"],["mJ-EvFPIdQY","Canva Tutorial for Beginners (Full Course)"]],"15":[["c7aNUEZ7uB0","How to Start An Ecommerce Business: Beginner Full Tutorial"],["toOt-LehmJA","Full Guide to Start an E-commerce Business"]],"16":[["Wq1f8hawUZc","Financial Literacy For Beginners 101"],["j2EWJcWlJzo","Financial Literacy Made Simple: Budget, Save, Manage Debt"]],"21":[["a04cC3KAE3M","Complete French Course for Beginners - Lesson 1"],["vxY3d7BNN2w","French Level 1: Complete Beginner Course to Start Speaking French"]],"22":[["gqRpkZRCR0o","Learn Mandarin Chinese in Just 3 Hours"],["1P92jUQPNL8","Chinese (Mandarin) Pinyin Course for Complete Beginners: Lesson 1"]]};
+var VID={"26":[["0d2F-GKSVYw","Pharmacokinetics: how the body absorbs and handles a drug (Alila Medical Media)"],["oLPAodRN1b0","Antibiotics vs. Bacteria: Fighting the Resistance (NIH / MedlinePlus)"],["cssRZEI9ujY","How Naloxone Saves Lives in Opioid Overdose (NIH / MedlinePlus)"]],"1":[["j6Ule7GXaRs","Learn Web Design For Beginners - Full Course"],["SnxFkHqN1RA","Graphic Design Essentials: Free Course"]],"2":[["K5KVEU3aaeQ","Python Full Course for Beginners"],["yVl_G-F7m8c","Python Projects for Beginners - Master Problem-Solving"]],"3":[["PvpRYIl5oo0","Digital Marketing Full Course for Beginners"],["rWNLsoNoNbY","Full Affiliate Marketing Tutorial for Beginners"]],"4":[["sVVUTyV526E","How to Start Freelancing in 2026: The Ultimate Guide for Beginners"],["6a7Mol6pJ0M","How to Start Freelancing With No Experience (Beginner’s Guide)"]],"5":[["LmhLiVUzPFQ","The Best Stock Trading Course (For Beginners)"],["2dN2WmORaXI","Stock Market For Beginners (Full Course)"],["gt3JUbJPtPg","Cryptocurrency and Blockchain Explained in Plain English for Beginners"],["f-c9wI0Gz_c","Cryptocurrency for Beginners, Simply Explained"]],"6":[["1bKOfp5P8Ww","Prompt Engineering Course: ChatGPT Tutorial for Beginners"],["zLDyNkfjdMw","The Complete Beginner’s Guide To AI Prompting"]],"7":[["W8GawUJ4Vj0","How To Set Betting Limits To Avoid Risk"],["J8ElJZ3XYU0","Bankroll Management Basics Explained in 3 Minutes"]],"11":[["kWLgZmcSXco","Introduction to Business Administration"],["6QM0a8OwVmk","Business Management for Beginners (12 Minutes)"]],"12":[["osWorSTbpB4","The 7 Levels of Cybersecurity"],["2xljJIWUTFQ","What Is Cybersecurity? Viruses, Malware and Phishing Explained"]],"13":[["Vl0H-qTclOg","Microsoft Excel Tutorial for Beginners - Full Course"],["taPGd5Z1whQ","Excel for Beginners Full Course (1 Hour)"]],"14":[["jzWxBuvwuwQ","Master Canva in 15 Minutes: Canva Tutorial For Beginners"],["mJ-EvFPIdQY","Canva Tutorial for Beginners (Full Course)"]],"15":[["c7aNUEZ7uB0","How to Start An Ecommerce Business: Beginner Full Tutorial"],["toOt-LehmJA","Full Guide to Start an E-commerce Business"]],"16":[["Wq1f8hawUZc","Financial Literacy For Beginners 101"],["j2EWJcWlJzo","Financial Literacy Made Simple: Budget, Save, Manage Debt"]],"21":[["a04cC3KAE3M","Complete French Course for Beginners - Lesson 1"],["vxY3d7BNN2w","French Level 1: Complete Beginner Course to Start Speaking French"]],"22":[["gqRpkZRCR0o","Learn Mandarin Chinese in Just 3 Hours"],["1P92jUQPNL8","Chinese (Mandarin) Pinyin Course for Complete Beginners: Lesson 1"]]};
 var VW={};try{VW=JSON.parse(localStorage.getItem("ln_vw")||"{}")}catch(e){}
 function vids(c){
   var L=VID[c.id]||[];if(!L.length)return"";
@@ -1763,5 +1767,6 @@ document.getElementById('vclose').onclick=closeVid;
 </script>
 <script src="enhancements.js"></script>
 <script src="interactive-ui.js"></script>
+<script src="merchant-apply.js"></script>
 </body>
 </html>
