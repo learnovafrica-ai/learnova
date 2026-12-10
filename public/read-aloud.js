@@ -85,8 +85,10 @@ document.addEventListener('click',function(e){
     if(R&&R.box===boxEl){stop();return}
     start(boxEl,textFrom(host,kind))}
   else if(act==='pause'&&R&&CAN){
-    if(R.paused){R.paused=false;SYNTH.resume();ui(boxEl,'playing');talk(true)}
-    else{R.paused=true;SYNTH.pause();ui(boxEl,'paused');talk(false)}}
+    /* Phones (Android Chrome especially) cannot truly pause speech: resume() does nothing. So Pause stops the voice and
+       remembers the spot, and Resume starts again from the sentence it stopped in. */
+    if(R.paused){R.paused=false;var t2=Date.now()+Math.random();R.token=t2;ui(boxEl,'playing');talk(true);setTimeout(function(){speakNext(t2)},150)}
+    else{R.paused=true;R.token=Date.now()+Math.random();try{SYNTH.cancel()}catch(e){}ui(boxEl,'paused');talk(false)}}
 },true);
 
 /* put the box at the top of each topic */
