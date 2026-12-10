@@ -1069,8 +1069,8 @@ function applyVoice(u){
   try{if(!VPICK||VGEN!==((window.ST&&ST.vgender)||'auto'))VPICK=pickVoice();if(VPICK){u.voice=VPICK;u.lang=VPICK.lang}else u.lang='en-US'}catch(e){u.lang='en-US'}
   var g=(window.ST&&ST.vgender)||'auto',pitch;
   if(g==='female')pitch=VFOUND?1:1.35;
-  else if(g==='male')pitch=VFOUND?.95:.6;
-  else pitch=VMALE?.95:.7;
+  else if(g==='male')pitch=VFOUND?.78:.45;
+  else pitch=VMALE?.78:.7;
   u.rate=({slow:.75,normal:.9,fast:1.05})[(window.ST&&ST.vspeed)||'normal']||.9;u.pitch=pitch;u.volume=1}
 if(SYN&&SYN.addEventListener)try{SYN.addEventListener('voiceschanged',function(){VPICK=null})}catch(e){}
 function plainSpeech(t){
@@ -1811,6 +1811,7 @@ document.getElementById('vclose').onclick=closeVid;
 </script>
 <script src="enhancements.js"></script>
 <script src="library-data.js"></script>
+<script src="library-more.js"></script>
 <script src="interactive-ui.js"></script>
 <script src="library.js"></script>
 <script src="read-aloud.js"></script>
