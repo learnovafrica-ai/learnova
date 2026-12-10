@@ -63,6 +63,21 @@
 #clist .mini{padding:11px 14px;border-radius:11px;font-size:12px;font-weight:800;border:0;background:var(--ui-blue);color:#fff;cursor:pointer;transition:background .15s,transform .15s}
 #clist .mini:hover{background:#0866ad}
 #clist .mini.added{background:#fdf3d6;color:#8a5b00;border:1px solid #e9c568}
+#clist .mini.go{background:#0e8a5b;color:#fff}
+#clist .mini.go:hover{background:#0b7149}
+#clist .mini.start{background:#d92d3a;color:#fff}
+#clist .mini.start:hover{background:#b82230}
+#clist .buy.buy-owned{flex-wrap:wrap;gap:10px}
+#clist .buy-owned .price{flex:1 1 100%;flex-direction:row;align-items:center;gap:6px}
+#clist .buy-owned .mini{flex:1 1 100%;width:100%;min-height:54px;padding:16px 22px;font-size:16px;letter-spacing:.2px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 20px #0b243922;transition:transform .15s,box-shadow .15s,background .15s}
+#clist .buy-owned .mini.go{box-shadow:0 10px 22px #0e8a5b55}
+#clist .buy-owned .mini.start{box-shadow:0 10px 22px #d92d3a55}
+#clist .buy-owned .mini:hover{transform:translateY(-2px)}
+#clist .buy-owned .mini:active{transform:scale(.97)}
+#clist .buy-owned .mini.go,#clist .buy-owned .mini.start{animation:ui-nudge 2.8s ease-in-out infinite}
+#clist .course-nudge{margin:8px 0 12px;font-size:13px;font-weight:700;color:#0d7a52}
+@keyframes ui-nudge{0%,70%,100%{box-shadow:0 10px 22px #0b243922,0 0 0 0 #0e8a5b00}85%{box-shadow:0 10px 22px #0b243922,0 0 0 7px #0e8a5b26}}
+@media(prefers-reduced-motion:reduce){#clist .buy-owned .mini{animation:none!important;transition:none}}
 #clist .mini:disabled{opacity:.55;cursor:wait}
 .catalog-empty{grid-column:1/-1;text-align:center;padding:52px 22px;border:1px dashed #9fc3dc;border-radius:22px;background:#f5fbff}
 .catalog-empty span{font-size:40px;color:#84a9c2}

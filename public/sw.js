@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v16';
+var VERSION = 'learnova-v19';
 var SHELL = [
   '/',
   '/index.html',
