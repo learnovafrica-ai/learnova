@@ -1039,6 +1039,8 @@ function wander(){
   if(chatOpen||asleep||RM||!ST.roam||ST.motion==='reduce'||Date.now()<hold)return;if(window.flyRoam&&window.flyRoam())return;var r=$('robot'),wr=$('botwrap'),x=Math.round(Math.random()*Math.max(0,wr.clientWidth-70)),y=Math.round(70+Math.random()*Math.max(0,wr.clientHeight-260));
   r.classList.add('go');r.style.left=x+'px';r.style.top=y+'px';setTimeout(function(){r.classList.remove('go')},3400);
 }
+/* every so often the bot turns all the way around to show its back */
+(function turnLoop(){setTimeout(function(){var r=$('robot');if(r&&!RM&&!asleep&&!chatOpen&&!window.FLYING&&!/\b(talk|cheer|fly|ignite|go|sleep)\b/.test(r.className)&&!(window.ST&&ST.motion==='reduce')&&!document.hidden){r.classList.add('turn');setTimeout(function(){r.classList.remove('turn')},2000)}turnLoop()},9000+Math.random()*14000)})();
 var hold=0,VOICE=true,SYN=window.speechSynthesis;
 function talking(on){$('robot').classList.toggle('talk',on);hold=Date.now()+(on?60000:1500)}
 function stopSpeak(){try{if(SYN)SYN.cancel()}catch(e){}talking(false)}
@@ -1554,7 +1556,7 @@ function freeCards(){
     return '<div class="course">'+cover(c,'')+'<div class="cb"><h3>'+c.t+' <span class="ftag">FREE</span></h3>'+
     '<div class="meta">'+c.m+'<br>'+d+' of '+n+' topics complete</div>'+
     '<div style="height:8px;background:#0a78cc22;border-radius:9px;overflow:hidden;margin:2px 0 12px"><i style="display:block;height:100%;width:'+pc+'%;background:#0a78cc;transition:width .5s"></i></div>'+
-    '<div class="buy buy-owned"><div class="price">Free</div><button class="mini'+(d?' go':' start')+'" data-fo=""'+c.id+'">'+(d>=n?'Review course':(d?'Continue':'Start free'))+'</button></div></div></div>'}).join('');
+    '<div class="buy buy-owned"><div class="price">Free</div><button class="mini'+(d?' go':' start')+'" data-fo="'+c.id+'">'+(d>=n?'Review course':(d?'Continue':'Start free'))+'</button></div></div></div>'}).join('');
 }
 function openF(id){fcur={id:id,i:null};go('fplayer');drawF()}
 function drawF(){
@@ -1648,7 +1650,7 @@ function drawCourses(){
   $("clist").innerHTML=list.map(function(c){
 
     var l=lv[c.id]||0,k=c.id+":0",inCart=cart.indexOf(k)>-1,p=price(c,l);
-    return '<div class="course">'+cover(c,'')+'<div class="cb"><h3>'+c.t+(inCart?' <span class="ftag cart">In your cart</span>':'')+'</h3>'+(owned.indexOf(c.id)>-1?'<div class="mute" style="margin-bottom:8px">Progress: '+Math.min(100,(prog[c.id]||0)*25)+'% complete</div>':'')+'<div class="steps2">'+LV.map(function(n,i){return '<button class="lvl'+(i===l?' on':(i<l?' done':''))+'" data-lv="'+c.id+':'+i+'">'+n+'</button>'}).join("")+'</div><div class="meta">Level '+(l+1)+' of 4: '+LD[l]+'<br>All 4 levels included · '+c.m+'</div><div class="buy"><div class="price">$'+p+'<s>$'+Math.max(c.o,p+3)+'</s></div>'+(owned.indexOf(c.id)>-1?'<button class="mini'+((prog[c.id]||0)?' go':' start')+'" data-open=""'+c.id+'">'+((prog[c.id]||0)>3?'Certificate':((prog[c.id]||0)?'Continue':'Start course'))+'</button>':'<button class="mini'+(inCart?' added':'')+'" data-add="'+k+'">'+(inCart?'In cart':'Add to cart')+'</button>')+'</div></div></div>'}).join("");
+    return '<div class="course">'+cover(c,'')+'<div class="cb"><h3>'+c.t+(inCart?' <span class="ftag cart">In your cart</span>':'')+'</h3>'+(owned.indexOf(c.id)>-1?'<div class="mute" style="margin-bottom:8px">Progress: '+Math.min(100,(prog[c.id]||0)*25)+'% complete</div>':'')+'<div class="steps2">'+LV.map(function(n,i){return '<button class="lvl'+(i===l?' on':(i<l?' done':''))+'" data-lv="'+c.id+':'+i+'">'+n+'</button>'}).join("")+'</div><div class="meta">Level '+(l+1)+' of 4: '+LD[l]+'<br>All 4 levels included · '+c.m+'</div><div class="buy"><div class="price">$'+p+'<s>$'+Math.max(c.o,p+3)+'</s></div>'+(owned.indexOf(c.id)>-1?'<button class="mini'+((prog[c.id]||0)?' go':' start')+'" data-open="'+c.id+'">'+((prog[c.id]||0)>3?'Certificate':((prog[c.id]||0)?'Continue':'Start course'))+'</button>':'<button class="mini'+(inCart?' added':'')+'" data-add="'+k+'">'+(inCart?'In cart':'Add to cart')+'</button>')+'</div></div></div>'}).join("");
 }
 $("csearch").addEventListener("input",function(){qs=this.value.trim().toLowerCase();drawCourses()});
 $("clist").addEventListener("click",function(e){
@@ -1779,6 +1781,11 @@ document.getElementById('vclose').onclick=closeVid;
 </script>
 <script src="enhancements.js"></script>
 <script src="interactive-ui.js"></script>
+<script src="career-data-1.js"></script>
+<script src="career-data-2.js"></script>
+<script src="career-data-3.js"></script>
+<script src="career-data-4.js"></script>
+<script src="career-boost.js"></script>
 <script src="merchant-apply.js"></script>
 </body>
 </html>

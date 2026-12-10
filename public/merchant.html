@@ -49,6 +49,15 @@ function draw(d){
       x.ghs?h('div',{text:'Expect '+cedi(x.ghs)+' ($'+x.amount+' at '+cedi(x.rate)+' per $1)',style:'font-weight:700;margin:4px 0'}):h('span'),
       h('div',{text:'Payment reference: '+(x.ref||'not sent yet')}),h('span',{class:'tag',text:dtxt[x.status]||x.status})]));
   });
+  app.appendChild(h('h2',{text:'Account'}));
+  app.appendChild(h('div',{class:'card'},[h('b',{text:'Sign out'}),
+    h('div',{class:'mute',text:'Sign out of the merchant page on this device. This also signs you out of the learnOVA app here. Your profile, rates and requests stay saved.'}),
+    h('div',{class:'row'},[h('button',{class:'no',text:'Sign out',on:signOut})])]));
+}
+function signOut(){
+  if(!confirm('Sign out of the merchant page?'))return;
+  try{localStorage.removeItem('ln_token');localStorage.removeItem('ln_uid')}catch(x){}
+  tok=null;login('You have signed out.');window.scrollTo(0,0);
 }
 if(tok)load();else login();
 </script></body></html>
