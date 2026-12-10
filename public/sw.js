@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v9';
+var VERSION = 'learnova-v16';
 var SHELL = [
   '/',
   '/index.html',
@@ -10,6 +10,7 @@ var SHELL = [
   '/claude-shim.js',
   '/merchant-apply.js',
   '/new-courses.json',
+  '/course-split.js',
   '/game-bank.json',
   '/manifest.webmanifest',
   '/topic-images.json',
