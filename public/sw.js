@@ -1,16 +1,21 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v22';
+var VERSION = 'learnova-v30';
 var SHELL = [
   '/',
   '/index.html',
   '/enhancements.css',
   '/enhancements.js',
+  '/chat-fun.js',
+  '/library-data.js',
+  '/library.js',
+  '/read-aloud.js',
   '/interactive-ui.css',
   '/interactive-ui.js',
   '/claude-shim.js',
   '/merchant-apply.js',
   '/new-courses.json',
   '/course-split.js',
+  '/level-videos.js',
   '/career-data-1.js',
   '/career-data-2.js',
   '/career-data-3.js',

@@ -464,7 +464,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <!-- COURSES -->
 <section class="view" id="courses">
   <div data-ban="learn|Courses|From beginner to mastery, with real practicals|a"></div>
-  <div class="seg" id="ctabs" role="tablist" aria-label="Course type"><button role="tab" data-ct="paid" class="on" aria-selected="true">Paid courses</button><button role="tab" data-ct="free" aria-selected="false">Free courses <span class="ftag">8</span></button></div>
+  <div class="seg" id="ctabs" role="tablist" aria-label="Course type"><button role="tab" data-ct="paid" class="on" aria-selected="true">Courses</button><button role="tab" data-ct="free" aria-selected="false">Free courses <span class="ftag">8</span></button><button role="tab" data-ct="lib" aria-selected="false">Library</button></div>
   <input class="srch" id="csearch" type="search" placeholder="Search courses" aria-label="Search courses" autocomplete="off">
   <div class="chips" id="chips"></div>
   <div id="clist"></div>
@@ -577,6 +577,7 @@ h1,h2,h3{letter-spacing:-.02em}
 </nav>
 
 <script src="claude-shim.js"></script>
+<script src="chat-fun.js"></script>
 <script src="course-split.js"></script>
 <script>
 var courses=[
@@ -951,6 +952,7 @@ function recommend(t){
 }
 function brain(q){
   var t=q.toLowerCase(),nm=(CN||'').trim().split(' ')[0],hi=nm?', '+nm:'',m=null;
+  var fr=window.funReply&&window.funReply(q,nm);if(fr)return fr;
   KW.forEach(function(k){if(!m&&k[1].test(t))m=k[0]});
   if(m&&MAPID[m])m=MAPID[m];var c=m&&cById(m);
   if(/^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t))return 'Hi'+hi+'! I am learnOVA, your study buddy. Ask me about courses, prices, your progress, payments or certificates.';
@@ -1007,7 +1009,8 @@ function act(q){var t=q.toLowerCase().trim();
     if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){say('bot','You are already using the installed app. Nice!');return true}
     say('bot','Let me run the install check for you.');setTimeout(function(){toggleChat(false);window.lvInstall&&window.lvInstall()},700);return true}
   if(/\b(quiz|test me|question me|ask me a question)\b/.test(t)){say('bot','Quick question for you:');setTimeout(quiz,350);return true}
-  if(/\bjoke|make me laugh|something funny\b/.test(t)){var j=JOKES[Math.floor(Math.random()*JOKES.length)];say('bot',j);robo('cheer');return true}
+  if(/\bjoke|make me laugh|something funny\b/.test(t)){var j=window.nextJoke?window.nextJoke():JOKES[Math.floor(Math.random()*JOKES.length)];say('bot',j);robo('cheer');return true}
+  if(/\b(tell me a story|read me a story|story|stories|library|books to read|reading list|something to read|good book|read a book)\b/.test(t)&&!/\b(success story|story of)\b/.test(t)){goTo('courses','the Library',function(){ctab='lib';drawCourses()});return true}
   if(/\b(dance|celebrate|party)\b/.test(t)){say('bot','Watch this!');robo('cheer');return true}
   if(/\bfree (course|class|lesson)s?\b/.test(t)){goTo('courses','the free courses',function(){ctab='free';drawCourses()});return true}
   if(/\bgames?\b|play something|i want to play|let me play/.test(t)){goTo('games','the games');return true}
@@ -1052,15 +1055,30 @@ function pickVoice(){
   var en=L.filter(function(v){return /^en[-_]/i.test(v.lang)||/^en$/i.test(v.lang)});if(!en.length)en=L;
   var key=function(v){return v.name+' '+v.voiceURI};
   var m=en.filter(function(v){return MALE.test(key(v))&&!FEM.test(key(v))});
+  var f=en.filter(function(v){return FEM.test(key(v))});
   var pref=function(a){return a.filter(function(v){return /en[-_]US/i.test(v.lang)}).concat(a.filter(function(v){return /en[-_]GB/i.test(v.lang)}),a)[0]};
+  var g=(window.ST&&ST.vgender)||'auto';
+  VGEN=g;
+  if(g==='female'){VMALE=false;VFOUND=!!f.length;if(f.length)return pref(f);return pref(en)}
+  if(g==='male'){VMALE=true;VFOUND=!!m.length;if(m.length)return pref(m);return pref(en)}
   if(m.length){VMALE=true;return pref(m)}
   VMALE=false;return pref(en.filter(function(v){return !FEM.test(key(v))}))||pref(en)}
+var VGEN='auto',VFOUND=true;
+/* one place that sets voice, speed, pitch and volume so every spoken line is clear and easy for anyone to hear */
+function applyVoice(u){
+  try{if(!VPICK||VGEN!==((window.ST&&ST.vgender)||'auto'))VPICK=pickVoice();if(VPICK){u.voice=VPICK;u.lang=VPICK.lang}else u.lang='en-US'}catch(e){u.lang='en-US'}
+  var g=(window.ST&&ST.vgender)||'auto',pitch;
+  if(g==='female')pitch=VFOUND?1:1.35;
+  else if(g==='male')pitch=VFOUND?.95:.6;
+  else pitch=VMALE?.95:.7;
+  u.rate=({slow:.75,normal:.9,fast:1.05})[(window.ST&&ST.vspeed)||'normal']||.9;u.pitch=pitch;u.volume=1}
 if(SYN&&SYN.addEventListener)try{SYN.addEventListener('voiceschanged',function(){VPICK=null})}catch(e){}
 function plainSpeech(t){
   return String(t).replace(/learnOVA/g,'learn Ova').replace(/\$(\d+(?:\.\d+)?)/g,'$1 dollars').replace(/(\d)\s?%/g,'$1 percent').replace(/&/g,' and ').replace(/\be\.g\.\s?/gi,'for example ').replace(/\bi\.e\.\s?/gi,'that is ').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2665\u2713\u2717]/gu,'').replace(/https?:\/\/\S+/g,'').replace(/\.{2,}/g,'.').replace(/[()\[\]*_#\/]/g,' ').replace(/\s*[:;]\s+/g,', ').replace(/\s{2,}/g,' ').trim()}
 function speak(t,onfail){
+  try{if(window.ST&&ST.vcaps&&VOICE&&!chatOpen){var ct=String(t);bubble(ct.length>160?ct.slice(0,157)+'...':ct,Math.min(12000,2500+ct.length*60))}}catch(e){}
   if(!VOICE||!SYN||!window.SpeechSynthesisUtterance){visualTalk(t);return}
-  try{SYN.cancel();var u=new SpeechSynthesisUtterance(plainSpeech(t)),st=false;if(!VPICK)VPICK=pickVoice();if(VPICK){u.voice=VPICK;u.lang=VPICK.lang}else u.lang='en-US';u.rate=.9;u.pitch=VMALE?.95:.7;u.volume=1;
+  try{SYN.cancel();var u=new SpeechSynthesisUtterance(plainSpeech(t)),st=false;applyVoice(u);
     u.onstart=function(){st=true;talking(true)};u.onend=function(){talking(false)};
     u.onerror=function(e){talking(false);if(onfail&&e&&e.error==='not-allowed'&&!st)onfail()};
     SYN.speak(u);
@@ -1370,7 +1388,7 @@ function drawDaily(){
   pk.pr.map(function(t,i){var v=d.p[i]||'';return `<div class='course'><div class='cb'><span class='lp' style='background:#2f6f5e;color:#fff'>Practical task ${i+1} of ${DP}</span><h3 style='margin-top:8px'>${esc2(cn(t.c))}</h3><div style='line-height:1.5;margin-bottom:10px'>${esc2(t.t)}</div><textarea id='dp${i}' class='fld' rows='4' placeholder='Write what you did and what you found (at least 30 characters)' aria-label='Your answer to practical task ${i+1}'>${esc2(v)}</textarea><button class='btn' data-dps='${i}'>${v?'Update my answer':'Save my answer'}</button></div></div>`}).join('');
 }
 var NDEF={nOn:false,nDaily:true,nTime:'18:00',nLive:true,nMoney:true,nMsg:true};
-var ST=Object.assign({theme:'light',size:'m',motion:'auto',robo:true,roam:true,voice:true,welcome:true},NDEF);
+var ST=Object.assign({theme:'light',size:'m',motion:'auto',robo:true,roam:true,voice:true,vgender:'auto',vspeed:'normal',vcaps:false,welcome:true},NDEF);
 try{var _s=JSON.parse(localStorage.getItem('ln_settings')||'null');if(_s)ST=Object.assign(ST,_s)}catch(e){}
 function applySettings(){
   var h=document.documentElement,th=ST.theme==='system'?((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'):ST.theme;
@@ -1382,12 +1400,13 @@ function saveSettings(){try{localStorage.setItem('ln_settings',JSON.stringify(ST
 function drawSettings(){
   var seg=function(k,o){return `<div class='seg' role='group'>${o.map(function(x){return `<button class='${ST[k]===x[0]?'on':''}' data-set='${k}:${x[0]}' aria-pressed='${ST[k]===x[0]}'>${x[1]}</button>`}).join('')}</div>`};
   var tog=function(k,l,sb){return `<label class='row' style='margin-top:8px'><input type='checkbox' data-tog='${k}'${ST[k]?' checked':''}><div style='margin-left:10px'><b>${l}</b><span>${sb}</span></div></label>`};
-  $('settings').innerHTML=`<button class='chip' data-go='home'>Back</button><h1>Settings</h1><h3>Appearance</h3><div class='lesson'><b>Theme</b>${seg('theme',[['dark','Dark'],['light','Light'],['system','System']])}<div style='height:14px'></div><b>Text size</b>${seg('size',[['s','Small'],['m','Default'],['l','Large']])}<div style='height:14px'></div><b>Motion</b>${seg('motion',[['auto','Standard'],['reduce','Reduced']])}</div>${notifHtml(tog)}<h3>learnOVA, your study buddy</h3>${tog('robo','Show learnOVA','Turn off to hide the helper completely')}${tog('roam','Let learnOVA roam around','learnOVA wanders the screen. Off keeps it in one place')}${tog('voice','learnOVA can speak','Spoken answers and greetings')}${tog('welcome','Greet me when I open the app','learnOVA says hello and your next step')}<button class='btn dark' data-setreset='1' style='margin-top:16px'>Reset to defaults</button>`;
+  $('settings').innerHTML=`<button class='chip' data-go='home'>Back</button><h1>Settings</h1><h3>Appearance</h3><div class='lesson'><b>Theme</b>${seg('theme',[['dark','Dark'],['light','Light'],['system','System']])}<div style='height:14px'></div><b>Text size</b>${seg('size',[['s','Small'],['m','Default'],['l','Large']])}<div style='height:14px'></div><b>Motion</b>${seg('motion',[['auto','Standard'],['reduce','Reduced']])}</div>${notifHtml(tog)}<h3>learnOVA, your study buddy</h3>${tog('robo','Show learnOVA','Turn off to hide the helper completely')}${tog('roam','Let learnOVA roam around','learnOVA wanders the screen. Off keeps it in one place')}${tog('voice','learnOVA can speak','Spoken answers and greetings')}<div class='lesson'><b>Voice (optional)</b><span style='display:block;font-size:13px;margin:2px 0 10px;color:var(--mute)'>Pick a male or female voice, or leave it on Automatic. Spoken at full volume and a steady pace so anyone can follow.</span>${seg('vgender',[['auto','Automatic'],['male','Male'],['female','Female']])}<div style='height:14px'></div><b>Speaking speed</b>${seg('vspeed',[['slow','Slow'],['normal','Normal'],['fast','Fast']])}<button class='chip' data-vtest='1' style='margin-top:10px'>Hear this voice</button>${tog('vcaps','Show captions','Also show what learnOVA says as text on screen, for anyone who cannot hear well')}</div>${tog('welcome','Greet me when I open the app','learnOVA says hello and your next step')}<button class='btn dark' data-setreset='1' style='margin-top:16px'>Reset to defaults</button>`;
 }
 $('settings').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.ntest!==undefined){notify('Test notification','This is how learnOVA reminders will look.','n-test',true);return}
-  if(d.set){var p=d.set.split(':');ST[p[0]]=p[1];applySettings();saveSettings();drawSettings();return}
-  if(d.setreset!==undefined){ST=Object.assign({theme:'dark',size:'m',motion:'auto',robo:true,roam:true,voice:true,welcome:true},NDEF);applySettings();saveSettings();drawSettings()}});
+  if(d.vtest!==undefined){VPICK=null;if(!VOICE){VOICE=true}speak('Hello, I am learn Ova. This is how I will sound when I read to you.');return}
+  if(d.set){var p=d.set.split(':');ST[p[0]]=p[1];if(p[0]==='vgender'||p[0]==='vspeed'){VPICK=null}applySettings();saveSettings();drawSettings();if(p[0]==='vspeed'){var _o2=VOICE;VOICE=true;speak('This is my '+p[1]+' speaking speed.');VOICE=_o2&&ST.voice!==false}if(p[0]==='vgender'){var _old=VOICE;VOICE=true;speak(p[1]==='male'?'Hi, I am your male learn Ova voice.':p[1]==='female'?'Hi, I am your female learn Ova voice.':'Hi, I am your learn Ova voice.');VOICE=_old&&ST.voice!==false}return}
+  if(d.setreset!==undefined){ST=Object.assign({theme:'dark',size:'m',motion:'auto',robo:true,roam:true,voice:true,vgender:'auto',vspeed:'normal',vcaps:false,welcome:true},NDEF);applySettings();saveSettings();drawSettings()}});
 $('settings').addEventListener('change',function(e){var t=e.target,k=t.dataset&&t.dataset.tog;
   if(t.dataset&&t.dataset.ntime!==undefined){ST.nTime=t.value||'18:00';saveSettings();return}
   if(!k)return;
@@ -1486,10 +1505,12 @@ function tt(s){var p=s[0]==='@',t=s.replace(/^@/,'').split(/[:.]/)[0];t=p?'Pract
 var VID={"1": [["j6Ule7GXaRs", "Learn Web Design For Beginners - Full Course"], ["SnxFkHqN1RA", "Graphic Design Essentials: Free Course"]], "2": [["K5KVEU3aaeQ", "Python Full Course for Beginners"], ["yVl_G-F7m8c", "Python Projects for Beginners - Master Problem-Solving"]], "3": [["PvpRYIl5oo0", "Digital Marketing Full Course for Beginners"], ["vCm-f4-7RN0", "Digital Marketing Full Course for Beginners (Step-by-Step Guide)"], ["R5vK1PLygHU", "Digital Marketing Full Course FREE"]], "4": [["sVVUTyV526E", "How to Start Freelancing in 2026: The Ultimate Guide for Beginners"], ["6a7Mol6pJ0M", "How to Start Freelancing With No Experience (Beginner’s Guide)"]], "5": [["LmhLiVUzPFQ", "The Best Stock Trading Course (For Beginners)"], ["2dN2WmORaXI", "Stock Market For Beginners (Full Course)"]], "6": [["DJtX3S7qx2s", "Google Gemini Course for Beginners"], ["AZDSpS5v57w", "AI Agents For Beginners (freeCodeCamp)"]], "7": [["W8GawUJ4Vj0", "How To Set Betting Limits To Avoid Risk"], ["J8ElJZ3XYU0", "Bankroll Management Basics Explained in 3 Minutes"]], "11": [["kWLgZmcSXco", "Introduction to Business Administration"], ["6QM0a8OwVmk", "Business Management for Beginners (12 Minutes)"]], "12": [["osWorSTbpB4", "The 7 Levels of Cybersecurity"], ["2xljJIWUTFQ", "What Is Cybersecurity? Viruses, Malware and Phishing Explained"]], "13": [["Vl0H-qTclOg", "Microsoft Excel Tutorial for Beginners - Full Course"], ["taPGd5Z1whQ", "Excel for Beginners Full Course (1 Hour)"]], "14": [["jzWxBuvwuwQ", "Master Canva in 15 Minutes: Canva Tutorial For Beginners"], ["mJ-EvFPIdQY", "Canva Tutorial for Beginners (Full Course)"]], "15": [["c7aNUEZ7uB0", "How to Start An Ecommerce Business: Beginner Full Tutorial"], ["toOt-LehmJA", "Full Guide to Start an E-commerce Business"]], "16": [["Wq1f8hawUZc", "Financial Literacy For Beginners 101"], ["j2EWJcWlJzo", "Financial Literacy Made Simple: Budget, Save, Manage Debt"]], "21": [["a04cC3KAE3M", "Complete French Course for Beginners - Lesson 1"], ["vxY3d7BNN2w", "French Level 1: Complete Beginner Course to Start Speaking French"]], "22": [["gqRpkZRCR0o", "Learn Mandarin Chinese in Just 3 Hours"], ["1P92jUQPNL8", "Chinese (Mandarin) Pinyin Course for Complete Beginners: Lesson 1"]], "23": [["4jJRD8D5JWE", "WHO: How to handwash with soap and water"], ["2J5VOvYDxjY", "Healthy Living Tips - Nutrition, Exercise, and Mental Health (18 Minutes)"], ["MB0X1JK_e4I", "How does nutrition support physical and mental wellbeing?"]], "24": [["9zjZbuOA6zM", "Electricity Finally Explained: Voltage, Current & Ohm's Law (Intuitively)"], ["Hycc3kzRQGc", "Current, Voltage, Resistance & Intro to Circuits"]], "25": [["IIBOnbGgM6I", "How A Plumbing System Works"], ["o7A8pxQJl1k", "How Your Plumbing Works"], ["YWZOrZLnC9M", "The Basics of Venting in Plumbing in 4 Minutes"]], "26": [["0d2F-GKSVYw", "Pharmacokinetics: how the body absorbs and handles a drug (Alila Medical Media)"], ["oLPAodRN1b0", "Antibiotics vs. Bacteria: Fighting the Resistance (NIH / MedlinePlus)"], ["cssRZEI9ujY", "How Naloxone Saves Lives in Opioid Overdose (NIH / MedlinePlus)"]], "28": [["vo4pMVb0R6M", "Intro to Psychology: Crash Course Psychology #1"], ["dhLVannj_pc", "Psychology 101: Your Crash Course Introduction"]], "29": [["lrk4oY7UxpQ", "Introduction: Crash Course U.S. Government and Politics"], ["0bf3CwYCxXw", "Separation of Powers and Checks and Balances: Crash Course Government and Politics #3"], ["48EZKXweGDo", "Election Basics: Crash Course Government and Politics #36"]], "30": [["ua-CiDNNj30", "Learn Data Science Tutorial - Full Course for Beginners (freeCodeCamp)"], ["S4wbksLVIVI", "Data Science for Absolute Beginners! Full Course: 6 Hours"]], "31": [["i73PKiv4loA", "What is Agronomy? Agronomy 101"], ["IGN5pNTRcfI", "Talking Soil Episode 1: What is soil (and what isn't)?"], ["1evbgeil4Ls", "Fundamentals of Agriculture: A Complete Overview"]], "32": [["duiefPiOPWA", "What Is Agribusiness?"], ["gVCKAxvgWAg", "Lesson 2: Finding Opportunities Along the Agricultural Value Chain"], ["kuUFUcS6oEs", "Sierra Leone: Farming as a business - Part I"]], "33": [["Rnlb3ktnot8", "What is Civil Engineering?"], ["qgPkprDI3AI", "How Bridges Work: Beam, Arch and Cable-Stayed Explained"]], "20": [["rWNLsoNoNbY", "Full Affiliate Marketing Tutorial for Beginners"], ["BdfwQ74s-l4", "Affiliate Marketing for Beginners"], ["RJSypKK1HN8", "Affiliate Marketing for Beginners: Step-by-Step"]], "17": [["gt3JUbJPtPg", "Cryptocurrency and Blockchain Explained in Plain English for Beginners"], ["f-c9wI0Gz_c", "Cryptocurrency for Beginners, Simply Explained"]], "8": [["1bKOfp5P8Ww", "Prompt Engineering Course: ChatGPT Tutorial for Beginners"], ["zLDyNkfjdMw", "The Complete Beginner’s Guide To AI Prompting"]], "19": [["ERm0K7N_l0g", "Bug and Debugging: Finding and Fixing Code Errors for Beginners"], ["fZ1fYoRoD3s", "How To Debug Like a Pro in Python"], ["yVl_G-F7m8c", "Python Projects for Beginners - Master Problem-Solving"]], "10": [["DaZw5B1A9F4", "Introduction to the Globally Harmonized System of Hazard Communication"], ["k-9_Xnm_loY", "Health and Safety Level 2 Training"], ["-5reRQt4504", "Health & Safety at Work Training Course"]], "9": [["lzH4a1YzG5w", "Network Marketing Explained"], ["RzOgum0ybNM", "Network Marketing Explained: the Fundamentals"]], "18": [["X_euz5mR6io", "How to Become a Content Creator in 2026 (Content Creation for Beginners Full Course)"], ["5WARDw76Cno", "How to Start Creating Content in 2026 (Beginner's Guide)"]], "27": [["RNzHWqD0yg4", "15-Hour Complete Spanish Course for Beginners (Full A1 Course)"], ["EnEnkturNFE", "Learn Spanish: Master Course for Beginners to Speak Fluently"]]};
 var VW={};try{VW=JSON.parse(localStorage.getItem("ln_vw")||"{}")}catch(e){}
 function vids(c){
-  var L=VID[c.id]||[];if(!L.length)return"";
-  var h='<h3 class="vh">Watch and learn</h3><p class="mute" style="margin:0 2px 12px;font-size:14px">Watch a video here, then tap Back to course to carry on where you stopped.</p><div class="vgrid">';
-  L.forEach(function(v){h+='<button class="vcard" data-vid="'+v[0]+'" data-vt="'+v[1].replace(/"/g,"&quot;")+'"><span class="vth"><img src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span><span class="vt">'+v[1]+(VW[v[0]]?' <em class="vw">Watched</em>':'')+'</span></button>'});
-  return h+'</div><a class="vmore" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(c.t+' for beginners')+'">More '+c.t+' videos on YouTube</a>'
+  var LVN=['Beginner','Intermediate','Advanced','Mastery'],SQ=['for beginners','intermediate tutorial','advanced tutorial','masterclass advanced projects'],
+      lv=Math.min(cur&&cur.lv||0,3),set=(window.LVV&&window.LVV[c.id])||null,v=set?set[lv]:(VID[c.id]||[])[lv];
+  var h='<h3 class="vh">Watch and learn: '+LVN[lv]+' level</h3><p class="mute" style="margin:0 2px 12px;font-size:14px">One video for this level. Watch it here, then tap Back to course to carry on where you stopped.</p><div class="vgrid">';
+  if(v){h+='<button class="vcard" data-vid="'+v[0]+'" data-vt="'+v[1].replace(/"/g,"&quot;")+'"><span class="vth"><img src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span><span class="vt">'+v[1]+(VW[v[0]]?' <em class="vw">Watched</em>':'')+'</span></button></div>'}
+  else{h+='</div><a class="vmore" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(c.t+' '+SQ[lv])+'">Find '+(lv===2?'an ':'a ')+LVN[lv]+' level '+c.t+' video on YouTube</a>';return h}
+  return h+'<a class="vmore" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(c.t+' '+SQ[lv])+'">More '+LVN[lv]+' level '+c.t+' videos on YouTube</a>'
 }
 var vLast=null;
 function openVid(id,t){
@@ -1702,6 +1723,10 @@ $("rtrack").onclick=function(){$("rlisthead").scrollIntoView({behavior:"smooth",
   var android=/android/i.test(navigator.userAgent);
   var inapp=/FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|WhatsApp|Telegram|TikTok|musical_ly|Snapchat|Twitter|LinkedInApp|Line\/|; wv\)|\bwv\b/i.test(navigator.userAgent);
   var fromApp=/^android-app:\/\//.test(document.referrer||"");
+  /* Only Google Chrome builds installable apps that newer Android phones accept. Samsung Internet and other browsers build older-style app packages, which Google Play Protect blocks as "Unsafe app". */
+  var ua0=navigator.userAgent,brands=((navigator.userAgentData&&navigator.userAgentData.brands)||[]).map(function(b){return b.brand}).join(",");
+  var gChrome=/Google Chrome/.test(brands)||(!navigator.userAgentData&&/Chrome\//.test(ua0)&&!/EdgA|OPR|SamsungBrowser|Firefox|UCBrowser|MiuiBrowser|HeyTapBrowser|Vivaldi|YaBrowser|DuckDuckGo|; wv\)/.test(ua0));
+  var otherAndroid=android&&!gChrome&&!inapp;
   function chromeIntent(){
     var u=location.host+location.pathname+location.search;
     return "intent://"+u+"#Intent;scheme="+location.protocol.replace(":","")+";package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
@@ -1738,8 +1763,13 @@ $("rtrack").onclick=function(){$("rlisthead").scrollIntoView({behavior:"smooth",
       u.appendChild(s)}).catch(function(){u.textContent="Could not run the check."})
   }
   function showHelp(n,html){n.hidden=false;n.innerHTML=html}
-  function doInstall(n){
+  function doInstall(n,force){
     dip=dip||window.__dip;
+    if(otherAndroid&&!force){
+      showHelp(n,"<b>For the safest install, use Chrome.</b> Some phones block apps installed from this browser with a Google Play Protect \"Unsafe app blocked\" message. Chrome installs learnOVA without that problem.<br><a href=\""+chromeIntent()+"\" style=\"color:inherit;font-weight:800;text-decoration:underline\">Open learnOVA in Chrome</a>, tap Install, and you are done.<br><span style=\"font-size:13px\">No Chrome? Use this browser's menu and choose Add page to, then Home screen, to get a shortcut. learnOVA also works fine in the browser without installing. <a href=\"#\" data-force=\"1\" style=\"color:inherit;text-decoration:underline\">Try this browser's installer anyway</a></span>");
+      var f=n.querySelector("[data-force]");if(f)f.onclick=function(ev){ev.preventDefault();doInstall(n,true)};
+      return;
+    }
     if(dip){var p=dip;dip=null;window.__dip=null;try{p.prompt();p.userChoice.then(function(c){if(c&&c.outcome!=="accepted")n.hidden=true}).catch(function(){})}catch(x){}return}
     if(window.isSecureContext===false)return showHelp(n,"Chrome can only install apps from a secure link. Open the address that starts with https:// and try again.");
     if(ios)return showHelp(n,"On iPhone: open this page in Safari, tap the Share icon, then choose Add to Home Screen.");
@@ -1780,7 +1810,11 @@ mergeCourses();growCourses();applySettings();fillBans();drawChips();drawCourses(
 document.getElementById('vclose').onclick=closeVid;
 </script>
 <script src="enhancements.js"></script>
+<script src="library-data.js"></script>
+<script src="library.js"></script>
+<script src="read-aloud.js"></script>
 <script src="interactive-ui.js"></script>
+<script src="level-videos.js"></script>
 <script src="career-data-1.js"></script>
 <script src="career-data-2.js"></script>
 <script src="career-data-3.js"></script>
