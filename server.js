@@ -12,7 +12,7 @@ const IG_URL=(function(v){
   const m=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?$/);
   return m?'https://www.instagram.com/'+m[1]+'/':'';
 })(process.env.INSTAGRAM_URL);
-const PRICES={"1":16,"2":20,"3":19,"4":13,"5":20,"6":15,"7":8,"11":16,"12":20,"13":12,"14":16,"15":19,"16":11,"21":18,"22":19,"23":15,"24":15,"25":15,"26":20,"27":18,"28":18,"29":18,"30":22,"31":20,"32":20,"33":22};
+const PRICES={"1":24,"2":18,"3":17,"4":20,"5":18,"6":35,"7":12,"8":35,"9":15,"10":15,"11":24,"12":18,"13":18,"14":15,"15":17,"17":15,"18":15,"19":15,"20":15,"16":17,"21":27,"22":29,"23":23,"24":23,"25":23,"26":43,"27":27,"28":27,"29":27,"30":45,"31":30,"32":43,"33":45};
 fs.mkdirSync(path.dirname(DATA),{recursive:true});
 let db={users:{},sessions:{},docs:{}};
 try{db=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch(e){}
@@ -89,6 +89,22 @@ function migrateMerge(){
   db.meta.merged=true;save();
 }
 migrateMerge();
+// ---- Course separation: the 7 fused courses are stand-alone again (10 topics per level each).
+// Learners who owned a fused course now own both halves; passed levels carry over to both; in-progress topic ticks reset because the topic lists changed.
+const SPLITBACK={19:2,20:3,17:5,8:6,18:14,9:15,10:12};
+function migrateUnmerge(){
+  db.meta=db.meta||{};if(db.meta.unmerged)return;
+  for(const k of Object.keys(db.docs)){
+    if(!/^data\/users\/[^/]+\/profile$/.test(k))continue;const pr=db.docs[k];
+    for(const r of Object.keys(SPLITBACK)){const b=SPLITBACK[r];
+      if(Array.isArray(pr.owned)&&pr.owned.includes(b)&&!pr.owned.includes(+r))pr.owned.push(+r);
+      if(pr.prog&&pr.prog[b]!==undefined&&pr.prog[r]===undefined)pr.prog[r]=pr.prog[b];
+      if(pr.dn){for(const id of [b,+r])for(const kk of Object.keys(pr.dn))if(kk.split(':')[0]===String(id))delete pr.dn[kk]}
+    }
+  }
+  db.meta.unmerged=true;save();
+}
+migrateUnmerge();
 const hash=(p,s)=>crypto.scryptSync(p,s,32).toString('hex');
 const send=(r,c,o)=>{r.writeHead(c,{'Content-Type':'application/json'});r.end(JSON.stringify(o))};
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.json':'application/json'};

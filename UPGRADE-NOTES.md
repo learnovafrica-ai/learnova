@@ -95,3 +95,22 @@ prices in server.js PRICES, new category chips (Social Science, Data, Agricultur
 - 220 new topic diagrams in `public/img/topics/` (this includes course 26, which had none). `illustrate()` in `public/enhancements.js` now covers topics 1 to 10 instead of 1 to 5. New slots were added to `public/topic-images.json`.
 - Service worker bumped to `learnova-v8`.
 - Source text: `tools/more-topics-a.js` and `tools/more-topics-b.js`; `node tools/extend-courses.js` applies them (safe to re-run).
+
+## Courses separated again (Dec 2026)
+The 7 fused courses are stand-alone again: Python / Bug Fixing, Digital Marketing / Affiliate Marketing, Trading / Crypto, AI Tools / Prompt Engineering, Cyber Security / Health and Safety, Canva / Content Creation, Selling Online / Network Marketing.
+Each has 4 levels x 10 topics (9 lessons + 1 practical) and 5+ test questions per level. New text lives in public/course-split.js (SPLIT.more = lessons, SPLIT.qs = questions) and is merged in by growCourses() in index.html. Runtime merging is switched off (MGT and MAPID are empty).
+server.js: migrateUnmerge() gives learners who owned a fused course both halves and copies passed levels; in-progress topic ticks are reset. Prices for the 14 courses are in PRICES (provisional).
+Videos: VID table in index.html. Every course now has at least 2 videos.
+- Health Basics (free course 107): 6 topics, a video each.
+
+## Added: Pharmacology Basics and videos on every free topic
+- New free course **Pharmacology Basics** (108): 6 topics (what pharmacology is, ADME, how drugs act, routes and forms, side effects and interactions, using medicines safely), each with a hands-on task and an embedded YouTube video. Educational only, not medical advice.
+- IT Basics (104), Business Basics (105) and Economics Basics (106) now have an embedded video on all 6 topics; the earlier "Search YouTube" links were replaced. All 8 free courses now have a video on every topic.
+- Video ids come from YouTube search results. Playback was not tested here; if a video is removed or blocks embedding, edit its `v` entry in `FREE` in `public/index.html` (and `tools/free-courses.js`).
+- The Free courses tab badge now shows 8. Service-worker cache bumped to `learnova-v14`.
+
+## Changed: course prices
+- Most paid courses are now $12 to $30; Health & Pharmaceutical Science (26), Civil Engineering (33), Agribusiness (32), Data Science (30), AI Tools Essentials (6) and Prompt Engineering (8) are $35 to $45. Old prices were kept in order and scaled into the new ranges, rounded to whole dollars.
+- Prices are set in three places that must match: `PRICES` in `server.js` (used at checkout), the `courses` list in `public/index.html`, and `public/new-courses.json`. The struck-through "was" price is now the price plus 30%.
+- Health & Wellbeing (23), Health and Safety (10) and Agricultural Science (31) are not in the premium group. Free courses are unchanged. test.js now expects the course 1 price of $24.
+- Course image URLs for Data Science and Master Spanish now carry `?v=2` (in `CIM`, `public/index.html`) so devices holding an old or broken cached copy fetch them again. Service-worker cache is `learnova-v16`. If you change either picture later, bump that number.
