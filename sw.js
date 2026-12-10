@@ -1,0 +1,72 @@
+/* learnOVA service worker: offline shell + safe caching */
+var VERSION = 'learnova-v19';
+var SHELL = [
+  '/',
+  '/index.html',
+  '/enhancements.css',
+  '/enhancements.js',
+  '/interactive-ui.css',
+  '/interactive-ui.js',
+  '/claude-shim.js',
+  '/merchant-apply.js',
+  '/new-courses.json',
+  '/course-split.js',
+  '/game-bank.json',
+  '/manifest.webmanifest',
+  '/topic-images.json',
+  '/img/icon.png'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(VERSION).then(function (c) {
+      // add one by one so a single missing file never breaks install
+      return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  if (url.pathname.indexOf('/api/') === 0) return;   // never cache API calls
+  if (url.pathname === '/sw.js') return;
+
+  // Pages: network first, fall back to cache when offline
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(VERSION).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (m) { return m || caches.match('/index.html') || caches.match('/'); });
+      })
+    );
+    return;
+  }
+
+  // Everything else: stale-while-revalidate
+  e.respondWith(
+    caches.match(req).then(function (cached) {
+      var net = fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(VERSION).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () { return cached; });
+      return cached || net;
+    })
+  );
+});
