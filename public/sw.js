@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v36';
+var VERSION = 'learnova-v38';
 var SHELL = [
   '/',
   '/index.html',
@@ -9,6 +9,7 @@ var SHELL = [
   '/library-data.js',
   '/library-more.js',
   '/library.js',
+  '/speech-lang.js',
   '/read-aloud.js',
   '/interactive-ui.css',
   '/interactive-ui.js',
@@ -22,6 +23,8 @@ var SHELL = [
   '/career-data-3.js',
   '/career-data-4.js',
   '/career-boost.js',
+  '/topic-explainer-data.js',
+  '/topic-explainer.js',
   '/game-bank.json',
   '/manifest.webmanifest',
   '/topic-images.json',

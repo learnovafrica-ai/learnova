@@ -1047,7 +1047,7 @@ var hold=0,VOICE=true,SYN=window.speechSynthesis;
 function talking(on){$('robot').classList.toggle('talk',on);hold=Date.now()+(on?60000:1500)}
 function stopSpeak(){try{if(SYN)SYN.cancel()}catch(e){}talking(false)}
 function visualTalk(t){talking(true);setTimeout(function(){talking(false)},Math.min(5000,Math.max(1200,t.length*55)))}
-var MALE=/\bmale\b|david|mark\b|guy\b|ryan|daniel|alex\b|fred\b|aaron|james|george|thomas|arthur|oliver|rishi|gordon|liam|eric|brian|-iom-|-iol-|-tpd-|-rjs-|-gbb-|-gbd-|-aud-/i,FEM=/female|woman|zira|susan|samantha|victoria|karen|moira|tessa|fiona|hazel|catherine|-sfg-|-iob-|-tpc-|-tpf-|-gba-|-gbc-|-aua-|-auc-/i,VPICK=null,VMALE=false;
+var MALE=/\bmale\b|david|mark\b|guy\b|ryan|daniel|alex\b|fred\b|aaron|james|george|thomas|arthur|oliver|rishi|gordon|liam|eric|brian|christopher|roger|steffan|davis|brandon|andrew|jason|tom\b|lee\b|evan|nathan|-iom-|-iol-|-tpd-|-rjs-|-gbb-|-gbd-|-aud-|-ird-|-sfg-?x?-?male/i,FEM=/female|woman|zira|susan|samantha|victoria|karen|moira|tessa|fiona|hazel|catherine|-sfg-|-iob-|-tpc-|-tpf-|-gba-|-gbc-|-aua-|-auc-/i,VPICK=null,VMALE=false;
 function pickVoice(){
   var L=[];try{L=SYN.getVoices()||[]}catch(e){}
   if(!L.length)return null;
@@ -1068,8 +1068,8 @@ function applyVoice(u){
   try{if(!VPICK||VGEN!==((window.ST&&ST.vgender)||'auto'))VPICK=pickVoice();if(VPICK){u.voice=VPICK;u.lang=VPICK.lang}else u.lang='en-US'}catch(e){u.lang='en-US'}
   var g=(window.ST&&ST.vgender)||'auto',pitch;
   if(g==='female')pitch=VFOUND?1:1.35;
-  else if(g==='male')pitch=VFOUND?.78:.45;
-  else pitch=VMALE?.78:.7;
+  else if(g==='male')pitch=VFOUND?.62:.4;
+  else pitch=VMALE?.62:.7;
   u.rate=({slow:.75,normal:.9,fast:1.05})[(window.ST&&ST.vspeed)||'normal']||.9;u.pitch=pitch;u.volume=1}
 if(SYN&&SYN.addEventListener)try{SYN.addEventListener('voiceschanged',function(){VPICK=null})}catch(e){}
 function plainSpeech(t){
@@ -1814,6 +1814,7 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="library-more.js"></script>
 <script src="interactive-ui.js"></script>
 <script src="library.js"></script>
+<script src="speech-lang.js"></script>
 <script src="read-aloud.js"></script>
 <script src="level-videos.js"></script>
 <script src="career-data-1.js"></script>
@@ -1821,6 +1822,8 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="career-data-3.js"></script>
 <script src="career-data-4.js"></script>
 <script src="career-boost.js"></script>
+<script src="topic-explainer-data.js"></script>
+<script src="topic-explainer.js"></script>
 <script src="merchant-apply.js"></script>
 </body>
 </html>

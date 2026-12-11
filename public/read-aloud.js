@@ -75,10 +75,19 @@ function stop(msg,finished){
 function speakNext(tok){
   if(!R||R.token!==tok)return;
   if(R.i>=R.chunks.length){stop('All done! Tap Start reading to hear it again.',true);return}
-  talk(true);arms(true);var u=new SpeechSynthesisUtterance(R.chunks[R.i]);
-  try{if(window.applyVoice)applyVoice(u);else{u.lang='en-US';u.rate=.92;u.pitch=.9;u.volume=1}}catch(e){u.lang='en-US'}
+  talk(true);arms(true);
+  /* split the sentence into language runs so French, Spanish and Chinese words get a voice for that language */
+  var segs;try{segs=window.LNSpeech?LNSpeech.segments(R.chunks[R.i],R.lang):null}catch(e){segs=null}
+  if(!segs||!segs.length)segs=[{lang:'en',text:R.chunks[R.i]}];
+  playSeg(tok,segs,0)}
+
+function playSeg(tok,segs,j){
+  if(!R||R.token!==tok)return;
+  if(j>=segs.length){R.i++;setPos(R.key,R.i);speakNext(tok);return}
+  var u=new SpeechSynthesisUtterance(segs[j].text);
+  try{if(window.LNSpeech)LNSpeech.style(u,segs[j]);else if(window.applyVoice)applyVoice(u);else{u.lang='en-US';u.rate=.92;u.pitch=.9;u.volume=1}}catch(e){u.lang='en-US'}
   u.onstart=function(){talk(true)};
-  u.onend=function(){if(R&&R.token===tok){R.i++;setPos(R.key,R.i);speakNext(tok)}};
+  u.onend=function(){playSeg(tok,segs,j+1)};
   u.onerror=function(e){if(R&&R.token===tok&&e&&e.error!=='interrupted'&&e.error!=='canceled'){stop('Sorry, I could not read that out loud.')}};
   try{SYNTH.speak(u)}catch(e){stop()}}
 
@@ -87,7 +96,7 @@ function start(boxEl,text,fresh){
   if(!text){if(window.toast)toast('Nothing to read here');return}
   stop();var tok=Date.now(),ch=chunk(text),key=hkey(boxEl.getAttribute('data-kind')||'x',text),pos=fresh?0:getPos(key);
   if(pos>=ch.length)pos=0;
-  R={box:boxEl,chunks:ch,i:pos,token:tok,paused:false,key:key};
+  R={box:boxEl,chunks:ch,i:pos,token:tok,paused:false,key:key,lang:(window.LNSpeech&&boxEl.getAttribute('data-kind')==='course')?LNSpeech.hintFor():''};
   ui(boxEl,'playing');showBot();
   if(pos>0&&window.bubble)setTimeout(function(){bubble('Continuing where you stopped.',3500)},400);
   setTimeout(function(){speakNext(tok)},350)}
