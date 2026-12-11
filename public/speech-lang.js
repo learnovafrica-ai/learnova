@@ -29,7 +29,9 @@ var SUFFIX={fr:L("ais ait aient ions iez ons"),es:L("ando iendo")};
 
 var ACCENT={fr:/[àâçéèêëîïôùûüÿœæ]/i,es:/[áéíóúüñ¿¡]/i};
 var CODE={fr:'fr-FR',es:'es-ES',zh:'zh-CN'};
-var VPREF={fr:[/fr[-_]FR/i,/^fr/i],es:[/es[-_](ES|MX|US)/i,/^es/i],zh:[/(zh|cmn)[-_](CN|Hans)/i,/^(zh|cmn)/i]};
+var VPREF={fr:[/^fr[-_]FR/i,/^(fr|fra)([-_]|$)/i],es:[/^es[-_](ES|MX|US)/i,/^(es|spa)([-_]|$)/i],zh:[/^(zh|cmn)[-_](CN|Hans)/i,/^(zh|cmn|zho|chi)([-_]|$)/i]};
+/* some devices label voices only by name, e.g. "French (France)" with an odd language code */
+var VNAME={fr:/fran[cç]|french/i,es:/espa[nñ]ol|spanish|castellano/i,zh:/chinese|mandarin|中文|普通话|國語|国语/i};
 var NAME={fr:'French',es:'Spanish',zh:'Chinese'};
 
 /* pinyin -> characters, so a Chinese voice can read it */
@@ -128,6 +130,7 @@ function wantMale(){
 function voiceFor(lang){
   var all=[];try{all=SYNTH.getVoices()||[]}catch(e){}
   var cands=[];VPREF[lang].forEach(function(re){if(cands.length)return;cands=all.filter(function(v){return re.test(v.lang||'')})});
+  if(!cands.length)cands=all.filter(function(v){return VNAME[lang].test(v.name||'')});
   if(!cands.length)return null;
   var male=wantMale(),
       g=cands.filter(function(v){var n=v.name+' '+v.voiceURI;return male?(MALN.test(n)&&!FEMN.test(n)):FEMN.test(n)});
@@ -151,6 +154,24 @@ function style(u,seg){
   u.rate=Math.max(.6,(u.rate||.9)*.88);
   return u}
 
-window.LNSpeech={segments:segments,style:style,voiceFor:voiceFor,
+/* No voice for this language on the device (or it failed): play the words from an online voice instead, so they are still said correctly */
+var TL={fr:'fr',es:'es',zh:'zh-CN'},cur=null;
+function online(seg,onend,onerr){
+  var parts=[],t=seg.text;
+  while(t.length>180){var k=t.lastIndexOf(' ',180);if(k<60)k=180;parts.push(t.slice(0,k));t=t.slice(k)}
+  if(t.trim())parts.push(t);
+  var i=0,dead=false;
+  function next(){
+    if(dead)return;
+    if(i>=parts.length){onend();return}
+    var a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+TL[seg.lang]+'&q='+encodeURIComponent(parts[i++].trim()));
+    cur=a;a.onended=next;a.onerror=function(){if(!dead){dead=true;onerr()}};
+    var p;try{p=a.play()}catch(e){dead=true;onerr();return}
+    if(p&&p.catch)p.catch(function(){if(!dead){dead=true;onerr()}})}
+  next();
+  return function(){dead=true;try{if(cur){cur.pause();cur.src=''}}catch(e){}}}
+function stopOnline(){try{if(cur){cur.onended=null;cur.onerror=null;cur.pause();cur.src=''}}catch(e){}cur=null}
+function canOnline(){return typeof Audio!=='undefined'&&navigator.onLine!==false}
+window.LNSpeech={segments:segments,style:style,voiceFor:voiceFor,online:online,stopOnline:stopOnline,canOnline:canOnline,
   hintFor:function(){try{var id=window.cur&&window.cur.id;return ({21:'fr',22:'zh',27:'es'})[id]||''}catch(e){return ''}}};
 })();

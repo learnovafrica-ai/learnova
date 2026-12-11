@@ -67,7 +67,7 @@ function ui(btnBox,state){
   if(rs)rs.style.display=(state==='idle'&&saved)?'':'none'}
 
 function stop(msg,finished){
-  var r=R;R=null;try{if(CAN)SYNTH.cancel()}catch(e){}talk(false);arms(false);
+  var r=R;R=null;try{if(CAN)SYNTH.cancel()}catch(e){}try{if(window.LNSpeech)LNSpeech.stopOnline()}catch(e){}talk(false);arms(false);
   if(r&&r.key){var at=finished?0:r.i;setPos(r.key,at);if(r.box)r.box.setAttribute('data-saved',at>0?'1':'')}
   if(r&&r.box&&document.contains(r.box))ui(r.box,'idle');
   if(msg&&window.bubble)bubble(msg,3500)}
@@ -84,11 +84,26 @@ function speakNext(tok){
 function playSeg(tok,segs,j){
   if(!R||R.token!==tok)return;
   if(j>=segs.length){R.i++;setPos(R.key,R.i);speakNext(tok);return}
-  var u=new SpeechSynthesisUtterance(segs[j].text);
-  try{if(window.LNSpeech)LNSpeech.style(u,segs[j]);else if(window.applyVoice)applyVoice(u);else{u.lang='en-US';u.rate=.92;u.pitch=.9;u.volume=1}}catch(e){u.lang='en-US'}
+  var seg=segs[j],LS=window.LNSpeech,foreign=LS&&seg.lang!=='en',nextSeg=function(){playSeg(tok,segs,j+1)};
+  /* no voice for this language on the device: use the online voice so the words are not read in English */
+  if(foreign&&LS.canOnline()&&!LS.voiceFor(seg.lang)){
+    var failed=false;
+    R.stopOnline=LS.online(seg,function(){if(R&&R.token===tok)nextSeg()},function(){if(R&&R.token===tok){speakVoice(tok,segs,j,true)}});
+    return}
+  speakVoice(tok,segs,j,false)}
+
+function speakVoice(tok,segs,j,noOnline){
+  if(!R||R.token!==tok)return;
+  var seg=segs[j],LS=window.LNSpeech,u=new SpeechSynthesisUtterance(seg.text),nextSeg=function(){playSeg(tok,segs,j+1)};
+  try{if(LS)LS.style(u,seg);else if(window.applyVoice)applyVoice(u);else{u.lang='en-US';u.rate=.92;u.pitch=.9;u.volume=1}}catch(e){u.lang='en-US'}
   u.onstart=function(){talk(true)};
-  u.onend=function(){playSeg(tok,segs,j+1)};
-  u.onerror=function(e){if(R&&R.token===tok&&e&&e.error!=='interrupted'&&e.error!=='canceled'){stop('Sorry, I could not read that out loud.')}};
+  u.onend=nextSeg;
+  u.onerror=function(e){
+    if(!R||R.token!==tok||!e||e.error==='interrupted'||e.error==='canceled')return;
+    /* the device voice for this language failed: try the online voice once before giving up */
+    if(LS&&seg.lang!=='en'&&!noOnline&&LS.canOnline()){
+      R.stopOnline=LS.online(seg,function(){if(R&&R.token===tok)nextSeg()},function(){if(R&&R.token===tok)stop('Sorry, I could not read that out loud.')});return}
+    stop('Sorry, I could not read that out loud.')};
   try{SYNTH.speak(u)}catch(e){stop()}}
 
 function start(boxEl,text,fresh){
@@ -114,7 +129,7 @@ document.addEventListener('click',function(e){
     /* Phones (Android Chrome especially) cannot truly pause speech: resume() does nothing. So Pause stops the voice and
        remembers the spot, and Resume starts again from the sentence it stopped in. */
     if(R.paused){R.paused=false;var t2=Date.now()+Math.random();R.token=t2;ui(boxEl,'playing');talk(true);arms(true);setTimeout(function(){speakNext(t2)},150)}
-    else{R.paused=true;R.token=Date.now()+Math.random();try{SYNTH.cancel()}catch(e){}ui(boxEl,'paused');talk(false);arms(false)}}
+    else{R.paused=true;R.token=Date.now()+Math.random();try{SYNTH.cancel()}catch(e){}try{if(window.LNSpeech)LNSpeech.stopOnline()}catch(e){}ui(boxEl,'paused');talk(false);arms(false)}}
 },true);
 
 /* put the box at the top of each topic */
