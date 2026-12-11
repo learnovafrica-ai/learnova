@@ -15,6 +15,10 @@ var css=document.createElement('style');
 css.textContent='.ra-box{margin:0 0 14px;padding:14px 16px;border-radius:20px;background:var(--card);border-left:4px solid var(--orange,#08609f)}'+
 '.ra-box b{display:block;font-size:15px}.ra-box .ra-sub{display:block;font-size:13px;margin:2px 0 10px;color:var(--mute)}'+
 '.ra-row{display:flex;gap:8px;flex-wrap:wrap}.ra-box .chip{background:var(--chip);border:0}.ra-box .chip.on{background:var(--btn);color:var(--btn-ink)}';
+css.textContent+='@keyframes readL{0%,100%{transform:rotate(10deg)}25%{transform:rotate(80deg)}50%{transform:rotate(30deg)}75%{transform:rotate(95deg)}}@keyframes readR{0%,100%{transform:rotate(-10deg)}25%{transform:rotate(-30deg)}50%{transform:rotate(-85deg)}75%{transform:rotate(-40deg)}}'+
+'#robot.reading .arm-l,#robot.reading .b3-arm.l,#robot.reading .arm.l{transform-box:view-box;transform-origin:51px 129px;animation:readL 1.7s ease-in-out infinite!important}'+
+'#robot.reading .arm-r,#robot.reading .b3-arm.r,#robot.reading .arm.r{transform-box:view-box;transform-origin:129px 129px;animation:readR 1.7s ease-in-out .35s infinite!important}'+
+'html.rm #robot.reading .arm-l,html.rm #robot.reading .arm-r{animation:none!important}@media (prefers-reduced-motion:reduce){#robot.reading .arm-l,#robot.reading .arm-r{animation:none!important}}';
 document.head.appendChild(css);
 
 function box(){
@@ -53,6 +57,7 @@ function showBot(){
     if(window.bubble)bubble('Reading to you now. Tap Pause or Stop any time.',5000)
   }catch(e){}}
 function talk(on){try{if(window.talking)talking(on)}catch(e){}}
+function arms(on){try{var b=$('robot');if(b){b.classList.toggle('reading',!!on);if(on)b.classList.add('talk')}}catch(e){}}
 
 function ui(btnBox,state){
   if(!btnBox)return;var s=btnBox.querySelector('[data-ra="start"]'),p=btnBox.querySelector('[data-ra="pause"]'),rs=btnBox.querySelector('[data-ra="restart"]');if(!s||!p)return;
@@ -62,7 +67,7 @@ function ui(btnBox,state){
   if(rs)rs.style.display=(state==='idle'&&saved)?'':'none'}
 
 function stop(msg,finished){
-  var r=R;R=null;try{if(CAN)SYNTH.cancel()}catch(e){}talk(false);
+  var r=R;R=null;try{if(CAN)SYNTH.cancel()}catch(e){}talk(false);arms(false);
   if(r&&r.key){var at=finished?0:r.i;setPos(r.key,at);if(r.box)r.box.setAttribute('data-saved',at>0?'1':'')}
   if(r&&r.box&&document.contains(r.box))ui(r.box,'idle');
   if(msg&&window.bubble)bubble(msg,3500)}
@@ -70,7 +75,7 @@ function stop(msg,finished){
 function speakNext(tok){
   if(!R||R.token!==tok)return;
   if(R.i>=R.chunks.length){stop('All done! Tap Start reading to hear it again.',true);return}
-  var u=new SpeechSynthesisUtterance(R.chunks[R.i]);
+  talk(true);arms(true);var u=new SpeechSynthesisUtterance(R.chunks[R.i]);
   try{if(window.applyVoice)applyVoice(u);else{u.lang='en-US';u.rate=.92;u.pitch=.9;u.volume=1}}catch(e){u.lang='en-US'}
   u.onstart=function(){talk(true)};
   u.onend=function(){if(R&&R.token===tok){R.i++;setPos(R.key,R.i);speakNext(tok)}};
@@ -99,8 +104,8 @@ document.addEventListener('click',function(e){
   else if(act==='pause'&&R&&CAN){
     /* Phones (Android Chrome especially) cannot truly pause speech: resume() does nothing. So Pause stops the voice and
        remembers the spot, and Resume starts again from the sentence it stopped in. */
-    if(R.paused){R.paused=false;var t2=Date.now()+Math.random();R.token=t2;ui(boxEl,'playing');talk(true);setTimeout(function(){speakNext(t2)},150)}
-    else{R.paused=true;R.token=Date.now()+Math.random();try{SYNTH.cancel()}catch(e){}ui(boxEl,'paused');talk(false)}}
+    if(R.paused){R.paused=false;var t2=Date.now()+Math.random();R.token=t2;ui(boxEl,'playing');talk(true);arms(true);setTimeout(function(){speakNext(t2)},150)}
+    else{R.paused=true;R.token=Date.now()+Math.random();try{SYNTH.cancel()}catch(e){}ui(boxEl,'paused');talk(false);arms(false)}}
 },true);
 
 /* put the box at the top of each topic */

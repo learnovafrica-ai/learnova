@@ -166,7 +166,7 @@ body{margin:0;background:var(--page);color:var(--text);font-family:"Plus Jakarta
 .cele{position:fixed;inset:0;z-index:80;background:#041a2de6;display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}.cele[hidden]{display:none}
 .cele-box{position:relative;z-index:2;width:min(100%,380px);max-height:92vh;overflow-y:auto;background:var(--card,#fff);color:var(--text,#111);border-radius:24px;padding:18px 18px 20px;text-align:center;box-shadow:0 20px 60px #0009;animation:celein .45s cubic-bezier(.2,1.3,.4,1)}
 @keyframes celein{from{transform:scale(.7) translateY(30px);opacity:0}}
-.cele-stage{display:flex;justify-content:center;height:230px;margin-top:-6px}.cele-box h2{margin:2px 0 6px;font-size:23px}.cele-box p{margin:0 0 12px;font-size:15px;line-height:1.45}
+.cele-stage{display:flex;justify-content:center;box-sizing:border-box;height:272px;padding-top:40px;margin-top:0;overflow:visible}.cele-box h2{margin:2px 0 6px;font-size:23px}.cele-box p{margin:0 0 12px;font-size:15px;line-height:1.45}
 .conf{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;opacity:.95;animation:confall linear forwards;z-index:1}@keyframes confall{to{transform:translateY(110vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.conf{display:none}}
 /* ---- games ---- */
@@ -468,7 +468,6 @@ h1,h2,h3{letter-spacing:-.02em}
   <input class="srch" id="csearch" type="search" placeholder="Search courses" aria-label="Search courses" autocomplete="off">
   <div class="chips" id="chips"></div>
   <div id="clist"></div>
-  <p class="mute" style="font-size:12px;line-height:1.5;margin:4px 2px 0">Betting involves risk and no course can guarantee wins. Only for ages 18+. Never bet money you can't afford to lose.</p>
 </section>
 
 <!-- REFER -->
@@ -1541,6 +1540,7 @@ function drawP(){
   else if(cur.m==='t'){h+=cur.q.map(function(q,qi){return '<div class="q">'+(qi+1)+'. '+q.t+'</div>'+q.o.map(function(o,oi){return '<button class="opt'+(cur.sel[qi]===oi?' on':'')+'" data-po="'+qi+':'+oi+'">'+o+'</button>'}).join('')}).join('')+'<div style="height:12px"></div><button class="btn" data-ps="1">Submit answers</button>'}
   else if(cur.m==='c'){h+=cert(c)}else if(cur.ok){h+='<div class="lesson"><b>Test passed ('+cur.sc+'/'+cur.q.length+')</b><br>'+(cur.lv<3?LV[cur.lv+1]+' is now unlocked.':'You finished '+c.t+'. Your certificate is ready.')+'</div>'+(cur.lv<3?'<button class="btn" data-pn="1">Start '+LV[cur.lv+1]+'</button>':'<button class="btn" data-pcert="1">View your certificate</button>')}
   else{h+='<div class="lesson"><b>Not yet ('+cur.sc+'/'+cur.q.length+')</b><br>Every answer must be right to unlock the next level. Review the lesson and try again.</div><button class="btn" data-pl="'+cur.lv+'">Review lesson</button><div style="height:10px"></div><button class="btn dark" data-pt="1">Retake test</button>'}
+  if(c.c==='Betting')h+='<p class="mute" style="font-size:12px;line-height:1.5;margin:14px 2px 0">Betting involves risk and no course can guarantee wins. Only for ages 18+. Never bet money you can\'t afford to lose.</p>';
   $('player').innerHTML=h;
 }
 $('player').addEventListener('click',function(e){
