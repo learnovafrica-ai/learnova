@@ -3,6 +3,10 @@
    Works with the browser's built-in speech. Reading never starts by itself. */
 (function(){
 function $(i){return document.getElementById(i)}
+/* where each topic or chapter was left, kept on this device so reading continues instead of starting over */
+function hkey(kind,text){var h=7,t=String(text).slice(0,300);for(var k=0;k<t.length;k++)h=(h*31+t.charCodeAt(k))>>>0;return kind+h+'_'+String(text).length}
+function getPos(k){try{return +((JSON.parse(localStorage.getItem('ln_ra')||'{}'))[k])||0}catch(e){return 0}}
+function setPos(k,v){try{var o=JSON.parse(localStorage.getItem('ln_ra')||'{}');if(v>0)o[k]=v;else delete o[k];var ks=Object.keys(o);if(ks.length>80)delete o[ks[0]];localStorage.setItem('ln_ra',JSON.stringify(o))}catch(e){}}
 var SYNTH=window.speechSynthesis,CAN=!!(SYNTH&&window.SpeechSynthesisUtterance);
 var R=null; /* current reading: {btn, chunks, i, paused, token} */
 var ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
@@ -16,13 +20,13 @@ document.head.appendChild(css);
 function box(){
   var d=document.createElement('div');d.className='ra-box';
   d.innerHTML='<b>'+ICON+'Let learnOVA read this to you</b><span class="ra-sub">Optional. The bot will read this aloud while you follow along.</span>'+
-   '<div class="ra-row"><button type="button" class="chip" data-ra="start">Start reading</button><button type="button" class="chip" data-ra="pause" style="display:none">Pause</button></div>';
+   '<div class="ra-row"><button type="button" class="chip" data-ra="start">Start reading</button><button type="button" class="chip" data-ra="pause" style="display:none">Pause</button><button type="button" class="chip" data-ra="restart" style="display:none">Start over</button></div>';
   return d}
 
 /* split text into speakable chunks */
 function chunk(t){
   var s=(window.plainSpeech?plainSpeech(t):t).replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]*\s*/g)||[t],out=[],cur='';
-  s.forEach(function(x){if((cur+x).length>170&&cur){out.push(cur.trim());cur=x}else cur+=x});if(cur.trim())out.push(cur.trim());return out}
+  s.forEach(function(x){if((cur+x).length>120&&cur){out.push(cur.trim());cur=x}else cur+=x});if(cur.trim())out.push(cur.trim());return out}
 
 function textFrom(el,kind){
   if(kind==='lib'){var h=el.querySelector('h1'),sub=el.querySelector('.mute'),tx=el.querySelector('.lbtext');
@@ -51,30 +55,37 @@ function showBot(){
 function talk(on){try{if(window.talking)talking(on)}catch(e){}}
 
 function ui(btnBox,state){
-  if(!btnBox)return;var s=btnBox.querySelector('[data-ra="start"]'),p=btnBox.querySelector('[data-ra="pause"]');if(!s||!p)return;
-  s.textContent=state==='idle'?'Start reading':'Stop reading';s.classList.toggle('on',state!=='idle');
-  p.style.display=state==='idle'?'none':'';p.textContent=state==='paused'?'Resume':'Pause'}
+  if(!btnBox)return;var s=btnBox.querySelector('[data-ra="start"]'),p=btnBox.querySelector('[data-ra="pause"]'),rs=btnBox.querySelector('[data-ra="restart"]');if(!s||!p)return;
+  var saved=btnBox.getAttribute('data-saved')==='1';
+  s.textContent=state==='idle'?(saved?'Continue reading':'Start reading'):'Stop reading';s.classList.toggle('on',state!=='idle');
+  p.style.display=state==='idle'?'none':'';p.textContent=state==='paused'?'Resume':'Pause';
+  if(rs)rs.style.display=(state==='idle'&&saved)?'':'none'}
 
-function stop(msg){
+function stop(msg,finished){
   var r=R;R=null;try{if(CAN)SYNTH.cancel()}catch(e){}talk(false);
+  if(r&&r.key){var at=finished?0:r.i;setPos(r.key,at);if(r.box)r.box.setAttribute('data-saved',at>0?'1':'')}
   if(r&&r.box&&document.contains(r.box))ui(r.box,'idle');
   if(msg&&window.bubble)bubble(msg,3500)}
 
 function speakNext(tok){
   if(!R||R.token!==tok)return;
-  if(R.i>=R.chunks.length){stop('All done! Tap Start reading to hear it again.');return}
+  if(R.i>=R.chunks.length){stop('All done! Tap Start reading to hear it again.',true);return}
   var u=new SpeechSynthesisUtterance(R.chunks[R.i]);
   try{if(window.applyVoice)applyVoice(u);else{u.lang='en-US';u.rate=.92;u.pitch=.9;u.volume=1}}catch(e){u.lang='en-US'}
   u.onstart=function(){talk(true)};
-  u.onend=function(){if(R&&R.token===tok){R.i++;speakNext(tok)}};
+  u.onend=function(){if(R&&R.token===tok){R.i++;setPos(R.key,R.i);speakNext(tok)}};
   u.onerror=function(e){if(R&&R.token===tok&&e&&e.error!=='interrupted'&&e.error!=='canceled'){stop('Sorry, I could not read that out loud.')}};
   try{SYNTH.speak(u)}catch(e){stop()}}
 
-function start(boxEl,text){
+function start(boxEl,text,fresh){
   if(!CAN){if(window.toast)toast('Read aloud is not supported in this browser');return}
   if(!text){if(window.toast)toast('Nothing to read here');return}
-  stop();var tok=Date.now();R={box:boxEl,chunks:chunk(text),i:0,token:tok,paused:false};
-  ui(boxEl,'playing');showBot();setTimeout(function(){speakNext(tok)},350)}
+  stop();var tok=Date.now(),ch=chunk(text),key=hkey(boxEl.getAttribute('data-kind')||'x',text),pos=fresh?0:getPos(key);
+  if(pos>=ch.length)pos=0;
+  R={box:boxEl,chunks:ch,i:pos,token:tok,paused:false,key:key};
+  ui(boxEl,'playing');showBot();
+  if(pos>0&&window.bubble)setTimeout(function(){bubble('Continuing where you stopped.',3500)},400);
+  setTimeout(function(){speakNext(tok)},350)}
 
 /* click handling, in the capture phase so the page's own handlers never re-render and cut the reading off */
 document.addEventListener('click',function(e){
@@ -84,6 +95,7 @@ document.addEventListener('click',function(e){
   if(act==='start'){
     if(R&&R.box===boxEl){stop();return}
     start(boxEl,textFrom(host,kind))}
+  else if(act==='restart'){start(boxEl,textFrom(host,kind),true)}
   else if(act==='pause'&&R&&CAN){
     /* Phones (Android Chrome especially) cannot truly pause speech: resume() does nothing. So Pause stops the voice and
        remembers the spot, and Resume starts again from the sentence it stopped in. */
@@ -101,7 +113,8 @@ function inject(host,kind){
     for(var i=0;i<ls.length;i++){var l=ls[i],b=l.querySelector('b'),bt=b?b.textContent:'';
       if(/Topic\s+\d+\s+of\s+\d+/.test(l.textContent)&&(/^Topic/.test(bt)||/^Level/.test(bt))){anchor=l;break}}}
   if(!anchor)return;
-  var bx=box();bx.setAttribute('data-kind',kind);anchor.parentNode.insertBefore(bx,anchor)}
+  var bx=box();bx.setAttribute('data-kind',kind);anchor.parentNode.insertBefore(bx,anchor);
+  try{var tx0=textFrom(host,kind);if(tx0&&getPos(hkey(kind,tx0))>0){bx.setAttribute('data-saved','1');ui(bx,'idle')}}catch(e){}}
 
 function watch(id,kind){
   var h=$(id);if(!h||!window.MutationObserver)return;var busy=false;
