@@ -30,7 +30,7 @@ function hash(t){var h=7;for(var k=0;k<t.length;k++)h=(h*31+t.charCodeAt(k))>>>0
 function xml(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;').replace(/"/g,'&quot;')}
 function wrap(t){var w=t.toUpperCase().split(/\s+/),L=[],c='';w.forEach(function(x){if(c&&(c+' '+x).length>9){L.push(c);c=x}else c=c?c+' '+x:x});if(c)L.push(c);return L}
 var CV={};
-function cover(i){
+function coverPlain(i){
   if(CV[i.id])return CV[i.id];
   var pal=PAL[i.cat]||['#36aff6','#0b1622'],h=hash(i.id+i.t),L=wrap(i.t),mx=Math.max.apply(null,L.map(function(x){return x.length})),
       fs=Math.min(64,Math.floor(256/(mx*.7)),Math.floor(240/(L.length*1.08))),lh=fs*1.1,y0=205-(L.length*lh)/2+fs*.85,sh='',tx='';
@@ -43,6 +43,22 @@ function cover(i){
    '<rect x="30" y="26" width="'+(i.kind==='book'?74:88)+'" height="26" rx="13" fill="#fff"/><text x="'+(i.kind==='book'?67:74)+'" y="44" text-anchor="middle" font-size="14" fill="'+pal[1]+'" letter-spacing="1.5">'+(i.kind==='book'?'BOOK':'STORY')+'</text>'+tx+
    '<text x="150" y="372" text-anchor="middle" font-size="13" fill="#fff" opacity=".9" letter-spacing="2">'+xml(i.cat.toUpperCase())+' · learnOVA</text></g></svg>';
   return CV[i.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+/* Illustrated cover: the first scene of the story or book fills the top, the title sits on a dark band below. */
+function wrapT(t,n){var w=t.toUpperCase().split(/\s+/),R=[],c='';w.forEach(function(x){if(c&&(c+' '+x).length>n){R.push(c);c=x}else c=c?c+' '+x:x});if(c)R.push(c);return R}
+function cover(i){
+  if(CV[i.id])return CV[i.id];
+  var key=i.kind==='book'?i.id+':0':i.id,sc=window.LIBART&&LIBART.list(key)[0];
+  if(!sc)return coverPlain(i);
+  var pal=PAL[i.cat]||['#36aff6','#0b1622'],R=wrapT(i.t,14),mx=Math.max.apply(null,R.map(function(x){return x.length})),
+      fs=Math.max(18,Math.min(34,Math.floor(262/(mx*.64)),Math.floor(104/(R.length*1.12)))),lh=fs*1.12,y0=300+(104-R.length*lh)/2+fs*.82,tt='';
+  R.forEach(function(x,n){tt+='<text x="150" y="'+(y0+n*lh)+'" text-anchor="middle" font-size="'+fs+'" fill="#fff">'+xml(x)+'</text>'});
+  var art=LIBART.svg(sc.spec).replace(/^<svg [^>]*>/,'<svg x="0" y="0" width="300" height="292" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice">');
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+pal[1]+'"/><stop offset="1" stop-color="#000"/></linearGradient></defs>'+
+   '<rect width="300" height="400" fill="url(#cb)"/>'+art+'<rect y="286" width="300" height="8" fill="'+pal[0]+'"/>'+
+   '<g font-family="Impact,\'Arial Black\',\'Helvetica Neue\',Arial,sans-serif" font-weight="900">'+
+   '<rect x="14" y="14" width="'+(i.kind==='book'?66:78)+'" height="24" rx="12" fill="#fff"/><text x="'+(i.kind==='book'?47:53)+'" y="31" text-anchor="middle" font-size="13" fill="'+pal[1]+'" letter-spacing="1.4">'+(i.kind==='book'?'BOOK':'STORY')+'</text>'+tt+
+   '<text x="150" y="391" text-anchor="middle" font-size="11" fill="#fff" opacity=".8" letter-spacing="2">'+xml(i.cat.toUpperCase())+' · learnOVA</text></g></svg>';
+  return CV[i.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 
 function pct(i){var p=S.p[i.id]||{};if(p.done)return 100;if(i.kind==='book')return Math.round(((p.ch||0)/i.chapters.length)*100);return 0}
 function draw(){
@@ -54,6 +70,11 @@ function draw(){
     return '<button class="lbcard" data-lo="'+i.id+'"><img class="lbcov" src="'+cover(i)+'" alt="Cover of '+esc(i.t)+'"><span class="lbinfo"><span class="lbtag">'+(i.kind==='book'?'Book':'Story')+' · '+esc(i.cat)+'</span><h3>'+esc(i.t)+'</h3><p class="mute" style="margin:0">'+esc(i.blurb)+'</p><p class="mute" style="margin:8px 0 0;font-size:13px">'+st+' · about '+i.mins+' min'+(p===100?' · Finished':(p>0?' · '+p+'% read':''))+'</p>'+(p>0&&p<100?'<div class="lbprog"><i style="width:'+p+'%"></i></div>':'')+'</span></button>'}).join('')+
   '<div class="lesson">More stories and books are added over time.</div>'}
 function paras(a){return a.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')}
+/* paragraphs with the illustrations placed after the paragraph each one belongs to */
+function bodyHtml(i,body,ch){
+  var key=i.kind==='book'?i.id+':'+ch:i.id,sc=(window.LIBART&&LIBART.list(key))||[],out='';
+  body.forEach(function(t,k){out+='<p>'+esc(t)+'</p>';sc.forEach(function(s){if(s.after===k){try{out+='<figure class="lbfig">'+LIBART.svg(s.spec)+'<figcaption>'+esc(s.cap)+'</figcaption></figure>'}catch(e){}}})});
+  return out}
 function read(id,ch){
   var i=item(id);if(!i)return;stopRead();S.open=i;S.ch=ch||0;
   var isB=i.kind==='book',c=isB?i.chapters[S.ch]:null,body=isB?c.body:i.body,last=isB&&S.ch===i.chapters.length-1;
@@ -61,7 +82,7 @@ function read(id,ch){
   view.style.setProperty('--lbs',S.size);
   view.innerHTML='<button class="chip" data-lback="1">Back to Library</button><img class="lbhero" src="'+cover(i)+'" alt="Cover of '+esc(i.t)+'"><h1>'+esc(i.t)+'</h1>'+(isB?'<p class="mute">'+esc(i.author)+' · '+esc(c.t)+' (part '+(S.ch+1)+' of '+i.chapters.length+')</p>':'<p class="mute">'+esc(i.cat)+' story · about '+i.mins+' min</p>')+
   '<div class="lbbar"><button class="chip" data-lsz="-1" aria-label="Smaller text">A-</button><button class="chip" data-lsz="1" aria-label="Larger text">A+</button></div>'+
-  '<div class="lbtext">'+paras(body)+'</div>'+
+  '<div class="lbtext">'+bodyHtml(i,body,S.ch)+'</div>'+
   (isB?'<div class="lbnav">'+(S.ch>0?'<button class="btn dark" data-lch="'+(S.ch-1)+'">Previous</button>':'')+(!last?'<button class="btn" data-lch="'+(S.ch+1)+'">Next chapter</button>':'<button class="btn" data-ldone="1">Finish book</button>')+'</div>':'<div class="lbnav"><button class="btn" data-ldone="1">Finished</button></div>');
   save();window.scrollTo(0,0)}
 function done(){var i=S.open;if(!i)return;(S.p[i.id]||(S.p[i.id]={})).done=true;save();var t=document.getElementById('toast');if(t){t.textContent='Nice reading! Added to finished.';t.className='toast on';setTimeout(function(){t.className='toast'},1800)}draw();window.scrollTo(0,0)}

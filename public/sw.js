@@ -1,13 +1,16 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v39';
+var VERSION = 'learnova-v46';
 var SHELL = [
   '/',
   '/index.html',
   '/enhancements.css',
   '/enhancements.js',
+  '/bot-turn3d.js',
   '/chat-fun.js',
   '/library-data.js',
   '/library-more.js',
+  '/library-art.js',
+  '/library-scenes.js',
   '/library.js',
   '/speech-lang.js',
   '/read-aloud.js',
