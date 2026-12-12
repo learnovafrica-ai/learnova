@@ -29,6 +29,7 @@
   function brief(title,text,pos,total,nextTitle,where){
     var body=String(text||'').replace(/^@/,'').trim(),colon=body.indexOf(': ');
     if(colon>2&&colon<=70){title=title||body.slice(0,colon);body=body.slice(colon+2)}
+    body=body.replace(/<br\s*\/?>/gi,' ').replace(/<[^>]+>/g,'').replace(/^\s*(The basics|Your task)\s*/,'').replace(/\s+/g,' ').trim();
     var sn=sentences(body),first=sn[0]||'',more=sn.length>1?sn[1]:'';
     var h='<div class="career-panel topic-panel" style="'+BOX+'"><b>About this topic'+(title?': '+esc(clip(title,60)):'')+'</b>'
       +(first?'<div style="margin:4px 0 8px">'+esc(clip(first,220))+(more?' <span class="mute">'+esc(clip(more,160))+'</span>':'')+'</div>':'');

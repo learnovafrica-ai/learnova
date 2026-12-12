@@ -14,9 +14,6 @@ fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},b
 var oldHome=drawHome;drawHome=function(){oldHome();drawInstagram()};drawInstagram();applyAv();
 var menu=document.createElement('button');menu.setAttribute('role','menuitem');menu.dataset.botChat='1';menu.textContent='Chat with learnOVA bot';$('pop').querySelector('[data-go="profile"]').after(menu);
 document.addEventListener('click',function(e){if(e.target.closest('[data-bot-chat]')){pop(false);toggleChat(true)}});
-// Rounded humanoid robot with shaded surfaces, articulated limbs and a face.
-bot3d=function(cls,scale){return '<div class="robot-stage '+escape(cls||'')+'" style="--s:'+(scale||1)+'"><svg class="robot-humanoid" viewBox="0 0 180 270" role="img" aria-label="learnOVA rounded robot"><defs><linearGradient id="r-metal" x1="0" x2="1" y2=".7"><stop stop-color="#ffffff"/><stop offset=".46" stop-color="#e8ebef"/><stop offset=".76" stop-color="#9ba7b3"/><stop offset="1" stop-color="#f4f6f8"/></linearGradient><radialGradient id="r-shell" cx=".32" cy=".26" r=".9"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#eef0f3"/><stop offset="1" stop-color="#8a97a4"/></radialGradient><linearGradient id="r-face" x2="0" y2="1"><stop stop-color="#242b36"/><stop offset="1" stop-color="#0a0d14"/></linearGradient><linearGradient id="r-flame" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".25" stop-color="#fff0d0"/><stop offset=".6" stop-color="#ff9d2e"/><stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/></linearGradient><radialGradient id="r-palm"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="#ffe3b0"/><stop offset=".7" stop-color="#ff9d2e"/><stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/></radialGradient></defs><ellipse class="r-shadow" cx="90" cy="259" rx="43" ry="7" fill="#222" opacity=".18"/><path d="M90 29v-12" stroke="#9aa6b2" stroke-width="6"/><circle cx="90" cy="13" r="8" fill="#ffb84d"/><g class="r-flames"><g transform="translate(71 250)"><g class="fl-s"><path d="M-11 0C-13 34-6 84 0 160C6 84 13 34 11 0Z" fill="url(#r-flame)"/><path d="M-4 0C-5 22-2 50 0 82C2 50 5 22 4 0Z" fill="#fff" opacity=".9"/></g></g><g transform="translate(110 250)"><g class="fl-s"><path d="M-11 0C-13 34-6 84 0 160C6 84 13 34 11 0Z" fill="url(#r-flame)"/><path d="M-4 0C-5 22-2 50 0 82C2 50 5 22 4 0Z" fill="#fff" opacity=".9"/></g></g></g><g class="leg-l"><rect x="62" y="188" width="23" height="57" rx="11" fill="url(#r-metal)"/><circle cx="73" cy="216" r="9" fill="#7c8996"/><ellipse cx="71" cy="244" rx="23" ry="11" fill="url(#r-shell)"/></g><g class="leg-r"><rect x="96" y="188" width="23" height="57" rx="11" fill="url(#r-metal)"/><circle cx="107" cy="216" r="9" fill="#7c8996"/><ellipse cx="110" cy="244" rx="23" ry="11" fill="url(#r-shell)"/></g><rect x="71" y="99" width="38" height="20" rx="10" fill="#8a97a4"/><g class="arm-l"><circle cx="51" cy="129" r="14" fill="#7c8996"/><path d="M49 126l-13 40" stroke="url(#r-metal)" stroke-width="21" stroke-linecap="round"/><g transform="translate(34 178)"><g class="palm-fl"><path d="M-8 4C-9 36-4 90 0 140C4 90 9 36 8 4Z" fill="url(#r-flame)"/><path d="M-3 4C-3 26 -1 54 0 80C1 54 3 26 3 4Z" fill="#fff" opacity=".85"/></g></g><circle cx="34" cy="178" r="14" fill="url(#r-shell)"/><circle class="palm" cx="34" cy="178" r="15" fill="url(#r-palm)"/></g><g class="arm-wave arm-r"><circle cx="129" cy="129" r="14" fill="#7c8996"/><path d="M130 130l17 39" stroke="url(#r-metal)" stroke-width="21" stroke-linecap="round"/><g transform="translate(151 178)"><g class="palm-fl"><path d="M-8 4C-9 36-4 90 0 140C4 90 9 36 8 4Z" fill="url(#r-flame)"/><path d="M-3 4C-3 26 -1 54 0 80C1 54 3 26 3 4Z" fill="#fff" opacity=".85"/></g></g><circle cx="151" cy="178" r="14" fill="url(#r-shell)"/><circle class="palm" cx="151" cy="178" r="15" fill="url(#r-palm)"/></g><path d="M50 133q0-25 40-25q40 0 40 25l-5 42q-4 29-35 29q-31 0-35-29z" fill="url(#r-shell)"/><ellipse cx="90" cy="149" rx="27" ry="26" fill="#e8791a"/><ellipse cx="90" cy="147" rx="20" ry="20" fill="#5a2a08"/><circle cx="90" cy="147" r="11" fill="#ffb84d"/><circle cx="86" cy="143" r="4" fill="white"/><rect x="34" y="56" width="15" height="29" rx="7" fill="url(#r-metal)"/><rect x="131" y="56" width="15" height="29" rx="7" fill="url(#r-metal)"/><rect x="42" y="27" width="96" height="77" rx=" thirty " fill="url(#r-shell)"/><rect x="51" y="43" width="78" height="47" rx="21" fill="url(#r-face)"/><ellipse cx="72" cy="61" rx="7" ry="10" fill="#ffc866"/><ellipse cx="107" cy="61" rx="7" ry="10" fill="#ffc866"/><path d="M78 77q12 9 24 0" fill="none" stroke="#ffcf70" stroke-width="3" stroke-linecap="round"/><path d="M59 36q21-8 46-3" fill="none" stroke="white" stroke-width="4" opacity=".8"/><g class="r-back"><path d="M50 133q0-25 40-25q40 0 40 25l-5 42q-4 29-35 29q-31 0-35-29z" fill="url(#r-shell)"/><rect x="72" y="128" width="36" height="42" rx="10" fill="#aab4be"/><path d="M78 138h24M78 148h24M78 158h24" stroke="#6f7b87" stroke-width="3" stroke-linecap="round"/><rect x="42" y="27" width="96" height="77" rx="30" fill="url(#r-shell)"/><path d="M70 52h40M70 64h40M70 76h40" stroke="#aab4be" stroke-width="4" stroke-linecap="round"/></g></svg></div>'.replace(' thirty ','30')};
-$('robot').innerHTML=bot3d('',.95);
 var chatBase=toggleChat;toggleChat=function(o){document.body.classList.toggle('bot-chat-open',o);$('chat').setAttribute('aria-modal',o?'true':'false');chatBase(o);if(!o)requestAnimationFrame(function(){window.keepBotOnScreen&&keepBotOnScreen()})};
 // Educational answers come from the installed lesson library; no pretend AI service.
 var brainBase=brain;
@@ -56,16 +53,15 @@ var avProfileBase=drawProfile;drawProfile=function(){avProfileBase();
  var pn=$('pn');if(pn&&!$('avgrid')){pn.insertAdjacentHTML('beforebegin','<div class="avpick"><b>Choose your avatar</b><div class="avgrid" id="avgrid" role="group" aria-label="Avatar choices">'+AVLIST.map(function(a,i){return '<button type="button" class="avopt'+(AV===a[0]?' on':'')+'" data-av="'+a[0]+'" aria-label="'+a[1]+'" aria-pressed="'+(AV===a[0])+'"><img src="img/avatars/'+a[0]+'.svg" alt="" loading="lazy"></button>'}).join('')+'<button type="button" class="avopt avletter'+(avOk(AV)?'':' on')+'" data-av="none" aria-label="Use my initial" aria-pressed="'+(!avOk(AV))+'">'+esc2(((CN||'K').trim().charAt(0)||'K').toUpperCase())+'</button></div></div>')}};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-av]');if(!b)return;AV=b.dataset.av==='none'?'':b.dataset.av;saveP();applyAv();drawProfile();toast('Avatar saved')});
 
-// ===== Iron Man style flight: the bot flies, banks, dives into "space" and lands when roaming is allowed =====
+// ===== Flight: the bot flies, banks, dives into "space" and lands when roaming is allowed =====
 (function(){
 var r=$('robot'),wr=$('botwrap');if(!r||!wr)return;
-// Iron Man rig: flames sit INSIDE the 3D boots (so they always come out of the feet) and glowing repulsors sit in the palms.
 function ring(x,y,cls){var e=document.createElement('i');e.className=cls||'fring';e.style.left=x+'px';e.style.top=y+'px';wr.appendChild(e);setTimeout(function(){e.remove()},900)}
-var flying=false,abortF=false,roll=0,yaw=-24;
+var flying=false,abortF=false,roll=0,yaw=0;
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function bez(a,b,c,t){var u=1-t;return u*u*a+2*u*t*b+t*t*c}
 function dbez(a,b,c,t){return 2*(1-t)*(b-a)+2*t*(c-b)}
-function rig(){return r.querySelector('.b3-rig')}
+function rig(){return r.querySelector('.ova-rig')}
 function dot(x,y,sz){var e=document.createElement('i');e.className='ftrail';e.style.cssText='left:'+x+'px;top:'+y+'px;width:'+sz+'px;height:'+sz+'px';wr.appendChild(e);setTimeout(function(){e.remove()},800)}
 function streak(x,y,a,dx,dy){var e=document.createElement('i');e.className='fstar';e.style.cssText='left:'+x+'px;top:'+y+'px;--a:'+a+'deg;--dx:'+dx+'px;--dy:'+dy+'px';wr.appendChild(e);setTimeout(function(){e.remove()},760)}
 function stop(){return abortF||(typeof chatOpen!=='undefined'&&chatOpen)||(typeof asleep!=='undefined'&&asleep)}
@@ -80,12 +76,12 @@ function seg(x1,y1,o){return new Promise(function(done){
     speed=Math.min(1,(ease(Math.min(1,p+.02))-ease(p))*50/1.4);
     var a=Math.atan2(vx,-vy)*180/Math.PI;if(a>90)a=180-a;if(a<-90)a=-180-a;a=Math.max(-80,Math.min(80,a))/80*9*speed;
     var k=1-Math.pow(.002,dt);roll+=(a-roll)*k;
-    var ty=Math.abs(vx)>8?(vx>0?36:-36):-24;yaw+=(ty-yaw)*k;
+    var ty=Math.abs(vx)>8?(vx>0?1:-1):0;yaw+=(ty-yaw)*k;
     var sc=s0+(s1-s0)*e,rg=rig();
     r.style.left=x+'px';r.style.top=(y+Math.sin(now/260)*3*(1-speed*.6)).toFixed(1)+'px';
     r.style.transform='rotate('+(roll+spin*e).toFixed(1)+'deg) scale('+sc.toFixed(3)+')';
     r.style.opacity=(sc<.6?.78:1);
-    if(rg){rg.style.setProperty('--ry',yaw.toFixed(1)+'deg');rg.style.setProperty('--rx',(-8+speed*14).toFixed(1)+'deg')}
+    if(rg)rg.style.setProperty('--lean',yaw.toFixed(2));
     r.style.setProperty('--thr',(.75+speed*.9).toFixed(2));
     if(now-tr>38){tr=now;var th=roll*Math.PI/180,fx=x+32-34*sc*Math.sin(th),fy=y+42+34*sc*Math.cos(th);dot(fx,fy,Math.max(5,13*sc))}
     if(sc<.85&&now-ts>55){ts=now;var d=Math.atan2(vx,-vy),ox=x+32+(Math.random()-.5)*230,oy=y+38+(Math.random()-.5)*230;streak(ox,oy,(d*180/Math.PI).toFixed(0),(-Math.sin(d)*150).toFixed(0),(Math.cos(d)*150).toFixed(0))}
@@ -100,13 +96,13 @@ function land(){
     return wait(220)}).then(function(){r.style.transform='rotate(0deg) scale(1)';return wait(500)})}
 function cleanup(){
   r.classList.remove('go','fly','hero','ignite');r.style.removeProperty('--thr');r.style.transform='';r.style.opacity='';r.style.transformOrigin='';r.style.transition='';
-  var g=rig();if(g){g.style.transition='';g.style.setProperty('--ry','-24deg');g.style.setProperty('--rx','-8deg')}
-  roll=0;yaw=-24;flying=false;window.FLYING=false;hold=Date.now()+1800}
+  var g=rig();if(g){g.style.transition='';g.style.removeProperty('--lean')}
+  roll=0;yaw=0;flying=false;window.FLYING=false;hold=Date.now()+1800}
 window.flyRoam=function(){
   if(flying)return true;
   flying=true;abortF=false;window.FLYING=true;hold=Date.now()+9000;
   var W=wr.clientWidth,H=wr.clientHeight;
-  function pick(){return[Math.round(Math.random()*Math.max(0,W-70)),Math.round(70+Math.random()*Math.max(0,H-260))]}
+  function pick(){return[Math.round(Math.random()*Math.max(0,W-80)),Math.round(70+Math.random()*Math.max(0,H-260))]}
   r.style.transition='none';r.style.transformOrigin='50% 55%';r.style.setProperty('--thr','1.2');
   // takeoff: boots ignite, arm goes up, ground blast
   r.classList.add('go','ignite');ring(r.offsetLeft+32,r.offsetTop+74,'fring');

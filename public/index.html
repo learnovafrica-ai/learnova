@@ -68,11 +68,7 @@ body{margin:0;background:var(--page);color:var(--text);font-family:"Plus Jakarta
 .hero{position:relative}.ill{position:absolute;right:14px;top:12px;width:84px;height:70px}.ill~h2,.ill~p{padding-right:92px}
 .botwrap{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:35;pointer-events:none}
 #robot{position:absolute;top:calc(100% - 190px);left:calc(100% - 78px);width:64px;height:76px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transition:left 3.4s ease-in-out,top 3.4s ease-in-out;filter:drop-shadow(0 6px 8px #0008)}
-#robot svg{width:64px;height:76px;display:block}#robot:focus-visible{outline:3px solid var(--text);border-radius:16px}
-.rb{animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}
-.eyes{transform-origin:32px 26px;animation:blink 4.5s infinite}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-.ant{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
-#robot.go .rb{animation:bob .5s ease-in-out infinite}
+#robot:focus-visible{outline:3px solid var(--text);border-radius:16px}
 .rbub{position:absolute;top:0;left:0;width:190px;background:#fff;color:#111;font-size:13px;font-weight:700;line-height:1.35;padding:10px 12px;border-radius:14px;display:none;pointer-events:none;box-shadow:0 6px 18px #0007}
 .chat{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;width:calc(100% - 24px);max-width:416px;max-height:62vh;display:none;flex-direction:column;background:var(--card);border-radius:24px;box-shadow:0 14px 44px #000d;z-index:40;overflow:hidden}
 .chead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--c2)}.chead b{flex:1}.chead button{border:0;background:var(--c3);color:var(--text);border-radius:999px;width:32px;height:32px;font-size:16px;cursor:pointer}
@@ -81,19 +77,7 @@ body{margin:0;background:var(--page);color:var(--text);font-family:"Plus Jakarta
 .cchips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px}.cchips button{flex:none;border:0;border-radius:999px;background:var(--c3);color:var(--text);font-family:inherit;font-weight:700;font-size:12px;padding:8px 12px;cursor:pointer}
 .cin{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}.cin input{flex:1;min-width:0;border:0;border-radius:999px;background:var(--c2);color:var(--text);font-size:15px;font-family:inherit;padding:11px 14px}.cin button{border:0;border-radius:999px;background:#fff;color:#111;font-weight:800;font-family:inherit;padding:0 16px;cursor:pointer}
 .cchips button:focus-visible,.cin input:focus-visible,.cin button:focus-visible,.chead button:focus-visible{outline:3px solid var(--text)}
-@media (prefers-reduced-motion:reduce){.rb,.eyes,.ant,#robot.go .rb{animation:none}#robot{transition:none}}
-.mouth{transform-box:fill-box;transform-origin:center}#robot.talk .mouth{animation:yap .28s infinite}@keyframes yap{50%{transform:scaleY(2.6)}}#robot.talk .rb{animation:bob .6s ease-in-out infinite}
 .chead svg,.cin svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chead button{display:grid;place-items:center}.cin button.mic{background:var(--c3);color:var(--text);width:42px;padding:0;display:grid;place-items:center}.cin button.mic.on{background:#33aefd;color:#111}
-@media (prefers-reduced-motion:reduce){#robot.talk .mouth{animation:none}}
-#robot{touch-action:none}.arm{transform-box:view-box}.arm.l{transform-origin:9px 48px}.arm.r{transform-origin:55px 48px}.rb{transform-origin:32px 70px;transform-box:view-box}
-#robot.talk .arm.l{animation:openL .9s ease-in-out infinite}#robot.talk .arm.r{animation:openR .9s ease-in-out infinite}
-@keyframes openL{0%,100%{transform:rotate(8deg)}50%{transform:rotate(48deg)}}@keyframes openR{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(-48deg)}}
-#robot.wave .arm.r{animation:waveR .45s ease-in-out infinite}@keyframes waveR{0%,100%{transform:rotate(-135deg)}50%{transform:rotate(-170deg)}}
-#robot.cheer .arm.l{animation:upL .4s ease-in-out infinite}#robot.cheer .arm.r{animation:upR .4s ease-in-out infinite}
-@keyframes upL{0%,100%{transform:rotate(145deg)}50%{transform:rotate(170deg)}}@keyframes upR{0%,100%{transform:rotate(-145deg)}50%{transform:rotate(-170deg)}}
-#robot.cheer .rb{animation:jump .5s ease-in-out infinite}@keyframes jump{50%{transform:translateY(-12px)}}
-#robot.hmm .rb{animation:shake .5s ease-in-out 3}@keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
-@media (prefers-reduced-motion:reduce){#robot.talk .arm,#robot.wave .arm,#robot.cheer .arm,#robot.cheer .rb,#robot.hmm .rb{animation:none}#robot.talk .arm.l,#robot.wave .arm.l{transform:rotate(30deg)}#robot.talk .arm.r{transform:rotate(-30deg)}#robot.wave .arm.r{transform:rotate(-150deg)}#robot.cheer .arm.l{transform:rotate(150deg)}#robot.cheer .arm.r{transform:rotate(-150deg)}}
 .av{position:relative}.abadge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;border-radius:10px;background:#33aefd;color:#06223d;font-size:11px;font-weight:800;display:none;place-items:center;padding:0 5px;border:2px solid var(--bg);box-sizing:content-box}
 .cn{margin-left:auto;background:#33aefd;color:#06223d;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;display:none}
 .rbox{height:50vh;min-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--rbox);border-radius:18px;margin:10px 0}
@@ -126,42 +110,6 @@ body{margin:0;background:var(--page);color:var(--text);font-family:"Plus Jakarta
 :root[data-theme="light"] .logo{background-image:var(--logo-b)}
 .view{display:none}.view.on{display:block}
 /* ---- 3D bot ---- */
-.b3{--s:1;--u:calc(1px*var(--s));position:relative;display:block;width:calc(64px*var(--s));height:calc(80px*var(--s));perspective:calc(300px*var(--s));pointer-events:none}
-.b3-bob,.b3-rig{position:absolute;inset:0;transform-style:preserve-3d}
-.b3-bob{animation:b3bob 1.8s ease-in-out infinite}@keyframes b3bob{50%{transform:translateY(calc(-4px*var(--s)))}}
-.b3-rig{transform:rotateX(var(--rx,-8deg)) rotateY(var(--ry,-24deg));transition:transform .25s ease-out}
-.b3 .cu{position:absolute;transform-style:preserve-3d;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u))}
-.b3 .f{position:absolute;left:50%;top:50%;backface-visibility:hidden;display:block}
-.b3 .fr,.b3 .bk{width:100%;height:100%}.b3 .lf,.b3 .rt{width:calc(var(--d)*var(--u));height:100%}.b3 .tp,.b3 .bt{width:100%;height:calc(var(--d)*var(--u))}
-.b3 .fr{transform:translate(-50%,-50%) translateZ(calc(var(--d)*var(--u)/2))}.b3 .bk{transform:translate(-50%,-50%) rotateY(180deg) translateZ(calc(var(--d)*var(--u)/2))}
-.b3 .lf{transform:translate(-50%,-50%) rotateY(-90deg) translateZ(calc(var(--w)*var(--u)/2))}.b3 .rt{transform:translate(-50%,-50%) rotateY(90deg) translateZ(calc(var(--w)*var(--u)/2))}
-.b3 .tp{transform:translate(-50%,-50%) rotateX(90deg) translateZ(calc(var(--h)*var(--u)/2))}.b3 .bt{transform:translate(-50%,-50%) rotateX(-90deg) translateZ(calc(var(--h)*var(--u)/2))}
-.b3-head{--w:46;--h:34;--d:36;left:calc(9*var(--u));top:calc(13*var(--u))}
-.b3-head .fr{background:linear-gradient(160deg,#fff,#d6ecfb);border-radius:calc(8*var(--u))}.b3-head .lf{background:linear-gradient(90deg,#b5d9f3,#cfe7f8)}.b3-head .rt{background:linear-gradient(90deg,#9ccbea,#b0d6f1)}.b3-head .tp{background:#f4fbff}.b3-head .bt{background:#7fb2dd}.b3-head .bk{background:#c3e0f6}
-.b3-body{--w:30;--h:22;--d:26;left:calc(17*var(--u));top:calc(48*var(--u))}
-.b3-body .fr{background:linear-gradient(160deg,#2a9bf0,#0a78cc);border-radius:calc(5*var(--u))}.b3-body .lf{background:#0a68b3}.b3-body .rt{background:#085a9c}.b3-body .tp{background:#4db1f5}.b3-body .bt{background:#06406f}.b3-body .bk{background:#0a6fb8}
-.b3-body .fr::after{content:"";position:absolute;left:50%;top:50%;width:calc(8*var(--u));height:calc(8*var(--u));margin:calc(-4*var(--u)) 0 0 calc(-4*var(--u));border-radius:50%;background:#f2faff;box-shadow:0 0 calc(6*var(--u)) #bfe6ff}
-.b3-ear{--w:4;--h:12;--d:12;top:calc(24*var(--u))}.b3-ear.l{left:calc(5*var(--u))}.b3-ear.r{left:calc(55*var(--u))}
-.b3-ear .f{background:#0a78cc}.b3-ear .lf,.b3-ear .rt{background:#085a9c}
-.b3-arm{--w:7;--h:18;--d:7;top:calc(49*var(--u));transform-origin:50% 10%}.b3-arm.l{left:calc(8*var(--u))}.b3-arm.r{left:calc(49*var(--u))}
-.b3-arm .fr,.b3-arm .bk,.b3-arm .tp,.b3-arm .bt{background:#e6f4ff}.b3-arm .lf{background:#bcdcf5}.b3-arm .rt{background:#a5cdee}
-.b3-foot{--w:12;--h:6;--d:14;top:calc(71*var(--u))}.b3-foot.l{left:calc(19*var(--u))}.b3-foot.r{left:calc(33*var(--u))}
-.b3-foot .f{background:#0c3a63}.b3-foot .tp{background:#16568c}
-.b3-ant{--w:3;--h:8;--d:3;left:calc(30.5*var(--u));top:calc(6*var(--u))}.b3-ant .f{background:#9ccdf5}
-.b3-ball{position:absolute;left:calc(28*var(--u));top:calc(0*var(--u));width:calc(8*var(--u));height:calc(8*var(--u));border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8f1ff,#33aefd 55%,#0a78cc);animation:pulse 1.6s ease-in-out infinite}
-.b3 .scr{position:absolute;left:9%;right:9%;top:14%;bottom:14%;border-radius:calc(7*var(--u));background:#06223d;box-shadow:inset 0 0 calc(5*var(--u)) #000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(4*var(--u))}
-.b3-eyes{display:flex;gap:calc(9*var(--u));animation:blink 4.5s infinite}.b3-eyes i{width:calc(7*var(--u));height:calc(7*var(--u));border-radius:50%;background:#8fdcff;box-shadow:0 0 calc(5*var(--u)) #8fdcff}
-.b3-mouth{width:calc(10*var(--u));height:calc(5*var(--u));border-bottom:calc(2*var(--u)) solid #8fdcff;border-radius:0 0 calc(10*var(--u)) calc(10*var(--u))}
-.b3::after{content:"";position:absolute;left:12%;right:12%;bottom:calc(-2*var(--u));height:calc(7*var(--u));border-radius:50%;background:#0006;filter:blur(calc(3*var(--u)))}
-:is(#robot,.b3).go .b3-bob{animation:b3bob .5s ease-in-out infinite}
-:is(#robot,.b3).talk .b3-bob{animation:b3bob .6s ease-in-out infinite}:is(#robot,.b3).talk .b3-mouth{animation:yap .28s infinite}
-:is(#robot,.b3).talk .b3-arm.l{animation:openL .9s ease-in-out infinite}:is(#robot,.b3).talk .b3-arm.r{animation:openR .9s ease-in-out infinite}
-:is(#robot,.b3).wave .b3-arm.r{animation:waveR .45s ease-in-out infinite}
-:is(#robot,.b3).cheer .b3-arm.l{animation:upL .4s ease-in-out infinite}:is(#robot,.b3).cheer .b3-arm.r{animation:upR .4s ease-in-out infinite}
-:is(#robot,.b3).cheer .b3-bob{animation:jump .5s ease-in-out infinite}:is(#robot,.b3).hmm .b3-bob{animation:shake .5s ease-in-out 3}
-:is(#robot,.b3).sleep .b3-eyes{animation:none;transform:scaleY(.12)}:is(#robot,.b3).sleep .b3-ball{animation:none;opacity:.25}:is(#robot,.b3).sleep .b3-bob{animation:none}
-.b3.spin .b3-rig{animation:b3spin 3.2s ease-in-out infinite}@keyframes b3spin{0%,100%{transform:rotateX(-8deg) rotateY(-35deg)}50%{transform:rotateX(-4deg) rotateY(35deg)}}
-@media (prefers-reduced-motion:reduce){.b3-bob,.b3-eyes,.b3-ball,.b3.spin .b3-rig,:is(#robot,.b3) .b3-arm,:is(#robot,.b3) .b3-mouth{animation:none!important}.b3-rig{transition:none}}
 /* ---- celebration ---- */
 .cele{position:fixed;inset:0;z-index:80;background:#041a2de6;display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}.cele[hidden]{display:none}
 .cele-box{position:relative;z-index:2;width:min(100%,380px);max-height:92vh;overflow-y:auto;background:var(--card,#fff);color:var(--text,#111);border-radius:24px;padding:18px 18px 20px;text-align:center;box-shadow:0 20px 60px #0009;animation:celein .45s cubic-bezier(.2,1.3,.4,1)}
@@ -178,7 +126,6 @@ body{margin:0;background:var(--page);color:var(--text);font-family:"Plus Jakarta
 
 .cq{display:flex;flex-direction:column;gap:6px;margin-top:8px}.cq button{border:0;border-radius:12px;background:var(--c2);color:var(--text);font:600 14px inherit;font-family:inherit;padding:10px 12px;text-align:left;cursor:pointer}.cq button.ok{background:#16a34a;color:#fff}.cq button.no{background:#dc2626;color:#fff}
 .heart{position:absolute;color:#ff5d8f;font-size:20px;pointer-events:none;opacity:0;animation:hfly 1.4s ease-out forwards}@keyframes hfly{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-80px) scale(1.5)}}
-#robot.sleep .eyes{animation:none;transform:scaleY(.12)}#robot.sleep .ant{animation:none;opacity:.25}#robot.sleep .rb{animation:none}
 @media (prefers-reduced-motion:reduce){.heart{animation:none;opacity:0}}
 .ftag{display:inline-block;font:800 11px inherit;font-family:inherit;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:middle;background:#16a34a;color:#fff}.ftag.cart{background:#0a78cc}#ctabs{margin:0 0 12px}#ctabs .ftag{margin-left:4px;padding:2px 7px}
 h1{font-size:26px;letter-spacing:-.5px;margin:22px 0 14px}
@@ -421,7 +368,7 @@ h1,h2,h3{letter-spacing:-.02em}
 #vmodal .vnote{color:#9fb3c8;font-size:13px;line-height:1.5;margin:10px 2px 0}
 </style>
 <link rel="stylesheet" href="enhancements.css">
-<link rel="stylesheet" href="interactive-ui.css">
+<link rel="stylesheet" href="interactive-ui.css"><link rel="stylesheet" href="bot-ova.css">
 </head>
 <body>
 <div class="app">
@@ -575,7 +522,7 @@ h1,h2,h3{letter-spacing:-.02em}
   <button class="sbcard" data-go="daily"><b>Today's practice</b><span>7 questions and 3 practical tasks keep your streak going.</span><em>Start practice</em></button>
 </nav>
 
-<script src="claude-shim.js"></script>
+<script src="bot-ova.js"></script><script src="claude-shim.js"></script>
 <script src="chat-fun.js"></script>
 <script src="course-split.js"></script>
 <script>
@@ -754,7 +701,7 @@ function esc2(x){return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function extra(s){
   if(s[0]==='@')return '<div class="mute" style="margin:-6px 4px 12px">Do the task for real, then report what you did and found.</div>';
   var sn=s.split('. '),k=cur.id+':'+cur.lv+':'+(cur.li||0),w=s.split(/\s+/).length;
-  return '<div class="mute" style="margin:-6px 4px 10px">'+Math.max(1,Math.round(w/150))+' min read</div>'+(sn.length>1?'<div class="lesson" style="border-left:4px solid #33aefd;padding:12px 16px"><b>Key takeaway</b><br>'+sn[sn.length-1]+'</div>':'')+'<textarea id="nt" rows="3" aria-label="Your notes" placeholder="Your notes (optional, saved to your account)" style="width:100%;border:0;border-radius:16px;background:var(--card);color:var(--text);font-size:15px;font-family:inherit;padding:14px;margin-bottom:12px">'+esc2(NT[k])+'</textarea>'
+  return '<div class="mute" style="margin:-6px 4px 10px">'+Math.max(1,Math.round(w/150))+' min read</div>'+(sn.length>1&&s.indexOf('<b>Remember:')<0?'<div class="lesson" style="border-left:4px solid #33aefd;padding:12px 16px"><b>Key takeaway</b><br>'+sn[sn.length-1]+'</div>':'')+'<textarea id="nt" rows="3" aria-label="Your notes" placeholder="Your notes (optional, saved to your account)" style="width:100%;border:0;border-radius:16px;background:var(--card);color:var(--text);font-size:15px;font-family:inherit;padding:14px;margin-bottom:12px">'+esc2(NT[k])+'</textarea>'
 }
 function dl(name,text){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function wsheet(){
@@ -988,7 +935,7 @@ function toggleChat(o){chatOpen=o;$('chat').style.display=o?'flex':'none';$('rbu
     var wr0=$('botwrap');if(wr0.offsetWidth>0){var cr=$('chat').getBoundingClientRect(),wr=wr0.getBoundingClientRect(),r=$('robot');r.style.left=Math.max(0,wr.width-78)+'px';r.style.top=Math.max(8,cr.top-wr.top-82)+'px'}
     robo('wave');if(g)speak(g);$('cin').focus()}
   else{stopSpeak();keepBotOnScreen();$('robot').focus({preventScroll:true})}}
-function keepBotOnScreen(){var wr=$('botwrap'),r=$('robot');if(!wr||!r||!wr.offsetWidth)return;var w=wr.clientWidth,h=wr.clientHeight,l=parseFloat(r.style.left),t=parseFloat(r.style.top);if(isNaN(l)||l<0||l>w-64)l=Math.max(0,w-78);if(isNaN(t)||t<0||t>h-76)t=Math.max(8,h-190);var tr=r.style.transition;r.style.transition='none';r.style.left=l+'px';r.style.top=t+'px';r.offsetWidth;r.style.transition=tr}
+function keepBotOnScreen(){var wr=$('botwrap'),r=$('robot');if(!wr||!r||!wr.offsetWidth)return;var w=wr.clientWidth,h=wr.clientHeight,l=parseFloat(r.style.left),t=parseFloat(r.style.top);if(isNaN(l)||l<0||l>w-r.offsetWidth)l=Math.max(0,w-78);if(isNaN(t)||t<0||t>h-r.offsetHeight)t=Math.max(8,h-190);var tr=r.style.transition;r.style.transition='none';r.style.left=l+'px';r.style.top=t+'px';r.offsetWidth;r.style.transition=tr}
 window.addEventListener('resize',function(){keepBotOnScreen()});
 var JOKES=["Why did the student eat their homework? The teacher said it was a piece of cake.","Why was the computer cold? It left its Windows open.","I would tell you a UDP joke, but you might not get it.","Why do programmers prefer dark mode? Because light attracts bugs.","What do you call a bear with no teeth? A gummy bear. Now back to studying!"],qzS=0,qzCur=null;
 var NAV=[[/\bcart\b|basket/,'mine','your cart'],[/certificate/,'certs','your certificates'],[/refer|friend code|earn \$?1/,'refer','Refer and earn'],[/deposit|add money|top up/,'deposit','Deposit'],[/cash ?out|withdraw/,'cash','Cash out'],[/communit|group|chat room/,'comm','Community'],[/\bwork\b|portfolio|jobs?\b/,'work','Work'],[/mentor|coach/,'sv','Mentor'],[/profile|account/,'profile','your profile'],[/setting/,'settings','Settings'],[/daily|practice/,'daily','Daily practice'],[/\bhome\b/,'home','Home'],[/\bgames?\b|\bplay\b/,'games','Play games'],[/animal|cards?\b/,'cards','your animal cards'],[/course/,'courses','Courses']];
@@ -1036,13 +983,11 @@ function tipTxt(){
 }
 function showTip(){if(chatOpen)return;var b=$('rbub'),r=$('robot'),w=$('botwrap').clientWidth;
   if(r.classList.contains('go')){setTimeout(showTip,3500);return}
-  var y=r.offsetTop;b.textContent=tipTxt();b.style.left=Math.max(0,Math.min(w-190,r.offsetLeft-60))+'px';b.style.top=(y>120?y-70:y+82)+'px';b.style.display='block';hold=Date.now()+7000;setTimeout(function(){b.style.display='none'},6500)}
+  var y=r.offsetTop;b.textContent=tipTxt();b.style.left=Math.max(0,Math.min(w-190,r.offsetLeft-60))+'px';b.style.top=(y>120?y-70:y+92)+'px';b.style.display='block';hold=Date.now()+7000;setTimeout(function(){b.style.display='none'},6500)}
 function wander(){
   if(chatOpen||asleep||RM||!ST.roam||ST.motion==='reduce'||Date.now()<hold)return;if(window.flyRoam&&window.flyRoam())return;var r=$('robot'),wr=$('botwrap'),x=Math.round(Math.random()*Math.max(0,wr.clientWidth-70)),y=Math.round(70+Math.random()*Math.max(0,wr.clientHeight-260));
   r.classList.add('go');r.style.left=x+'px';r.style.top=y+'px';setTimeout(function(){r.classList.remove('go')},3400);
 }
-/* every so often the bot turns all the way around to show its back */
-(function turnLoop(){setTimeout(function(){var r=$('robot');if(r&&!RM&&!asleep&&!chatOpen&&!window.FLYING&&!/\b(talk|cheer|fly|ignite|go|sleep)\b/.test(r.className)&&!(window.ST&&ST.motion==='reduce')&&!document.hidden){r.classList.add('turn');setTimeout(function(){r.classList.remove('turn')},2000)}turnLoop()},9000+Math.random()*14000)})();
 var hold=0,VOICE=true,SYN=window.speechSynthesis;
 function talking(on){$('robot').classList.toggle('talk',on);hold=Date.now()+(on?60000:1500)}
 function stopSpeak(){try{if(SYN)SYN.cancel()}catch(e){}talking(false)}
@@ -1094,7 +1039,7 @@ $('cmic').onclick=function(){
   try{rec.start()}catch(x){b.classList.remove('on')}
 };
 var dragged=false,bt=0,welcomed=false,armed=false;
-function bubble(t,ms){var b=$('rbub'),r=$('robot'),w=$('botwrap').clientWidth,y=r.offsetTop;ms=ms||7000;b.textContent=t;b.style.left=Math.max(0,Math.min(w-190,r.offsetLeft-60))+'px';b.style.top=(y>120?y-70:y+82)+'px';b.style.display='block';hold=Date.now()+ms;clearTimeout(bt);bt=setTimeout(function(){b.style.display='none'},ms-500)}
+function bubble(t,ms){var b=$('rbub'),r=$('robot'),w=$('botwrap').clientWidth,y=r.offsetTop;ms=ms||7000;b.textContent=t;b.style.left=Math.max(0,Math.min(w-190,r.offsetLeft-60))+'px';b.style.top=(y>120?y-70:y+92)+'px';b.style.display='block';hold=Date.now()+ms;clearTimeout(bt);bt=setTimeout(function(){b.style.display='none'},ms-500)}
 function robo(k,txt){var r=$('robot');['wave','cheer','hmm'].forEach(function(c){r.classList.remove(c)});
   if(k){r.classList.add(k);setTimeout(function(){r.classList.remove(k)},k==='wave'?2400:2200)}
   if(txt){bubble(txt);speak(txt)}}
@@ -1106,10 +1051,9 @@ function welcomeOnce(){
   bubble(g+(n?', '+n:'')+'! Welcome to learnOVA. Tap me to chat.',8000);
   speak(msg,function(){if(armed)return;armed=true;document.addEventListener('pointerdown',function(){speak(msg)},{once:true})});
 }
-document.addEventListener('pointermove',function(e){var el=$('robot'),rg=el.querySelector('.b3-rig'),em=el.querySelector('.b3-eyem');if(!rg||asleep||window.FLYING)return;var r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.max(1,Math.hypot(dx,dy)),k=Math.min(1,d/220);rg.style.setProperty('--ry',(-24+dx/d*k*40).toFixed(1)+'deg');rg.style.setProperty('--rx',(-8-dy/d*k*22).toFixed(1)+'deg');if(em)em.style.transform='translate('+(dx/d*k*2.4).toFixed(2)+'px,'+(dy/d*k*2).toFixed(2)+'px)'});
 (function(){var r=$('robot'),sx,sy,ox,oy,mv=false,down=false;
   r.addEventListener('pointerdown',function(e){down=true;mv=false;sx=e.clientX;sy=e.clientY;ox=r.offsetLeft;oy=r.offsetTop;try{r.setPointerCapture(e.pointerId)}catch(x){}});
-  r.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<6)return;mv=true;r.style.transition='none';var wr=$('botwrap');r.style.left=Math.max(0,Math.min(wr.clientWidth-64,ox+dx))+'px';r.style.top=Math.max(0,Math.min(wr.clientHeight-76,oy+dy))+'px';hold=Date.now()+6000});
+  r.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<6)return;mv=true;r.style.transition='none';var wr=$('botwrap');r.style.left=Math.max(0,Math.min(wr.clientWidth-r.offsetWidth,ox+dx))+'px';r.style.top=Math.max(0,Math.min(wr.clientHeight-r.offsetHeight,oy+dy))+'px';hold=Date.now()+6000});
   function up(){if(!down)return;down=false;r.style.transition='';if(mv){dragged=true;setTimeout(function(){dragged=false},60);robo('wave')}}
   r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up);
 })();
@@ -1609,11 +1553,7 @@ $('fplayer').addEventListener('click',function(e){
 $('ctabs').addEventListener('click',function(e){var b=e.target.closest('[data-ct]');if(!b)return;ctab=b.dataset.ct;drawCourses();if(ctab==='free')bubble('Free courses need no payment. Pick one and start!',4000)});
 /* ===== learnOVA: 3D bot, celebrations, animal cards, avatars, games ===== */
 var STT={},SP=null,CELQ=[],CEL_T=0,CELO=null;
-function cube(c,front){return '<div class="cu '+c+'"><span class="f fr">'+(front||'')+'</span><span class="f bk"></span><span class="f lf"></span><span class="f rt"></span><span class="f tp"></span><span class="f bt"></span></div>'}
-function bot3d(cls,scale){return '<div class="b3'+(cls||'')+'"'+(scale?' style="--s:'+scale+'"':'')+' aria-hidden="true"><div class="b3-bob"><div class="b3-rig">'+
-  cube('b3-ant')+'<span class="b3-ball"></span>'+cube('b3-ear l')+cube('b3-ear r')+cube('b3-body')+cube('b3-arm l')+cube('b3-arm r')+cube('b3-foot l')+cube('b3-foot r')+
-  cube('b3-head','<div class="scr"><div class="b3-eyem"><div class="b3-eyes"><i></i><i></i></div></div><div class="b3-mouth"></div></div>')+'</div></div></div>'}
-/* celebration overlay with the 3D bot */
+/* celebration overlay with the learnOVA bot */
 function celebrate(o){if(CELO){CELQ.push(o);return}CELO=o;var el=$('cele');if(!el)return;clearTimeout(CEL_T);
   var h='<div class="cele-box" role="document"><div class="cele-stage">'+(o.level?bot3d(' spin cheer',2.5):'<div class="congrats-seal" aria-hidden="true">✓</div>')+'</div><h2>'+esc2(o.title)+'</h2><p>'+esc2(o.msg||'')+'</p>';
   h+='<button class="btn" id="celeok">'+esc2(o.btn||'Keep going')+'</button>'+'</div>';
@@ -1658,7 +1598,6 @@ function sprintEnd(){var s=SP.sc;STT.gp=(STT.gp||0)+1;STT.gb=Math.max(STT.gb||0,
 $('games').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.g==='sprint')startSprint();else if(d.gh){stopGames();SP=null;drawGames()}else if(d.ga!==undefined)sprintA(+d.ga)});
 var _go=go;go=function(v){stopGames();_go(v);if(v==='games'){SP=null;drawGames()}};
-(function(){var r=$('robot');if(r)r.innerHTML=bot3d('',.95)})();
 
 var qs="";
 function drawCourses(){
@@ -1809,7 +1748,7 @@ $('rbtn').onclick=async function(){
 mergeCourses();growCourses();applySettings();fillBans();drawChips();drawCourses();drawCart();go("home");
 document.getElementById('vclose').onclick=closeVid;
 </script>
-<script src="enhancements.js"></script><script src="bot-turn3d.js"></script>
+<script src="enhancements.js"></script>
 <script src="library-data.js"></script>
 <script src="library-more.js"></script>
 <script src="interactive-ui.js"></script>

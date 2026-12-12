@@ -16,9 +16,9 @@ css.textContent='.ra-box{margin:0 0 14px;padding:14px 16px;border-radius:20px;ba
 '.ra-box b{display:block;font-size:15px}.ra-box .ra-sub{display:block;font-size:13px;margin:2px 0 10px;color:var(--mute)}'+
 '.ra-row{display:flex;gap:8px;flex-wrap:wrap}.ra-box .chip{background:var(--chip);border:0}.ra-box .chip.on{background:var(--btn);color:var(--btn-ink)}';
 css.textContent+='@keyframes readL{0%,100%{transform:rotate(10deg)}25%{transform:rotate(80deg)}50%{transform:rotate(30deg)}75%{transform:rotate(95deg)}}@keyframes readR{0%,100%{transform:rotate(-10deg)}25%{transform:rotate(-30deg)}50%{transform:rotate(-85deg)}75%{transform:rotate(-40deg)}}'+
-'#robot.reading .arm-l,#robot.reading .b3-arm.l,#robot.reading .arm.l{transform-box:view-box;transform-origin:51px 129px;animation:readL 1.7s ease-in-out infinite!important}'+
-'#robot.reading .arm-r,#robot.reading .b3-arm.r,#robot.reading .arm.r{transform-box:view-box;transform-origin:129px 129px;animation:readR 1.7s ease-in-out .35s infinite!important}'+
-'html.rm #robot.reading .arm-l,html.rm #robot.reading .arm-r{animation:none!important}@media (prefers-reduced-motion:reduce){#robot.reading .arm-l,#robot.reading .arm-r{animation:none!important}}';
+'#robot.reading .ova-arm.l{animation:readL 1.7s ease-in-out infinite!important}'+
+'#robot.reading .ova-arm.r{animation:readR 1.7s ease-in-out .35s infinite!important}'+
+'html.rm #robot.reading .ova-arm{animation:none!important}@media (prefers-reduced-motion:reduce){#robot.reading .ova-arm{animation:none!important}}';
 document.head.appendChild(css);
 
 function box(){
