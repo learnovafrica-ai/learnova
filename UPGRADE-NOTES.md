@@ -1,3 +1,14 @@
+# New learnOVA bot (orange helper bot)
+
+The previous bot designs (cube bot, dark humanoid, 3D slice robot) were removed completely and replaced by one new mascot built from the supplied reference image: glossy orange rounded head with a dark visor and two glowing eyes, black ear cups, yellow-tipped antenna, small floating orange body and silver claw hands. No legs; it hovers.
+
+- `public/bot-ova.js` draws the bot as lightweight SVG and defines `bot3d(cls, scale)`, used by the roaming bot, level-complete celebration and game results. It also makes the eyes and head follow the pointer.
+- `public/bot-ova.css` holds all bot sizing and animation. States still work through the same classes: `talk` (mouth and open arms), `wave`, `cheer` (happy eyes, arms out, jumps), `hmm` (shake), `sleep` (closed eyes, drooping head), `go`, `fly` (no glow, fire or trails) and `reading`. The bot no longer turns around.
+- Removed: `public/bot-turn3d.js`, the old SVG humanoid and cube-bot code in `index.html` and `enhancements.js`, and their CSS in `index.html` and `enhancements.css`.
+- Service worker cache bumped to `learnova-v52` so installed apps pick the new bot up.
+- Checked in Chromium at 390px wide: no JavaScript errors, bot visible on Home, celebration screen and chat screen work, backend tests all pass.
+- Older bot notes further down this file describe designs that no longer exist.
+
 # learnOVA interactive learner upgrade
 
 ## Included changes
@@ -118,3 +129,53 @@ Videos: VID table in index.html. Every course now has at least 2 videos.
 - Buttons that continue a course ("Continue →", "Certificate ↗" on bought courses and "Continue" on free courses) are green (`.mini.go` in `interactive-ui.css`), different from the blue "Start learning" / "Start free" buttons and the "Add to cart" button. Service-worker cache is `learnova-v18`.
 - Course card buttons: "Start learning" / "Start free" are red (`.mini.start`); "Continue" and "Certificate" stay green (`.mini.go`) and, on bought and free cards, are large full-width buttons (`.buy-owned`) with a soft pulse, hover lift and press effect (switched off for reduced-motion users). Bought cards also show an encouraging line under the progress bar (`.course-nudge`). Service-worker cache is `learnova-v19`.
 - Fixed: in the previous build the Continue / Start learning / Start free buttons carried a doubled quote (`data-open=""`), so tapping them opened course 0 and showed a blank screen. Markup corrected in `interactive-ui.js` and `index.html` (3 places). Service-worker cache is `learnova-v20`. When editing these button strings, check the rendered attribute is `data-open="22"`.
+
+## Correct pronunciation of French, Spanish and Chinese when the bot reads
+
+Problem: read-aloud used one English voice for everything, so Bonjour, Hola or Nǐ hǎo sounded English.
+
+Fix: `public/speech-lang.js` (new, loaded before `read-aloud.js`, cached in `sw.js`, cache bumped to v38).
+- Each sentence is split into language runs. Foreign runs use a voice for that language (fr-FR, es-ES, zh-CN), English runs keep the normal bot voice. Foreign runs are spoken about 12 percent slower.
+- Chinese pinyin is converted to characters (Nǐ hǎo becomes 你好) because Chinese voices read characters, not pinyin.
+- The language comes from the open course: 21 French, 22 Chinese, 27 Spanish. Chinese characters anywhere are always sent to a Chinese voice.
+- If the device has no voice for a language, a one-time notice tells the learner to add one in the device's text-to-speech settings.
+- To teach it new words, edit the lists at the top of `speech-lang.js`: `FLEX` (foreign words), `AMB` (words that are both English and foreign, such as "a" or "me"), `PIN` (pinyin to characters).
+
+Update: if the device has no voice for French, Spanish or Chinese (or that voice fails), the words are now played from an online voice instead of being read in English. This needs an internet connection. Voice matching also accepts odd language codes and voices that are only labelled by name.
+
+## Illustrations in the Library
+
+All 8 stories and 3 books now have drawn illustrations, and every cover is illustrated.
+- `public/library-art.js`: a small drawing engine (SVG, no image files) with people, animals, buildings, space pieces, tools and scenery.
+- `public/library-scenes.js`: the scene list. 29 pictures in stories (3 to 5 each) and one for each of the 14 book chapters, each placed after the paragraph it matches, with a caption.
+- `public/library.js`: shows the pictures between paragraphs and uses the first scene as the cover. Read-aloud ignores captions.
+- To add a picture: `LIBART.add('s3', [{after:4, cap:'caption', spec:{sky:'space', items:[['robot',300,250,1.2]]}}])`. Books use the key `'b1:2'` (book id, chapter number from 0).
+- `sw.js` cache bumped to v40.
+
+## Lifestyle and Daily Routines course (id 34)
+- New course: daily routines, discipline and habits, exercise, personal money habits, things that drain you (stress, worry, procrastination, phone), must-do lists, before-you-go-out checklists and what to wear. 4 levels x 10 topics, quizzes included. Content source: `tools/lifestyle-course.js`.
+- Registered in `new-courses.json`, `server.js` PRICES (23), `index.html` CI/CIM, `enhancements.js` categories (new "Lifestyle" chip), `sw.js` (v41).
+- 40 topic diagrams: `public/img/topics/34-*.svg`.
+- Course videos: one per level in `level-videos.js` (LVV["34"]), picked from YouTube search results; IDs could not be played offline, so check them once online.
+- Lifestyle cover photo: public/img/photos/lifestyle.jpg (supplied by the owner).
+
+## Bot turns in true 3D
+- `public/bot-turn3d.js` builds a volumetric humanoid (round head with visor face, chest core, arms, legs, feet, back panels) from stacked slices. During the periodic turn (`#robot.turn`) it replaces the flat drawing, spins a full 360 degrees and shows the back. CSS is at the end of `enhancements.css`; service worker is v44.
+
+## Bot colour
+- Bot is now silver-white with an amber/orange glow (eyes, chest core, antenna, jets), in both the normal drawing and the 3D turning model. The 3D model measures the flat drawing at the start of each turn so it keeps the same size. Service worker v46.
+
+## Bot redesign (bare armoured robot)
+- New look inspired by the reference photo: boxy dark helmet, black visor with two glowing pink striped eyes, ear cups with orange rings and a side fin, bare mechanical body (no clothes) with a pink chest core, orange accent lines, segmented arms, black mechanical hands, legs and feet. Flat drawing is in `enhancements.js` (bot3d); the matching 3D turning model is `bot-turn3d.js`. Jet flames stay orange. Service worker v47.
+
+## Bot redesign 2 (dark navy astronaut robot)
+- Round dark helmet with glossy black visor and two glowing cyan eyes, ear cups with glowing rings, rounded shoulders, chest ring, armoured forearms with light strips, mechanical hands, knee pads and boots. Cyan glow everywhere, including jet flames and trails. Flat drawing in `enhancements.js` (bot3d), turning model in `bot-turn3d.js`. Service worker v48.
+
+## Bot body + no fire
+- Body redrawn closer to the reference: big rounded shoulder armour, chest plate with ring, segmented waist and hips, upper arms with elbow joints, forearm bracers with light strips, mechanical hands, thighs, knee guards, shin plates and boots. Turning model (`bot-turn3d.js`) rebuilt to match.
+- Flying no longer shows flames, palm fire, trails, rings or sparks (hidden by CSS at the end of `enhancements.css`); it hovers with a soft blue under-glow instead. Service worker v49.
+
+## Improved lessons (Lifestyle course, 40 topics)
+- Every Lifestyle lesson is now a sectioned lesson (about 260 words): The basics, Why it matters, Step by step, Example, Common mistake, Go deeper, Try it today, Think about it, Remember. The last topic of each level is a practical task with a report. Examples are labelled as made-up illustrations; no invented statistics. Source: `tools/lifestyle-lessons-1.js`, `tools/lifestyle-lessons-2.js`, `tools/lifestyle-helpers.js`; data rebuilt into `new-courses.json`.
+- `index.html`: the "Key takeaway" box is skipped for lessons that already end with a Remember line. `career-boost.js`: the "About this topic" card strips lesson markup.
+- Lesson text is HTML: use only <b>, <i> and <br>, and never the pipe character. Service worker v51.
