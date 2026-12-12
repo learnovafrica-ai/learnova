@@ -1,3 +1,14 @@
+# Bot upgrade: deep answers inside and outside the app
+
+- New `bot-brain.js`: classifies each question (light chat, normal, deep), searches the course and app knowledge, builds the prompt, calls the right model with fallbacks, optional live web search, per-learner cost limits.
+- New `bot-kb.json` (built by `tools/build-bot-kb.js`): 1,889 searchable passages from all 34 courses, free courses, explainers, career notes and game facts. Paid lesson text is only used for learners who own that course. Test questions are not indexed.
+- New `bot-app-kb.js`: verified app fact sheet; fees, minimums and prices come from the server's live settings.
+- `server.js`: the old 60-word Haiku call was replaced by the new brain; `/api/bot/chat` now takes `focus` (open lesson) and returns `followups`, `nav`, `tier`.
+- `public/bot-ai.js` rewritten: formatted answers (lists, bold, code blocks), follow-up buttons, "Open <screen>" button, "read it all in the big chat", only the opening answer is spoken, "Thinking it through..." status, offline fallback that searches the learner's own lessons and covers deposit and merchant questions.
+- Fixed: the "Mentor" voice command opened a blank screen (wrong view id).
+- Service worker cache bumped to `learnova-v58`. New tests: `test-bot.js` (43 checks, mock AI). Backend tests still pass.
+- Not tested against the real Anthropic API from this workspace (no key or network): the request format is covered by the mock. Watch the first day of logs and spend, and tune the `BOT_*` limits.
+
 # New learnOVA bot (orange helper bot)
 
 The previous bot designs (cube bot, dark humanoid, 3D slice robot) were removed completely and replaced by one new mascot built from the supplied reference image: glossy orange rounded head with a dark visor and two glowing eyes, black ear cups, yellow-tipped antenna, small floating orange body and silver claw hands. No legs; it hovers.

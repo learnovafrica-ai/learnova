@@ -12,6 +12,8 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   await set({prog:{1:4},pra,name:'Ama'});
   ok('finished course can publish a portfolio',(await api('portfolio/save',{published:true,items:[]},ama.token)).j.ok===1);
   const ver=async()=>(await api('portfolio/public',{slug:ama.id.slice(0,8)})).j.verified;
+  ok('bot chat needs sign in',(await api('bot/chat',{q:'hi'})).s===401);
+  {const b=await api('bot/chat',{q:'hi'},ama.token);ok('without an AI key, greetings return an empty reply so the offline bot takes over',b.s===200&&b.j.reply==='');const c=await api('bot/chat',{q:'what is 12 * 12'},ama.token);ok('without an AI key, the built-in helper still answers maths',c.s===200&&/144/.test(c.j.reply))}
   ok('not verified before any review',(await ver()).length===0);
   for(let l=0;l<3;l++)await api('admin/review',{uid:ama.id,key:'1:'+l+':4',status:'approved'},boss.token);
   ok('not verified with 3 of 4 practicals approved',(await ver()).length===0);

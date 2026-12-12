@@ -1,1 +1,1 @@
-{"name":"learnova","version":"1.0.0","private":true,"scripts":{"start":"node server.js","test":"node test.js"},"engines":{"node":">=18"}}
+{"name": "learnova", "version": "1.0.0", "private": true, "scripts": {"start": "node server.js", "test": "node test.js && node test-bot.js", "test:bot": "node test-bot.js", "build:kb": "node tools/build-bot-kb.js"}, "engines": {"node": ">=18"}}

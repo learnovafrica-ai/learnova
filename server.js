@@ -186,6 +186,11 @@ function sweep(){
   if(ch)save();
 }
 setInterval(sweep,600000).unref();
+// ---- learnOVA bot brain (bot-brain.js): deep answers inside and outside the app. Needs ANTHROPIC_API_KEY; otherwise the offline bot answers.
+const brain=require('./bot-brain').createBrain({titles:COURSE_T,prices:PRICES,
+  facts:{MIN_DEPOSIT:MIND,MIN_PAYOUT:MINP,CASH_FEE:Math.round(CASH_FEE*10000)/100,FEE_PCT:Math.round(FEE*10000)/100,AUTO_DAYS:Math.round(AUTO/864e5*100)/100}});
+const BOT_PER_MIN=+process.env.BOT_PER_MIN||10,BOT_PER_DAY=+process.env.BOT_PER_DAY||150,botDay=new Map();
+function botCount(id){const d=new Date().toISOString().slice(0,10),k=id+':'+d;if(!botDay.has(k)){for(const x of botDay.keys())if(!x.endsWith(d))botDay.delete(x)}const n=(botDay.get(k)||0)+1;botDay.set(k,n);return n}
 function api(q,r,j){
   const u=q.url.split('?')[0];
   if(u==='/api/signup'||u==='/api/login'){
@@ -217,10 +222,22 @@ function api(q,r,j){
     const sl=String(j.slug||'');const uid=sl.length>=6&&Object.keys(db.users).find(k=>k.startsWith(sl)),p=uid&&pub(uid);
     return p?send(r,200,p):send(r,404,{error:'Portfolio not found'});
   }
-  if(u==='/api/config')return send(r,200,{info:MERCHANT,instagram:IG_URL,botAI:false});
+  if(u==='/api/config')return send(r,200,{info:MERCHANT,instagram:IG_URL,botAI:brain.enabled});
   const id=db.sessions[(q.headers.authorization||'').replace('Bearer ','')];
   if(!id)return send(r,401,{error:'Sign in required'});
   if(Date.now()-lastSweep>1000){lastSweep=Date.now();sweep()}
+  if(u==='/api/bot/chat'){
+    if(!brain.enabled&&!brain.local)return send(r,503,{error:'off'});
+    const q=String(j.q||'').trim().slice(0,1500);
+    if(!q)return send(r,400,{error:'Say something first'});
+    if(limited('bot:'+id,BOT_PER_MIN))return send(r,429,{error:'Give me a second to catch up, then ask again.'});
+    if(botCount(id)>BOT_PER_DAY)return send(r,429,{error:'We have chatted a lot today! Come back tomorrow for more.'});
+    const pf=db.docs['data/users/'+id+'/profile']||{};
+    brain.ask({uid:id,q,hist:j.hist,focus:j.focus,learner:{name:String(pf.name||'').trim().split(/\s+/)[0],owned:ownedOf(id),prog:pf.prog||{}}})
+      .then(x=>x?send(r,200,{reply:x.reply,followups:x.followups,nav:x.nav,tier:x.tier,web:x.web}):send(r,200,{reply:''}))
+      .catch(e=>{console.error('bot:',e.message);send(r,e.status===429||e.status===400?e.status:502,{error:e.status===429||e.status===400?e.message:'busy'})});
+    return;
+  }
   if(u==='/api/me')return send(r,200,{id,admin:!!ADMIN&&db.users[id].email===ADMIN});
   if(u==='/api/portfolio/mine')return send(r,200,{p:db.docs['portfolio/'+id]||null,completed:done(id),verified:verified(id),slug:slug(id),pra:(db.docs['data/users/'+id+'/profile']||{}).pra||{}});
   if(u==='/api/portfolio/save'){

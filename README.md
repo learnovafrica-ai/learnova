@@ -154,3 +154,31 @@ alter table learnova_kv enable row level security;
 4. Redeploy. The log should say `Storage: loaded N users from Supabase` or `Supabase is empty, saving current data`.
 
 If Supabase cannot be reached at startup the server stops instead of starting empty, so your data is never overwritten.
+
+
+## Bot brain: answers deep questions inside and outside the app
+
+Tap the bot and talk or type. Quick commands (open games, quiz me, jokes, install) and short price/progress lookups are answered instantly by the offline bot. Everything else goes to `POST /api/bot/chat` (see `bot-brain.js`):
+
+- **Three tiers.** Light chat uses a fast model, normal questions use the main model, and hard "why / how / explain / compare / solve / debug" questions use the strongest model, which first thinks privately and then answers. Replies are no longer capped at 60 words: a deep question gets a structured answer (direct answer first, steps, example, common mistakes), while the bot reads only the opening answer aloud.
+- **Knows your courses.** `bot-kb.json` is a search index of every lesson, practical, outline, career note, free topic and explainer. For each question the best passages are found (BM25) and given to the model. **Lesson text is only shown for courses the learner owns** (plus free content); level-test questions are never indexed, so the bot cannot hand out test answers. If a question matches a course the learner does not own, the bot may mention it once.
+- **Knows the app.** `bot-app-kb.js` is a fact sheet (wallet, deposits, cash out, referrals, marketplace escrow, community, mentorship, certificates...). Fees and minimums are filled in from the server's real settings, and live course prices are always included, so answers stay correct when you change `PRICES`, `FEE_PCT`, `CASHOUT_FEE_PCT` and so on.
+- **Knows what the learner is looking at.** The open lesson, level and screen are sent along, so "explain this" and "I don't get it" work.
+- **Live web search** (optional) for news, prices, exchange rates, exam dates and other things that change. Uses Anthropic's web search tool; if your API key or organization does not have it enabled, the bot quietly carries on without it.
+- **Richer replies.** Numbered steps, bullets, bold and code blocks are shown properly, with follow-up question buttons and an "Open <screen>" button when the learner wants to go somewhere. Long answers can be opened in the big chat.
+- **Fallbacks.** If the strongest model is unavailable the main model answers. If the AI is off or unreachable, the offline bot answers and searches the learner's own lessons.
+
+Set these environment variables on your host:
+
+- `ANTHROPIC_API_KEY` (turns the AI on; without any key the offline bot answers everything)
+- **Free option:** use any OpenAI-compatible provider that has a free tier (for example Groq, Google Gemini or OpenRouter). Set `BOT_PROVIDER=openai`, `BOT_API_KEY=<their key>`, `BOT_API_URL=<their chat completions URL>` and `BOT_MODEL=<a free model name>`. One model serves every tier, and web search is off. Free models are weaker and have daily limits, so lower `BOT_PER_DAY` to match.
+- `BOT_MODEL` main model (default `claude-sonnet-5-5`), `BOT_FAST_MODEL` light chat (default `claude-haiku-5-5`), `BOT_DEEP_MODEL` hard questions (default `claude-opus-5-5`)
+- `BOT_WEB=0` turns off live web search (default on, used only for questions about current events or changing facts)
+- Cost controls per learner: `BOT_PER_MIN` (default 10 messages a minute), `BOT_PER_DAY` (default 150 messages), `BOT_TOKENS_PER_DAY` (default 90000 tokens), `BOT_DEEP_PER_DAY` (default 25 deep answers on the strongest model, then the main model takes over)
+- `BOT_MAX_CONCURRENT` (default 24 simultaneous AI calls)
+
+**No AI at all (free, no key):** if no key is set, the server answers with a built-in helper: the app fact sheet (with your real fees and prices), the learner's own lessons, a calculator, and Wikipedia summaries for "what is / who is / capital of" questions (needs your server to reach wikipedia.org; the source is always named). It cannot reason through new, open-ended questions. Turn it off with `BOT_LOCAL=0`.
+
+The key stays on the server. Signed-in learners only. The server logs one line per answer (tier, model, time, tokens) and never logs message text.
+
+**After you add or change courses**, rebuild the search index: `npm run build:kb` (needs Playwright with Chromium on your computer). It reads the finished pages, so the bot always matches what learners see. Edit `bot-app-kb.js` when app rules change. Run `npm test` (backend) and `npm run test:bot` (bot, uses a mock AI, no key needed).
