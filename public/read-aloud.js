@@ -24,25 +24,113 @@ document.head.appendChild(css);
 function box(){
   var d=document.createElement('div');d.className='ra-box';
   d.innerHTML='<b>'+ICON+'Let learnOVA read this to you</b><span class="ra-sub">Optional. The bot will read this aloud while you follow along.</span>'+
-   '<div class="ra-row"><button type="button" class="chip" data-ra="start">Start reading</button><button type="button" class="chip" data-ra="pause" style="display:none">Pause</button><button type="button" class="chip" data-ra="restart" style="display:none">Start over</button></div>';
+   '<div class="ra-row"><button type="button" class="chip" data-ra="start">Start reading</button><button type="button" class="chip" data-ra="pause" style="display:none">Pause</button><button type="button" class="chip" data-ra="back" style="display:none" aria-label="Hear the last sentence again">Back a sentence</button><button type="button" class="chip" data-ra="restart" style="display:none">Start over</button></div>';
   return d}
 
-/* split text into speakable chunks */
+/* ---------- turning text into sentences with real pauses ----------
+   Problem this fixes: the old splitter glued headings, list items and sentences together, so the voice ran on
+   ("The basics Health is physical...", "Step by step 1. Wash hands 2. Eat well") and never paused at a full stop.
+   Now every sentence is its own utterance (so the voice lands its full stop) and each one carries its own pause:
+   sentence end, line end, list item, heading, paragraph. */
+var HEAD='\u0001';                                   /* marks a heading line in the text from textFrom() */
+var GAP={sent:420,ques:460,line:560,head:600,para:950,clause:230};
+var ABBR=/^(mr|mrs|ms|dr|prof|sr|jr|st|vs|fig|inc|ltd|approx|dept|vol|pp)$/i;
+function speedK(){var v=(window.ST&&window.ST.vspeed)||'normal';return v==='slow'?1.35:v==='fast'?.8:1}
+
+/* small clean-ups so numbers, dashes and brackets are read the way a person would say them */
+/* code and maths symbols that plainSpeech would delete: say their names so "multiplies with *" is not read as "multiplies with" */
+function sym(t){var E='(?=[\\s,.;:)]|$)',B='(^|[\\s(])';
+  return t.replace(new RegExp(B+'\\*\\*'+E,'g'),'$1double asterisk').replace(new RegExp(B+'//'+E,'g'),'$1double slash')
+    .replace(new RegExp(B+'\\*'+E,'g'),'$1asterisk').replace(new RegExp(B+'/'+E,'g'),'$1slash').replace(new RegExp(B+'#'+E,'g'),'$1hash')
+    .replace(new RegExp(B+'\\+'+E,'g'),'$1plus').replace(new RegExp(B+'-(?=[,.;:)]|$)','g'),'$1minus')
+    .replace(new RegExp(B+'%'+E,'g'),'$1percent')
+    .replace(/==/g,' double equals ').replace(/!=/g,' not equals ').replace(/>=/g,' greater than or equal to ').replace(/<=/g,' less than or equal to ')
+    .replace(new RegExp(B+'>'+E,'g'),'$1greater than').replace(new RegExp(B+'<'+E,'g'),'$1less than')}
+function prep(t){
+  return sym(String(t))
+    .replace(/\$(\d+)\.(\d\d)\b/g,'$1 dollars and $2 cents').replace(/\$(\d+(?:\.\d+)?)/g,'$1 dollars')
+    .replace(/(\d)\.(\d)/g,'$1 point $2')
+    .replace(/(\d)\s?[-\u2013]\s?(\d)/g,'$1 to $2')
+    .replace(/\s*[\u2014\u2013]\s*|\s+-\s+/g,', ')
+    .replace(/\s*(?:\u2192|->)\s*/g,' to ').replace(/\s=\s/g,' equals ').replace(/\s\+\s/g,' plus ').replace(/\s[\u00D7x]\s(?=\d)/g,' times ')
+    .replace(/\u2026/g,'.').replace(/[\u2022\u00B7]/g,' ')
+    .replace(/\s*\(([^()]{1,120})\)/g,function(m,a){return /[^\x00-\x7F]/.test(a)?m:', '+a+','})}
+function tidy(t){return t.replace(/,\s*,+/g,',').replace(/,\s*([.!?])/g,'$1').replace(/^[\s,]+/,'').replace(/\s+([,.!?])/g,'$1').replace(/\s{2,}/g,' ').trim()}
+
+/* split one line into sentences. A full stop only ends a sentence when a new sentence really starts after it */
+function sentences(line){
+  var out=[],re=/[.!?]+["')\]\u201D\u2019]*(?=\s+["'(\u201C\u2018]?[A-Z0-9\u00C0-\u00DE]|\s*$)/g,last=0,m;
+  while((m=re.exec(line))){
+    var end=m.index+m[0].length,before=line.slice(last,m.index),w=(before.match(/([A-Za-z]+)$/)||[])[1]||'';
+    if(m[0].charAt(0)==='.'&&(ABBR.test(w)||/(^|\s)[A-Z]$/.test(before)))continue;
+    out.push(line.slice(last,end).trim());last=end}
+  if(line.slice(last).trim())out.push(line.slice(last).trim());
+  return out}
+
+/* a very long sentence gets one pause at its natural middle, so the listener can take it in */
+function splitLong(s){
+  if(s.length<=170)return [s];
+  var best=-1,bs=1e9,mid=s.length/2,re=/,\s+(?:(and|but|which|so|because|while|when|if|then|or|that|where|who|as)\b)?/g,m;
+  while((m=re.exec(s))){var i=m.index+1;if(i<45||s.length-i<45)continue;var sc=Math.abs(i-mid)-(m[1]?35:0);if(sc<bs){bs=sc;best=i}}
+  return best<0?[s]:[s.slice(0,best).trim(),s.slice(best).trim()]}
+
+/* text -> {chunks:[sentence], gaps:[ms after it], slow:[true for steps and the key point]} */
 function chunk(t){
-  var s=(window.plainSpeech?plainSpeech(t):t).replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]*\s*/g)||[t],out=[],cur='';
-  s.forEach(function(x){if((cur+x).length>120&&cur){out.push(cur.trim());cur=x}else cur+=x});if(cur.trim())out.push(cur.trim());return out}
+  var lines=String(t).split('\n'),ch=[],gp=[],sl=[],slowOn=false;
+  function put(x,g,sw){if(!/[A-Za-z0-9\u00C0-\uFFFF]/.test(x))return;ch.push(x);gp.push(g);sl.push(!!sw)}
+  for(var i=0;i<lines.length;i++){
+    var raw=lines[i],head=raw.charAt(0)===HEAD;if(head)raw=raw.slice(1);
+    if(!raw.trim()){if(gp.length)gp[gp.length-1]=Math.max(gp[gp.length-1],GAP.para);continue}
+    var txt=tidy(window.plainSpeech?plainSpeech(prep(raw)):prep(raw));
+    if(!txt)continue;
+    if(head)slowOn=/^(remember|step|key)/i.test(txt);
+    var ss=sentences(txt);
+    ss.forEach(function(sn,k){
+      var parts=splitLong(sn),lastS=k===ss.length-1;
+      parts.forEach(function(p,q){
+        var lastP=q===parts.length-1,g=!lastP?GAP.clause:(lastS?(head?GAP.head:GAP.line):(/\?["')]*$/.test(p)?GAP.ques:GAP.sent));
+        put(p,g,!head&&(slowOn||/^(step|number)\s+\d+\b/i.test(p)))})})}
+  if(!ch.length&&String(t).trim()){ch=[String(t).trim()];gp=[GAP.line];sl=[false]}
+  return {chunks:ch,gaps:gp,slow:sl}}
+
+/* one block of lesson html (lines separated by <br>) -> lines, keeping headings, steps and breaks */
+function endPunct(s){s=String(s).trim();return s&&!/[.!?\u2026]["')\]\u201D\u2019]*$/.test(s)?s+'.':s}
+function linesFrom(html,out,ctx){
+  String(html).split(/<br\s*\/?>/i).forEach(function(part){
+    var txt=tmp(part).replace(/\s+/g,' ').trim();
+    if(!txt){if(out.length&&out[out.length-1]!=='')out.push('');return}
+    var m=part.match(/^\s*<b>([\s\S]*?)<\/b>\s*:?\s*([\s\S]*)$/i);
+    if(m){var lab=tmp(m[1]).replace(/\s+/g,' ').replace(/[:.\s]+$/,'').trim(),rest=tmp(m[2]).replace(/\s+/g,' ').trim();
+      if(lab){ctx.head=lab;out.push(HEAD+lab+'.')}
+      if(rest)out.push(endPunct(rest));return}
+    var n=txt.match(/^(\d{1,2})[.)]\s+([\s\S]+)$/);
+    if(n){out.push((/step|how to|method|process|procedure|instruction|recipe/i.test(ctx.head||'')?'Step ':'Number ')+n[1]+': '+endPunct(n[2]));return}
+    var b=txt.match(/^[\u2022\u00B7*\-\u2013\u2014]\s+([\s\S]+)$/);
+    out.push(endPunct(b?b[1]:txt))})}
+function squash(out){var r=[];out.forEach(function(l){if(l===''&&(!r.length||r[r.length-1]===''))return;r.push(l)});while(r.length&&r[r.length-1]==='')r.pop();return r.join('\n')}
 
 function textFrom(el,kind){
-  if(kind==='lib'){var h=el.querySelector('h1'),sub=el.querySelector('.mute'),tx=el.querySelector('.lbtext');
-    return (h?h.textContent+'. ':'')+(tx?Array.prototype.map.call(tx.querySelectorAll('p'),function(p){return p.textContent}).join(' '):'')}
-  var ls=Array.prototype.slice.call(el.querySelectorAll('.lesson')),main=null,extra='';
+  var out=[],ctx={head:''};
+  if(kind==='lib'){var h=el.querySelector('h1'),tx=el.querySelector('.lbtext');
+    if(h)out.push(HEAD+endPunct(h.textContent.replace(/\s+/g,' ').trim()),'');
+    if(tx)Array.prototype.forEach.call(tx.querySelectorAll('p'),function(p){var t=p.textContent.replace(/\s+/g,' ').trim();if(t)out.push(endPunct(t),'')});
+    return squash(out)}
+  var ls=Array.prototype.slice.call(el.querySelectorAll('.lesson')),main=null,extra=null;
   ls.forEach(function(l){var b=l.querySelector('b'),bt=b?b.textContent:'';
     if(!main&&/Topic\s+\d+\s+of\s+\d+/.test(l.textContent)&&(/^Topic/.test(bt)||/^Level/.test(bt)))main=l;
-    else if(main&&/^Try it/.test(bt)){extra=' Now try it. '+tmp(l.innerHTML.split(/<br\s*\/?>/i).slice(1).join(' '))}});
+    else if(main&&/^Try it/.test(bt))extra=l});
   if(!main)return '';
-  var parts=main.innerHTML.split(/<br\s*\/?>/i),head=tmp(parts[0]),body=tmp(parts.slice(1).join(' '));
-  var m=head.match(/Topic\s+(\d+)\s+of\s+\d+:?\s*(.*)$/);head=m?('Topic '+m[1]+'.'+(m[2]?' '+m[2].replace(/[.]+$/,'')+'.':'')):head;
-  return head+' '+body+extra}
+  var parts=main.innerHTML.split(/<br\s*\/?>/i),head=tmp(parts[0]).replace(/\s+/g,' '),m=head.match(/Topic\s+(\d+)\s+of\s+\d+:?\s*(.*)$/);
+  out.push(HEAD+(m?('Topic '+m[1]+'.'+(m[2]?' '+m[2].replace(/[.]+$/,'')+'.':'')):endPunct(head)));
+  var body=parts.slice(1),first=tmp(body[0]||'').replace(/\s+/g,' ').trim(),hasMore=body.slice(1).some(function(x){return tmp(x).trim()}),tm=first.match(/^([^:.!?<>]{3,70}):\s*([\s\S]*)$/);
+  /* the topic's title comes first: "Title:" on its own line, "Title: sentence..." in one line, or a short line with no full stop.
+     Read it as a heading, then pause, then the lesson */
+  if(tm&&!/<b>/i.test(body[0]||'')&&!tm[2].trim()&&hasMore){out.push(HEAD+tm[1].trim()+'.');body=body.slice(1)}
+  else if(tm&&!/<b>/i.test(body[0]||'')&&tm[2].trim().length>=40){out.push(HEAD+tm[1].trim()+'.',endPunct(tm[2]));body=body.slice(1)}
+  else if(first&&first.length<=100&&!/[.!?:]\s*$/.test(first)&&hasMore){out.push(HEAD+first+'.');body=body.slice(1)}
+  linesFrom(body.join('<br>'),out,ctx);
+  if(extra){out.push('',HEAD+'Now try it.');linesFrom(extra.innerHTML.split(/<br\s*\/?>/i).slice(1).join('<br>'),out,ctx)}
+  return squash(out)}
 function tmp(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent.trim()}
 
 /* the bot comes to the top of the screen and talks */
@@ -60,14 +148,14 @@ function talk(on){try{if(window.talking)talking(on)}catch(e){}}
 function arms(on){try{var b=$('robot');if(b){b.classList.toggle('reading',!!on);if(on)b.classList.add('talk')}}catch(e){}}
 
 function ui(btnBox,state){
-  if(!btnBox)return;var s=btnBox.querySelector('[data-ra="start"]'),p=btnBox.querySelector('[data-ra="pause"]'),rs=btnBox.querySelector('[data-ra="restart"]');if(!s||!p)return;
+  if(!btnBox)return;var s=btnBox.querySelector('[data-ra="start"]'),p=btnBox.querySelector('[data-ra="pause"]'),rs=btnBox.querySelector('[data-ra="restart"]'),bk=btnBox.querySelector('[data-ra="back"]');if(!s||!p)return;
   var saved=btnBox.getAttribute('data-saved')==='1';
   s.textContent=state==='idle'?(saved?'Continue reading':'Start reading'):'Stop reading';s.classList.toggle('on',state!=='idle');
   p.style.display=state==='idle'?'none':'';p.textContent=state==='paused'?'Resume':'Pause';
-  if(rs)rs.style.display=(state==='idle'&&saved)?'':'none'}
+  if(rs)rs.style.display=(state==='idle'&&saved)?'':'none';if(bk)bk.style.display=state==='idle'?'none':''}
 
 function stop(msg,finished){
-  var r=R;R=null;try{if(CAN)SYNTH.cancel()}catch(e){}try{if(window.LNSpeech)LNSpeech.stopOnline()}catch(e){}talk(false);arms(false);
+  var r=R;R=null;if(r&&r.timer)clearTimeout(r.timer);try{if(CAN)SYNTH.cancel()}catch(e){}try{if(window.LNSpeech)LNSpeech.stopOnline()}catch(e){}talk(false);arms(false);
   if(r&&r.key){var at=finished?0:r.i;setPos(r.key,at);if(r.box)r.box.setAttribute('data-saved',at>0?'1':'')}
   if(r&&r.box&&document.contains(r.box))ui(r.box,'idle');
   if(msg&&window.bubble)bubble(msg,3500)}
@@ -83,7 +171,7 @@ function speakNext(tok){
 
 function playSeg(tok,segs,j){
   if(!R||R.token!==tok)return;
-  if(j>=segs.length){R.i++;setPos(R.key,R.i);speakNext(tok);return}
+  if(j>=segs.length){var gap=(R.gaps&&R.gaps[R.i]||GAP.sent)*speedK();R.i++;setPos(R.key,R.i);R.timer=setTimeout(function(){speakNext(tok)},gap);return}
   var seg=segs[j],LS=window.LNSpeech,foreign=LS&&seg.lang!=='en',nextSeg=function(){playSeg(tok,segs,j+1)};
   /* no voice for this language on the device: use the online voice so the words are not read in English */
   if(foreign&&LS.canOnline()&&!LS.voiceFor(seg.lang)){
@@ -96,6 +184,7 @@ function speakVoice(tok,segs,j,noOnline){
   if(!R||R.token!==tok)return;
   var seg=segs[j],LS=window.LNSpeech,u=new SpeechSynthesisUtterance(seg.text),nextSeg=function(){playSeg(tok,segs,j+1)};
   try{if(LS)LS.style(u,seg);else if(window.applyVoice)applyVoice(u);else{u.lang='en-US';u.rate=.92;u.pitch=.9;u.volume=1}}catch(e){u.lang='en-US'}
+  if(R&&R.slow&&R.slow[R.i])u.rate=Math.max(.6,(u.rate||.9)*.9);
   u.onstart=function(){talk(true)};
   u.onend=nextSeg;
   u.onerror=function(e){
@@ -109,9 +198,9 @@ function speakVoice(tok,segs,j,noOnline){
 function start(boxEl,text,fresh){
   if(!CAN){if(window.toast)toast('Read aloud is not supported in this browser');return}
   if(!text){if(window.toast)toast('Nothing to read here');return}
-  stop();var tok=Date.now(),ch=chunk(text),key=hkey(boxEl.getAttribute('data-kind')||'x',text),pos=fresh?0:getPos(key);
+  stop();var tok=Date.now(),cc=chunk(text),ch=cc.chunks,key=hkey(boxEl.getAttribute('data-kind')||'x',text),pos=fresh?0:getPos(key);
   if(pos>=ch.length)pos=0;
-  R={box:boxEl,chunks:ch,i:pos,token:tok,paused:false,key:key,lang:(window.LNSpeech&&boxEl.getAttribute('data-kind')==='course')?LNSpeech.hintFor():''};
+  R={box:boxEl,chunks:ch,gaps:cc.gaps,slow:cc.slow,i:pos,token:tok,paused:false,key:key,lang:(window.LNSpeech&&boxEl.getAttribute('data-kind')==='course')?LNSpeech.hintFor():''};
   ui(boxEl,'playing');showBot();
   if(pos>0&&window.bubble)setTimeout(function(){bubble('Continuing where you stopped.',3500)},400);
   setTimeout(function(){speakNext(tok)},350)}
@@ -125,11 +214,15 @@ document.addEventListener('click',function(e){
     if(R&&R.box===boxEl){stop();return}
     start(boxEl,textFrom(host,kind))}
   else if(act==='restart'){start(boxEl,textFrom(host,kind),true)}
+  else if(act==='back'&&R&&R.box===boxEl&&CAN){
+    /* hear the last sentence again: good for following a hard idea */
+    var t3=Date.now()+Math.random();R.token=t3;if(R.timer)clearTimeout(R.timer);try{SYNTH.cancel()}catch(e){}try{if(window.LNSpeech)LNSpeech.stopOnline()}catch(e){}
+    R.i=Math.max(0,R.i-1);R.paused=false;ui(boxEl,'playing');talk(true);arms(true);setTimeout(function(){speakNext(t3)},150)}
   else if(act==='pause'&&R&&CAN){
     /* Phones (Android Chrome especially) cannot truly pause speech: resume() does nothing. So Pause stops the voice and
        remembers the spot, and Resume starts again from the sentence it stopped in. */
     if(R.paused){R.paused=false;var t2=Date.now()+Math.random();R.token=t2;ui(boxEl,'playing');talk(true);arms(true);setTimeout(function(){speakNext(t2)},150)}
-    else{R.paused=true;R.token=Date.now()+Math.random();try{SYNTH.cancel()}catch(e){}try{if(window.LNSpeech)LNSpeech.stopOnline()}catch(e){}ui(boxEl,'paused');talk(false);arms(false)}}
+    else{R.paused=true;R.token=Date.now()+Math.random();if(R.timer)clearTimeout(R.timer);try{SYNTH.cancel()}catch(e){}try{if(window.LNSpeech)LNSpeech.stopOnline()}catch(e){}ui(boxEl,'paused');talk(false);arms(false)}}
 },true);
 
 /* put the box at the top of each topic */

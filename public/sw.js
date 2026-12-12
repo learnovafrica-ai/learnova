@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v64';
+var VERSION = 'learnova-v66';
 var SHELL = [
   '/',
   '/index.html',
@@ -19,6 +19,8 @@ var SHELL = [
   '/library.js',
   '/speech-lang.js',
   '/read-aloud.js',
+  '/promo.js',
+  '/img/promo-friend.jpg',
   '/interactive-ui.css',
   '/interactive-ui.js',
   '/claude-shim.js',
