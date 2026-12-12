@@ -190,3 +190,25 @@ All 8 stories and 3 books now have drawn illustrations, and every cover is illus
 - Every Lifestyle lesson is now a sectioned lesson (about 260 words): The basics, Why it matters, Step by step, Example, Common mistake, Go deeper, Try it today, Think about it, Remember. The last topic of each level is a practical task with a report. Examples are labelled as made-up illustrations; no invented statistics. Source: `tools/lifestyle-lessons-1.js`, `tools/lifestyle-lessons-2.js`, `tools/lifestyle-helpers.js`; data rebuilt into `new-courses.json`.
 - `index.html`: the "Key takeaway" box is skipped for lessons that already end with a Remember line. `career-boost.js`: the "About this topic" card strips lesson markup.
 - Lesson text is HTML: use only <b>, <i> and <br>, and never the pipe character. Service worker v51.
+
+## Read-aloud: full stops, pauses and understanding
+
+Problem: the bot ran headings, list items and sentences together and did not pause at full stops. Text was joined with spaces (`The basics Health is...`, `Step by step 1. Wash hands 2. Eat well`), cut into 120-character blocks, and the voice was left to guess where to stop.
+
+Fix: `public/read-aloud.js` (cache bumped to v65 in `sw.js`).
+- Reads the lesson's structure: topic title, headings (The basics, Why it matters...), `<br>` lines, blank lines. Every line now ends with a full stop.
+- One sentence per spoken piece, each with its own pause: sentence 420 ms, question 460, line 560, heading 600, paragraph 950, clause 230. Pauses scale with the Voice speed setting (slow x1.35, fast x0.8). Edit `GAP` to tune.
+- Numbered lists are read as "Step 1: ...", "Step 2: ..." (or "Number 1: ..."). Steps and the "Remember" line are read about 10% slower.
+- Sentence splitting knows Dr., Mr., vs., initials and decimals, so "3.5" is never cut in half and is read "3 point 5". Money, ranges (5-10), dashes, brackets, arrows are read the way a person says them.
+- Code and maths symbols are named instead of being dropped: `+` plus, `-` minus, `*` asterisk, `/` slash, `//` double slash, `#` hash, `==` double equals.
+- Very long sentences (over 170 characters) get one pause at a natural comma.
+- New "Back a sentence" button replays the last sentence.
+- Saved "Continue reading" spots from before this change are ignored once (positions changed), then work as normal.
+
+## December referral pop-up
+
+`public/promo.js` (new, loaded from `index.html`, cached in `sw.js`, cache v66) plus `public/img/promo-friend.jpg`.
+- Appears right after sign-in (never on the sign-in screen), once each time the app is opened, under half the screen height, with an x at the top right. It also closes with Escape or a tap outside the card.
+- Text, end date and key are in the `PROMO` block at the top of the file. It stops showing after 31 Dec 2026. Change `key` to show it again to people who already saw it.
+- The button opens the Refer page. The $1 per friend who buys a course matches the server rule in `server.js`.
+- The "discount this December" has no amount and no code in the pop-up, and the server has no discount logic yet. Add one before promising a percentage.
