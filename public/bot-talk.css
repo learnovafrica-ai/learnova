@@ -1,0 +1,51 @@
+/* Tap the bot: a small card beside it shows only what the bot is saying right now. */
+#btalk{position:absolute;z-index:3;display:none;flex-direction:column;background:var(--card);color:var(--text);border-radius:18px;box-shadow:0 10px 30px #000a;border:1px solid var(--line,#ffffff22);overflow:hidden;pointer-events:auto;animation:btIn .18s ease-out}
+#btalk.on{display:flex}
+@keyframes btIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+#btalk #cmsgs{flex:1 1 auto;min-height:0;max-height:none;padding:12px 14px 6px;gap:0;overflow-y:auto}
+#btalk .cm{max-width:100%;background:none;padding:0;border-radius:0;font-size:15px;line-height:1.45;font-weight:600}
+#btalk .cq button{font-size:13px;padding:8px 10px}
+#btalk .bt-bar{display:flex;align-items:center;gap:6px;padding:6px 8px 8px 14px}
+#btalk .bt-st{flex:1;min-width:0;font-size:12px;font-weight:700;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btalk .bt-bar button{border:0;background:var(--c3);color:var(--text);border-radius:999px;width:34px;height:34px;cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
+#btalk .bt-bar button.on{background:#33aefd;color:#111;animation:btPulse 1.1s ease-in-out infinite}
+@keyframes btPulse{50%{box-shadow:0 0 0 6px #33aefd44}}
+#btalk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#btalk .bt-in{display:none;gap:6px;padding:0 8px 8px}
+#btalk .bt-in.on{display:flex}
+#btalk .bt-in input{flex:1;min-width:0;border:0;border-radius:999px;background:var(--c2);color:var(--text);font-size:16px;font-family:inherit;padding:9px 13px}
+#btalk .bt-in button{border:0;border-radius:999px;background:#fff;color:#111;font-weight:800;font-family:inherit;font-size:13px;padding:0 13px;cursor:pointer}
+#btalk button:focus-visible,#btalk input:focus-visible{outline:3px solid var(--text)}
+body.bot-talk-open #rbub{display:none!important}
+@media(prefers-reduced-motion:reduce){#btalk,#btalk .bt-bar button.on{animation:none}}
+
+/* rich bot answers: paragraphs, lists, code, follow-up buttons */
+.cm.rich p{margin:0 0 .55em}.cm.rich p:last-child{margin-bottom:0}
+.cm.rich ul,.cm.rich ol{margin:.2em 0 .6em;padding-left:1.25em}.cm.rich li{margin:.15em 0}
+.cm.rich code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:#00000022;border-radius:5px;padding:1px 5px}
+.cm.rich pre{margin:.4em 0 .7em;background:#0b1622;color:#e6f1ff;border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:12.5px;line-height:1.45;-webkit-overflow-scrolling:touch;max-width:100%}
+.cm.rich pre code{background:none;padding:0;font-size:inherit;color:inherit;white-space:pre}
+.cm.rich strong{font-weight:800}
+.cm .cf{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cm .cf button{border:0;border-radius:999px;background:var(--c2,#ffffff1f);color:var(--text);font-family:inherit;font-weight:700;font-size:12.5px;line-height:1.25;padding:8px 12px;cursor:pointer;text-align:left}
+.cm .cf button.cfgo{background:#33aefd;color:#06223d}
+.cm .cf button:focus-visible{outline:3px solid var(--text)}
+#btalk .cm .cf button{font-size:12.5px}
+#btalk .cm.rich{font-weight:500}
+.cm.rich{max-width:94%}
+
+/* compact card: same size and look as the speech bubble the bot shows when the app opens */
+#btalk{border-radius:14px;box-shadow:0 6px 18px #0007}
+#btalk #cmsgs{padding:10px 12px 4px}
+#btalk .cm{font-size:13px;line-height:1.35;font-weight:700}
+#btalk .cm.rich{font-weight:600}
+#btalk .cm.rich p{margin:0 0 .45em}
+#btalk .cm.rich pre{font-size:11px;padding:8px 10px;border-radius:8px}
+#btalk .cm .cf{gap:5px;margin-top:8px}
+#btalk .cm .cf button,#btalk .cq button{font-size:11.5px;padding:6px 10px}
+#btalk .bt-bar{padding:2px 6px 6px 12px;gap:5px}
+#btalk .bt-st{font-size:11px}
+#btalk .bt-bar button{width:28px;height:28px}
+#btalk svg{width:14px;height:14px}
+#btalk .bt-in{padding:0 6px 6px}
+#btalk .bt-in input{padding:7px 11px}
