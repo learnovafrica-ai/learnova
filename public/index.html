@@ -81,7 +81,7 @@ body{margin:0;background:var(--page);color:var(--text);font-family:"Plus Jakarta
 .av{position:relative}.abadge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;border-radius:10px;background:#33aefd;color:#06223d;font-size:11px;font-weight:800;display:none;place-items:center;padding:0 5px;border:2px solid var(--bg);box-sizing:content-box}
 .cn{margin-left:auto;background:#33aefd;color:#06223d;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;display:none}
 .rbox{height:50vh;min-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--rbox);border-radius:18px;margin:10px 0}
-.bub{max-width:82%;align-self:flex-start;background:var(--c3);border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:14px;line-height:1.4;word-wrap:break-word}
+.pv{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bub{overflow-wrap:anywhere;max-width:82%;align-self:flex-start;background:var(--c3);border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:14px;line-height:1.4;word-wrap:break-word}
 .bub.me{align-self:flex-end;background:var(--amber);color:#fff;border-radius:16px 16px 4px 16px}
 .bub .who{font-size:11px;font-weight:800;color:#33aefd;margin-bottom:2px}.bub .tm{font-size:10px;opacity:.65;margin-top:3px}
 .bub .rp{border:0;background:none;color:inherit;font-size:10px;text-decoration:underline;cursor:pointer;padding:0;margin-left:6px;font-family:inherit}
@@ -370,13 +370,14 @@ h1,h2,h3{letter-spacing:-.02em}
 </style>
 <link rel="stylesheet" href="enhancements.css">
 <link rel="stylesheet" href="interactive-ui.css"><link rel="stylesheet" href="bot-ova.css"><link rel="stylesheet" href="bot-talk.css">
+<link rel="stylesheet" href="home-hero.css">
 </head>
 <body>
 <div class="app">
 
 <!-- HOME -->
 <section class="view on" id="home">
-  <div class="top"><button class="av" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu" style="cursor:pointer;color:inherit;font-family:inherit;font-size:16px;font-weight:800">K<span class="abadge" id="abadge" aria-hidden="true"></span></button><span class="ig-word" role="img" aria-label="learnOVA">learnOVA</span><button class="wpill" id="walbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Learning wallet menu"><span>Learning wallet</span><b id="bal">$60.00</b></button></div>
+  <div class="top"><button class="av" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu" style="cursor:pointer;color:inherit;font-family:inherit;font-size:16px;font-weight:800">K<span class="abadge" id="abadge" aria-hidden="true"></span></button><span class="ig-word" role="img" aria-label="learnOVA">learnOVA</span><button class="wpill" id="walbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Learning wallet menu"><span>Learning wallet</span><b id="bal">$0.00</b></button></div>
   <div class="hh" id="hhero">
     <div class="hh-top"><button type="button" class="hh-chip" id="hstreak" data-go="daily">Start a streak today</button><button type="button" class="hh-chip hh-tipbtn" id="htip" aria-controls="htipline">&#128161; Tip</button></div>
     <h2 id="hgreet">Welcome back</h2><p id="hp">Buy a course to start learning</p>
@@ -412,7 +413,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <!-- COURSES -->
 <section class="view" id="courses">
   <div data-ban="learn|Courses|From beginner to mastery, with real practicals|a"></div>
-  <div class="seg" id="ctabs" role="tablist" aria-label="Course type"><button role="tab" data-ct="paid" class="on" aria-selected="true">Courses</button><button role="tab" data-ct="free" aria-selected="false">Free courses <span class="ftag">8</span></button><button role="tab" data-ct="lib" aria-selected="false">Library</button></div>
+  <div class="seg" id="ctabs" role="tablist" aria-label="Course type"><button role="tab" data-ct="paid" class="on" aria-selected="true">Courses</button><button role="tab" data-ct="free" aria-selected="false">Free courses</button><button role="tab" data-ct="lib" aria-selected="false">Library</button></div>
   <input class="srch" id="csearch" type="search" placeholder="Search courses" aria-label="Search courses" autocomplete="off">
   <div class="chips" id="chips"></div>
   <div id="clist"></div>
@@ -552,7 +553,7 @@ var courses=[
  {id:22,t:"Master Chinese",c:"Languages",p:29,o:38,e:"中",bg:"#9a2f2f",m:"20 lessons · 6h"},
  {id:27,t:"Master Spanish",c:"Languages",p:27,o:35,e:"ñ",bg:"#c0462f",m:"20 lessons · 5h"}
 ];
-var cats=["All","Design","Code","Business","Office","Finance","AI","Betting","Security","Languages"],cat="All",cart=[],bal=60;
+var cats=["All","Design","Code","Business","Office","Finance","AI","Betting","Security","Languages"],cat="All",cart=[],bal=0;
 function $(id){return document.getElementById(id)}
 function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";setTimeout(function(){t.className="toast"},1800)}
 function go(v){if(v!=='comm')stopPoll();
@@ -715,6 +716,29 @@ function wsheet(){
   t+='\nREFLECTION\n1. What was most useful in this level?\n2. What will I do this week because of it?\n3. What is still unclear?\n';
   dl(c.t.replace(/\W+/g,'-')+'-'+LV[cur.lv]+'-worksheet.txt',t)
 }
+function lsummary(){
+  var c=courses.filter(function(x){return x.id===cur.id})[0],L=D[cur.id][cur.lv].filter(function(s){return s.indexOf('|')<0}),key=cur.id+':'+cur.lv;
+  if(!window.LNPDF){toast('The PDF tool did not load. Refresh the app and try again');return}
+  var d=LNPDF.doc({title:c.t+' - '+LV[cur.lv]+' level summary',footer:'learnOVA · '+c.t+' · '+LV[cur.lv]+' level'}),who=(CN||'').trim(),rev=[];
+  function parts(b){return b.split('. ').map(function(x){return x.trim()}).filter(Boolean).map(function(x){x=x.charAt(0).toUpperCase()+x.slice(1);return /[.!?]$/.test(x)?x:x+'.'})}
+  d.band('learnOVA · LEVEL SUMMARY',c.t+': '+LV[cur.lv],'Level '+(cur.lv+1)+' of 4 · '+L.length+' topics · '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+(who?' · '+who:''));
+  d.p(LV[cur.lv]+' level: '+LD[cur.lv]+'. This summary lists every topic with its key points, a quick revision list and your practical task. Read it before the level test.',{color:'#4a5a6a',gap:6});
+  d.h2('Topics and key points');
+  L.forEach(function(s,i){
+    var pr=s[0]==='@',raw=s.replace(/^@/,''),m=raw.search(/[:.]/),title=m>0?raw.slice(0,m):raw,body=m>0?raw.slice(m+1).trim():'',ps=parts(body),n=NT[key+':'+i],rp=PRA[key+':'+i];
+    d.h3((i+1)+'. '+(pr?'Practical: ':'')+title);
+    if(pr){d.p(ps.join(' ')||title,{indent:0})}
+    else{ps.forEach(function(x){d.bullet(x)});rev.push([title,ps.length?ps[ps.length-1]:''])}
+    if(rp)d.note('MY PRACTICAL REPORT',rp,{color:'#16a34a',bg:'#eefaf1'});
+    if(n)d.note('MY NOTES',n,{color:'#16a34a',bg:'#eefaf1'});
+  });
+  if(rev.length){d.h2('Quick revision');rev.forEach(function(r){d.bullet(r[0]+': '+r[1])})}
+  d.h2('Before the level test');
+  d.note('LEVEL TEST','Every answer must be right to unlock the next level. The answer options change each time, so learn the ideas, not the positions. If you miss one, review the topic and try again.');
+  d.p('Check yourself: can you explain each topic above in your own words, and have you done the practical for real?',{color:'#4a5a6a'});
+  d.save(c.t.replace(/\W+/g,'-')+'-'+LV[cur.lv]+'-summary.pdf');
+  toast('Summary downloaded')
+}
 /* Certificate: blue page, plain learnOVA wordmark, light ribbon and seal. Drawn on a canvas so the screen and the PNG match. */
 var CSIG=null,CLOGO=null;
 function certFonts(cb){
@@ -848,7 +872,7 @@ function drawCash(){
   $('cash').innerHTML='<button class="chip" data-go="home">Back</button>'+banner('coins','Cash out','Withdraw from your wallet')+'<div id="cb"><div class="mute">Loading...</div></div>';
   wapi('/api/cashout/mine').then(function(d){
     EARN=d.balance;CFEE=d.feePct||0;showBal();
-    $('cb').innerHTML='<div class="hero" style="margin-bottom:14px"><h2>Wallet: $'+d.available.toFixed(2)+'</h2><p>You can withdraw any amount from your wallet, including deposits, referral earnings and sales. A '+d.feePct+'% fee is taken from each cash out. The minimum is $'+d.min+'.</p></div><input id="ca" class="fld" type="number" min="'+d.min+'" max="'+d.available+'" placeholder="Amount in dollars" aria-label="Amount"><div id="cghs" style="margin:4px 6px 8px;font-weight:700" aria-live="polite"></div><textarea id="cd" class="fld" rows="2" placeholder="Where to send it, e.g. mobile money number and name, or bank details" aria-label="Payout details"></textarea>'+mpick(d.merchants||[],'mer','Choose a merchant to pay you','buy')+'<button class="btn" data-co="1">Request cash out</button><h3>Your requests</h3>'+(d.payouts.length?d.payouts.map(function(p){return '<div class="row" style="display:block"><b>$'+p.amount+(p.ghs?' ('+cedi(p.ghs)+')':'')+' - '+p.code+'</b><br><span>You get $'+(+p.net).toFixed(2)+' after a $'+(+p.fee).toFixed(2)+' fee</span><br><span>'+({pending:'Waiting for '+esc2(p.merchant||'the merchant'),paid:'Paid by '+esc2(p.merchant||'the merchant'),rejected:'Rejected'})[p.status]+(p.note?': '+esc2(p.note):'')+'</span></div>'}).join(''):'<div class="mute">No requests yet.</div>');
+    $('cb').innerHTML='<div class="hero" style="margin-bottom:14px"><h2>Wallet: $'+d.available.toFixed(2)+'</h2><p>You can withdraw any amount from your wallet, including deposits, referral earnings and sales. A '+d.feePct+'% fee is taken from each cash out. The minimum is $'+d.min+'.</p></div><input id="ca" class="fld" type="number" min="'+d.min+'" max="'+d.available+'" placeholder="Amount in dollars" aria-label="Amount"><div id="cghs" style="margin:4px 6px 8px;font-weight:700" aria-live="polite"></div><textarea id="cd" class="fld" rows="2" placeholder="Where to send it, e.g. mobile money number and name, or bank details" aria-label="Payout details"></textarea>'+mpick(d.merchants||[],'mer','Choose a merchant to pay you','buy')+'<button class="btn" data-co="1">Request cash out</button><h3>Your requests</h3>'+(d.payouts.length?d.payouts.map(function(p){return '<div class="row" style="display:block"><b>$'+(+p.amount).toFixed(2)+(p.ghs?' ('+cedi(p.ghs)+')':'')+' - '+p.code+'</b><br><span>You get $'+(+p.net).toFixed(2)+' after a $'+(+p.fee).toFixed(2)+' fee</span><br><span>'+({pending:'Waiting for '+esc2(p.merchant||'the merchant'),paid:'Paid by '+esc2(p.merchant||'the merchant'),rejected:'Rejected'})[p.status]+(p.note?': '+esc2(p.note):'')+'</span></div>'}).join(''):'<div class="mute">No requests yet.</div>');
   }).catch(function(e){$('cb').innerHTML='<div class="row"><span>'+esc2(e.message)+'</span></div>'});
 }
 function cedi(n){return 'GH\u00a2'+(+n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -1068,7 +1092,7 @@ function drawDeposit(){
   wapi('/api/deposit/mine').then(function(d){
     EARN=d.balance;showBal();
     var st={awaiting:'Send the money, then tell us',submitted:'Waiting for admin approval',approved:'Approved and added to your wallet',rejected:'Rejected'};
-    $('db').innerHTML='<div class="hero" style="margin-bottom:14px"><h2>Wallet: $'+d.balance.toFixed(2)+'</h2><p>You cannot buy a course directly. Deposit first, then buy courses from your wallet.</p></div><div class="lesson"><b>How it works</b><br>1. Pick a merchant and an amount.<br>2. Send the money to that merchant.<br>3. Enter your payment reference.<br>4. The admin approves it and your wallet is topped up.</div>'+mpick(d.merchants||[],'dmer','Choose a merchant to send your money to','sell')+'<input id="da" class="fld" type="number" min="'+d.min+'" placeholder="Amount in dollars (minimum $'+d.min+')" aria-label="Deposit amount"><div id="dghs" style="margin:4px 6px 8px;font-weight:700" aria-live="polite"></div><button class="btn" data-dep="1">Create deposit</button><h3>Your deposits</h3>'+(d.deposits.length?d.deposits.map(function(x){return '<div class="row" style="display:block"><b>$'+x.amount+(x.ghs?' ('+cedi(x.ghs)+')':'')+' - '+x.code+'</b><br><span>'+st[x.status]+(x.note?': '+esc2(x.note):'')+'</span>'+(x.status==='awaiting'?'<div class="mute" style="margin:8px 0;line-height:1.5">Send '+(x.ghs?cedi(x.ghs)+' (rate '+cedi(x.rate)+' per $1)':'$'+x.amount)+' to '+esc2(x.merchant)+'. '+esc2(x.info)+' Use '+x.code+' as the payment note.</div><input id="dr-'+x.code+'" class="fld" placeholder="Payment reference or sender name" aria-label="Payment reference"><button class="btn" data-dpay="'+x.code+'">I have sent it</button>':'')+'</div>'}).join(''):'<div class="mute">No deposits yet.</div>');
+    $('db').innerHTML='<div class="hero" style="margin-bottom:14px"><h2>Wallet: $'+d.balance.toFixed(2)+'</h2><p>You cannot buy a course directly. Deposit first, then buy courses from your wallet.</p></div><div class="lesson"><b>How it works</b><br>1. Pick a merchant and an amount.<br>2. Send the money to that merchant.<br>3. Enter your payment reference.<br>4. The admin approves it and your wallet is topped up.</div>'+mpick(d.merchants||[],'dmer','Choose a merchant to send your money to','sell')+'<input id="da" class="fld" type="number" min="'+d.min+'" placeholder="Amount in dollars (minimum $'+d.min+')" aria-label="Deposit amount"><div id="dghs" style="margin:4px 6px 8px;font-weight:700" aria-live="polite"></div><button class="btn" data-dep="1">Create deposit</button><h3>Your deposits</h3>'+(d.deposits.length?d.deposits.map(function(x){return '<div class="row" style="display:block"><b>$'+(+x.amount).toFixed(2)+(x.ghs?' ('+cedi(x.ghs)+')':'')+' - '+x.code+'</b><br><span>'+st[x.status]+(x.note?': '+esc2(x.note):'')+'</span>'+(x.status==='awaiting'?'<div class="mute" style="margin:8px 0;line-height:1.5">Send '+(x.ghs?cedi(x.ghs)+' (rate '+cedi(x.rate)+' per $1)':'$'+(+x.amount).toFixed(2))+' to '+esc2(x.merchant)+'. '+esc2(x.info)+' Use '+x.code+' as the payment note.</div><input id="dr-'+x.code+'" class="fld" placeholder="Payment reference or sender name" aria-label="Payment reference"><button class="btn" data-dpay="'+x.code+'">I have sent it</button>':'')+'</div>'}).join(''):'<div class="mute">No deposits yet.</div>');
   }).catch(function(e){$('db').innerHTML='<div class="row"><span>'+esc2(e.message)+'</span></div>'});
 }
 var CT='groups',CG=null,CM=null,CP={f:'chats'},CPoll=0;
@@ -1191,7 +1215,7 @@ function cload(){
   if(CT==='groups'){
     if(CG!==null){openRoom();return}
     wapi('/api/c/rooms').then(function(d){
-      b.innerHTML=d.rooms.map(function(r){var nm=roomName(r.group);return `<button class='row' style='width:100%;border:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer' data-cg='${r.group}'><div class='av' style='flex:none'>${esc2(nm.charAt(0).toUpperCase())}</div><div style='min-width:0'><b>${esc2(nm)}</b><span>${r.last?esc2(r.lastBy+': '+r.last).slice(0,60):'No messages yet. Say hello!'}</span></div><span class='lp' style='margin-left:auto;background:var(--c2);flex:none'>${r.members} members</span></button>`}).join('')+`<p class='mute' style='margin:12px 4px'>Every course you buy adds its own group chat.</p>`;
+      b.innerHTML=d.rooms.map(function(r){var nm=roomName(r.group);return `<button class='row' style='width:100%;border:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer' data-cg='${r.group}'><div class='av' style='flex:none'>${esc2(nm.charAt(0).toUpperCase())}</div><div style='min-width:0;flex:1;overflow:hidden'><b>${esc2(nm)}</b><span class='pv'>${r.last?esc2(r.lastBy+': '+r.last).slice(0,60):'No messages yet. Say hello!'}</span></div><span class='lp' style='margin-left:auto;background:var(--c2);flex:none'>${r.members} members</span></button>`}).join('')+`<p class='mute' style='margin:12px 4px'>Every course you buy adds its own group chat.</p>`;
     }).catch(cerr);return;
   }
   if(CT==='people'){
@@ -1199,7 +1223,7 @@ function cload(){
     Promise.all([wapi('/api/c/me'),CP.f==='chats'?wapi('/api/c/dm/list'):wapi('/api/c/people',{filter:CP.f})]).then(function(r){
       var m=r[0],n=m.net||{},filters=`<div class='chips'>${[['chats','Chats'],['all','Find people'],['mentors','Mentors'],['partners','Partners']].map(function(x){return `<button class='chip${CP.f===x[0]?' on':''}' data-cf='${x[0]}'>${x[1]}</button>`}).join('')}</div>`;
       var partner=m.partner?`<div class='hero' style='margin-bottom:12px'><h2>Your accountability partner</h2><p>${esc2(m.partner.name)} has passed ${m.partner.levels} levels and you have passed ${m.levels}. Check in on each other every week.</p><button class='btn dark' data-cmsg='${at2(m.partner.id)}' data-nm='${at2(m.partner.name)}'>Chat with ${esc2(m.partner.name)}</button><div style='height:8px'></div><button class='chip' data-cend='1'>End partnership</button></div>`:'';
-      if(CP.f==='chats'){b.innerHTML=filters+partner+(r[1].list.length?r[1].list.map(function(x){return `<button class='row' style='width:100%;border:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer' data-cmsg='${at2(x.id)}' data-nm='${at2(x.name)}'><div class='av' style='flex:none'>${esc2(x.name.charAt(0).toUpperCase())}</div><div style='min-width:0'><b>${esc2(x.name)}</b><span>${esc2(x.last).slice(0,60)}</span></div><span class='mute' style='margin-left:auto'>${ago(x.at)}</span></button>`}).join(''):`<div class='row'><span>No chats yet. Tap Find people to say hello.</span></div>`);return}
+      if(CP.f==='chats'){b.innerHTML=filters+partner+(r[1].list.length?r[1].list.map(function(x){return `<button class='row' style='width:100%;border:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer' data-cmsg='${at2(x.id)}' data-nm='${at2(x.name)}'><div class='av' style='flex:none'>${esc2(x.name.charAt(0).toUpperCase())}</div><div style='min-width:0;flex:1;overflow:hidden'><b>${esc2(x.name)}</b><span class='pv'>${esc2(x.last).slice(0,60)}</span></div><span class='mute' style='margin-left:auto'>${ago(x.at)}</span></button>`}).join(''):`<div class='row'><span>No chats yet. Tap Find people to say hello.</span></div>`);return}
       b.innerHTML=filters+(CP.f==='all'?`<div class='lesson'><b>Your networking profile</b><input id='cg' class='fld' placeholder='Your goal, e.g. get a design job' value='${at2(n.goal||'')}' aria-label='Goal'>${chk('cv','Show me to other students',n.visible)}${chk('cm','I can mentor beginners'+(m.canMentor?'':' (finish a course first)'),n.mentor)}${chk('cpo','I want an accountability partner',n.partnerOpen)}<div style='height:10px'></div><button class='btn' data-cprof='1'>Save profile</button></div>`:'')+partner+(r[1].people.length?r[1].people.map(person).join(''):`<div class='row'><span>Nobody here yet. Turn on Show me to other students and invite friends.</span></div>`);
     }).catch(cerr);return;
   }
@@ -1474,7 +1498,7 @@ function closeVid(){
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeVid()});
 function outline(c,L,p){var dn=DN[cur.id+':'+cur.lv]||[],pas=cur.lv<p,all=pas||dn.length>=L.length,h='<div class="lesson"><b>Level '+(cur.lv+1)+': '+LV[cur.lv]+'</b><br>Course outline: '+(pas?L.length:Math.min(dn.length,L.length))+' of '+L.length+' topics complete. All topics are needed to unlock the level test.<div class="bar"><i style="width:'+Math.round(100*(pas?L.length:Math.min(dn.length,L.length))/L.length)+'%"></i></div></div>';
   h+=L.map(function(s,i){var ok=pas||dn.indexOf(i)>-1;return '<button class="opt'+(ok?' on':'')+'" data-pn2="'+i+'">'+(i+1)+'. '+tt(s)+(ok?' (done)':'')+'</button>'}).join('');
-  return h+'<div style="height:12px"></div><button class="btn dark" data-ws="1">Download level worksheet</button><div style="height:10px"></div><button class="btn" data-pt="1"'+(all?'':' disabled style="opacity:.45"')+'>'+(all?'Take the level test':'Finish all topics to unlock the test')+'</button>'}
+  return h+'<div style="height:12px"></div><button class="btn dark" data-sum="1">Download level summary (PDF)</button><div style="height:10px"></div><button class="btn dark" data-ws="1">Download level worksheet</button><div style="height:10px"></div><button class="btn" data-pt="1"'+(all?'':' disabled style="opacity:.45"')+'>'+(all?'Take the level test':'Finish all topics to unlock the test')+'</button>'}
 var owned=[],prog={},cur=null,DN={},PRA={},CN='',AV='',RV={},NT={};
 function openC(id){cur={id:id,lv:Math.min(prog[id]||0,3),m:(prog[id]||0)>3?'c':'o'};go('player');drawP()}
 function shuf(a){return a.sort(function(){return Math.random()-.5})}
@@ -1504,6 +1528,7 @@ $('player').addEventListener('click',function(e){
   else if(d.po2){cur.m='o'}
   else if(d.pcert){cur.m='c'}
   else if(d.ws){wsheet();return}
+  else if(d.sum){lsummary();return}
   else if(d.cdl){certPng(courses.filter(function(x){return x.id===cur.id})[0]);return}
   else if(d.pname){CN=$('cn').value.trim().slice(0,60);saveP()}
   else if(d.pc){var nt=$('nt');if(nt){NT[cur.id+':'+cur.lv+':'+(cur.li||0)]=nt.value.trim().slice(0,1000)}var ta=$('pr');if(ta){if(ta.value.trim().length<30){toast('Write at least 30 characters about what you did');return}PRA[cur.id+':'+cur.lv+':'+(cur.li||0)]=ta.value.trim()}var kk=cur.id+':'+cur.lv,aa=DN[kk]||(DN[kk]=[]);var isN=aa.indexOf(cur.li||0)<0;if(isN)aa.push(cur.li||0);saveP();cur.m='o';if(isN){var cc=courses.filter(function(x){return x.id===cur.id})[0],LL=D[cur.id][cur.lv].filter(function(s){return s.indexOf('|')<0});topicDone('Topic '+((cur.li||0)+1)+' of '+LV[cur.lv],aa.length,LL.length,cc.t)}}
@@ -1743,7 +1768,8 @@ $('rbtn').onclick=async function(){
   var U=await claude.use('user'),d=await claude.use('db');if(!U||!d)return;
   UID=await U.id();if(!UID)return;DB=d;
   var s=await DB.doc('data/users/'+UID+'/profile').get(),p=s.exists?s.data():{};
-  PR={claimed:p.claimed||0,used:p.used||''};owned=p.owned||[];prog=p.prog||{};DN=p.dn||{};PRA=p.pra||{};CN=p.name||'';AV=p.av||'';NT=p.nt||{};FP=p.fp||{};STT=p.stt||{};setTimeout(trackDay,2500);INT=p.int;DLY=p.dly||{};mergeLocal();if(p.set){ST=Object.assign(ST,p.set);applySettings();try{localStorage.setItem('ln_settings',JSON.stringify(ST))}catch(e){}}try{var rs=await DB.doc('reviews/'+UID).get();RV=rs.exists?rs.data():{}}catch(x){}if(typeof p.bal==='number')bal=p.bal;
+  function ob(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}/* a damaged saved value must never break the app */
+  PR={claimed:+p.claimed||0,used:typeof p.used==='string'?p.used:''};owned=Array.isArray(p.owned)?p.owned:[];prog=ob(p.prog);DN=ob(p.dn);PRA=ob(p.pra);CN=typeof p.name==='string'?p.name:'';AV=typeof p.av==='string'?p.av:'';NT=ob(p.nt);FP=ob(p.fp);STT=ob(p.stt);setTimeout(trackDay,2500);INT=p.int;DLY=ob(p.dly);mergeLocal();if(p.set){ST=Object.assign(ST,p.set);applySettings();try{localStorage.setItem('ln_settings',JSON.stringify(ST))}catch(e){}}try{var rs=await DB.doc('reviews/'+UID).get();RV=rs.exists?rs.data():{}}catch(x){}if(!window.LNAPI&&typeof p.bal==='number')bal=p.bal;
   CODE=p.code;if(!CODE){CODE='LN-'+Math.random().toString(36).slice(2,8).toUpperCase();await DB.doc('codes/'+CODE).set({owner:UID})}
   saveP();await sync();drawCourses();drawCart();drawHome();welcomeOnce();
 }catch(x){}})();
@@ -1763,6 +1789,7 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="speech-lang.js"></script>
 <script src="read-aloud.js"></script>
 <script src="promo.js"></script>
+<script src="pdf-lite.js"></script>
 <script src="level-videos.js"></script>
 <script src="career-data-1.js"></script>
 <script src="career-data-2.js"></script>

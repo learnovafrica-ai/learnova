@@ -132,10 +132,10 @@ function drawHero(){
   sb.innerHTML='<span aria-hidden="true">\uD83D\uDD25</span> '+(st?st+(st===1?' day':' days')+' streak':'Start a streak today');
   var hs=$('hsteps');
   if(c){
-    $('hp').innerHTML='<span class="hh-course">'+esc2(c.e)+' '+esc2(c.t)+'</span><span class="hh-sub">'+(p?'Next up: '+LV[p]+' level':'Start with the Beginner level')+' \u00b7 '+(p*25)+'% complete</span>';
+    $('hp').innerHTML='<span class="hh-course"><i class="hh-ico" aria-hidden="true">'+esc2(c.e)+'</i><span>'+esc2(c.t)+'</span></span><span class="hh-sub">'+(p?'Next up: '+LV[p]+' level':'Start with the Beginner level')+' \u00b7 '+(p*25)+'% complete</span>';
     hs.hidden=false;
     hs.innerHTML=LV.map(function(nm,i){var k=i<p?'done':i===p?'cur':'lock';return '<button type="button" class="hs hs-'+k+'" data-hs="'+i+'" aria-label="'+nm+' level, '+(k==='done'?'passed':k==='cur'?'current, tap to continue':'locked')+'"><b aria-hidden="true">'+(k==='done'?'\u2713':k==='cur'?'\u25B6':'\uD83D\uDD12')+'</b><span>'+nm+'</span></button>'}).join('');
-  }else{hs.hidden=true;hs.innerHTML='';if(owned.length)$('hp').innerHTML='<span class="hh-course">All your courses are complete</span><span class="hh-sub">Well done! Pick your next challenge.</span>';else $('hp').innerHTML='<span class="hh-course">Ready to start learning?</span><span class="hh-sub">Pick a course and I will guide you.</span>'}
+  }else{hs.hidden=true;hs.innerHTML='';if(owned.length)$('hp').innerHTML='<span class="hh-course"><i class="hh-ico" aria-hidden="true">\uD83C\uDFC6</i><span>All your courses are complete</span></span><span class="hh-sub">Well done! Pick your next challenge.</span>';else $('hp').innerHTML='<span class="hh-course"><i class="hh-ico" aria-hidden="true">\u2728</i><span>Ready to start learning?</span></span><span class="hh-sub">Pick a course and I will guide you.</span>'}
   $('hquick').innerHTML='<button type="button" class="hq" data-go="daily"><span aria-hidden="true">\uD83C\uDFAF</span> Daily practice <b>'+n+'/'+DQ+'</b></button><button type="button" class="hq" data-bot-chat="1"><span aria-hidden="true">\uD83E\uDD16</span> Ask the bot</button><button type="button" class="hq" data-go="mentor"><span aria-hidden="true">\uD83E\uDDD1\u200D\uD83C\uDFEB</span> Mentor</button>';
 }
 $('hhero').addEventListener('click',function(e){

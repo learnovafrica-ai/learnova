@@ -19,14 +19,14 @@ pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:8px 0}
 <h1>learnOVA Admin</h1><div id="app"></div>
 <script>
 var N={'26': 'Health & Pharmaceutical Science', '1': 'Web Design Basics', '2': 'Python for Beginners', '3': 'Digital Marketing', '4': 'Freelancing 101', '5': 'Trading for Beginners', '6': 'AI Tools Essentials', '7': 'Smarter Bet Slips: Managing Risk', '11': 'Business Administration', '12': 'Cyber Security', '13': 'Excel for Work', '14': 'Graphic Design with Canva', '15': 'Selling Online', '16': 'Financial Literacy', '21': 'Master French', '22': 'Master Chinese', '23': 'Health & Wellbeing', '24': 'Electrical Fundamentals', '25': 'Plumbing Fundamentals', '27': 'Master Spanish', '8': 'Prompt Engineering', '9': 'Network Marketing', '10': 'Health and Safety', '17': 'Crypto for Beginners', '18': 'Content Creation', '19': 'Bug Fixing', '20': 'Affiliate Marketing', '28': 'Psychology', '29': 'Political Science', '30': 'Data Science', '31': 'Agricultural Science', '32': 'Agribusiness', '33': 'Civil Engineering'};
-var LV=['Beginner','Intermediate','Advanced','Mastery'],tok=localStorage.getItem('ln_token'),D=null,tab='deposits',app=document.getElementById('app');
+var LV=['Beginner','Intermediate','Advanced','Mastery'],tok=localStorage.getItem('ln_admin_token'),D=null,tab='deposits',app=document.getElementById('app');
 function h(t,a,k){var e=document.createElement(t);for(var x in a||{}){if(x==='text')e.textContent=a[x];else if(x==='on')e.onclick=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){e.appendChild(c)});return e}
 function api(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(tok||'')},body:JSON.stringify(b||{})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
 function login(msg){
   app.textContent='';var e=h('input',{type:'email',placeholder:'Admin email','aria-label':'Email'}),p=h('input',{type:'password',placeholder:'Password','aria-label':'Password'}),m=h('div',{class:'mute',role:'alert',text:msg||''});
   app.appendChild(h('div',{class:'card'},[e,p,m,h('button',{class:'pri',text:'Sign in',on:function(){
     fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e.value,password:p.value})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})})
-      .then(function(j){tok=j.token;localStorage.setItem('ln_token',tok);localStorage.setItem('ln_uid',j.id);load()}).catch(function(x){m.textContent=x.message})}})]));
+      .then(function(j){tok=j.token;localStorage.setItem('ln_admin_token',tok);localStorage.setItem('ln_admin_uid',j.id);load()}).catch(function(x){m.textContent=x.message})}})]));
 }
 function load(){api('/api/admin/overview').then(function(d){D=d;draw()}).catch(function(x){login(/Admin only|Sign in/.test(x.message)?'Sign in with the admin account (ADMIN_EMAIL).':x.message)})}
 function title(k){var a=k.split(':');return (N[a[0]]||'Course '+a[0])+' - '+(LV[a[1]]||'Level')+' - topic '+(+a[2]+1)}

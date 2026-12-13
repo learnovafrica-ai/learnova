@@ -1,0 +1,127 @@
+/* learnOVA home hero: Instagram story-card look.
+   Same palette as the "Follow on Instagram" card (indigo > purple > magenta > orange), glass pills,
+   a rainbow story ring and a glossy call to action. Markup, ids and data attributes are unchanged. */
+
+#home .hh{
+  isolation:isolate;position:relative;overflow:hidden;color:#fff;
+  border-radius:30px;min-height:0;justify-content:center;
+  background:#3a2370!important;
+  box-shadow:0 22px 44px #3a1a6a59,inset 0 1px 0 #ffffff33;
+}
+@media (max-width:959px){#home .hh{padding:20px 18px 18px}}
+
+/* an older rule hides these two layers; switch them back on */
+#home .hh:before,#home .hh:after{display:block!important}
+
+/* moving colour field behind everything */
+#home .hh:before{
+  content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38% 38% at 80% 20%,#ffa24f99 0,#ffa24f00 70%),
+    radial-gradient(44% 44% at 16% 82%,#5865f2aa 0,#5865f200 70%),
+    linear-gradient(125deg,#1a2a63 0%,#4a2c78 34%,#b02d62 68%,#e0563e 100%)!important;
+  transform-origin:50% 50%;animation:hhsway 18s ease-in-out infinite alternate;
+}
+/* big soft circles, like the Instagram card */
+#home .hh:after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  right:-70px;top:-100px;width:230px;height:230px;border-radius:50%;border:0;
+  background:#ffffff1c;box-shadow:0 0 0 30px #ffffff0d,0 0 0 64px #ffffff08;left:auto;
+}
+
+/* top row: rainbow story-ring streak pill + glass tip pill */
+#home .hh-top{position:relative;margin:0 0 18px}
+#home .hh-top:after{
+  content:"";position:absolute;right:62px;top:-8px;width:78px;height:46px;pointer-events:none;
+  background:
+    radial-gradient(circle at 18% 72%,#fff 0 1.6px,#fff0 2.7px),
+    radial-gradient(circle at 54% 24%,#ffe3a8 0 2.1px,#fff0 3.2px),
+    radial-gradient(circle at 86% 66%,#fff 0 1.3px,#fff0 2.4px);
+  animation:hhtwinkle 3.4s ease-in-out infinite;
+}
+#hstreak.hh-chip{
+  border:2.5px solid transparent;padding:6px 14px 6px 10px;font-size:13px;letter-spacing:.1px;
+  background:
+    linear-gradient(#2b1c52,#2b1c52) padding-box,
+    conic-gradient(from 200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75) border-box;
+  box-shadow:0 8px 18px #1b0b3a66;backdrop-filter:none;
+}
+#hstreak.hh-chip:hover{background:linear-gradient(#35235f,#35235f) padding-box,conic-gradient(from 200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75) border-box}
+#htip.hh-chip{background:#ffffff24;border:1px solid #ffffff38;backdrop-filter:blur(6px)}
+
+/* greeting */
+#home .hh h2{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.7px;margin:0 0 12px;text-shadow:0 2px 16px #1b0b3a59}
+#hgreet:before{
+  content:"TODAY ON LEARNOVA";display:block;margin:0 0 8px;
+  font-size:10.5px;font-weight:800;letter-spacing:1.7px;color:#ffd9a8;text-shadow:none;
+}
+
+/* course line with a white icon tile, like the Instagram icon */
+.hh p#hp{gap:7px;margin:0 0 16px}
+.hh-course{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:800;line-height:1.25;color:#fff}
+.hh-ico{
+  font-style:normal;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;
+  background:#fff;font-size:22px;box-shadow:0 8px 18px #1f0b2c59;
+}
+.hh-sub{font-size:13px;color:#ffe7f1}
+
+/* level path */
+.hh-steps{gap:8px;margin:0 0 16px}
+.hs{
+  border:1px solid #ffffff2e;border-radius:16px;padding:9px 2px 8px;font-size:11px;
+  background:#ffffff1f;backdrop-filter:blur(4px);
+}
+.hs-done{background:#fff;color:#8a2459;border-color:#fff}
+.hs-lock{opacity:.6}
+.hs-cur{
+  border:2px solid transparent;
+  background:
+    linear-gradient(#35205f,#35205f) padding-box,
+    conic-gradient(from 200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75) border-box;
+  box-shadow:0 10px 22px #1b0b3a66;
+}
+
+/* main call to action: white pill with plum text and a moving shine */
+.hh #hb{
+  position:relative;overflow:hidden;width:100%;border-radius:999px;padding:15px 22px;
+  background:#fff!important;color:#7b2359!important;font-weight:800;font-size:15.5px;letter-spacing:.1px;
+  box-shadow:0 14px 28px #210c3361!important;transition:transform .18s,box-shadow .18s;
+}
+.hh #hb:before{
+  content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;
+  transform:skewX(-20deg);background:linear-gradient(90deg,#ffffff00,#f4b6d466,#ffffff00);
+  animation:hbshine 5.5s ease-in-out infinite;
+}
+.hh #hb:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 18px 32px #210c3380!important}
+.hh #hb:active{transform:scale(.98)}
+.hh #hb:focus-visible{outline:3px solid #ffd86b;outline-offset:3px}
+
+/* quick actions: glass pills, gradient count badge */
+.hh-quick{gap:8px;margin-top:14px}
+.hq{
+  background:#ffffff1f;border:1px solid #ffffff33;backdrop-filter:blur(5px);
+  padding:9px 13px;font-weight:700;
+}
+.hq:hover{background:#ffffff38}
+.hq b{background:linear-gradient(135deg,#feda75,#fa7e1e);color:#5b1631;font-weight:800}
+
+.hh-tipline{background:#1b0b3a73;border:1px solid #ffffff1f;backdrop-filter:blur(4px)}
+
+@keyframes hhsway{from{transform:rotate(-7deg) scale(1)}to{transform:rotate(7deg) scale(1.07)}}
+@keyframes hhtwinkle{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes hbshine{0%,55%{left:-60%}100%{left:130%}}
+
+@media (min-width:960px){
+  #home .hh h2{font-size:40px}
+  #hgreet:before{font-size:11.5px}
+  .hh-course{font-size:20px}
+  .hh-ico{width:48px;height:48px;font-size:26px;border-radius:16px}
+  .hh-sub{font-size:14.5px}
+  .hh #hb{width:auto;padding:16px 38px}
+  .hs{font-size:12.5px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  #home .hh:before,#home .hh-top:after,.hh #hb:before{animation:none!important}
+}
+.rm #home .hh:before,.rm #home .hh-top:after,.rm .hh #hb:before{animation:none!important}

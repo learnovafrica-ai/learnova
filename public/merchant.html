@@ -8,14 +8,14 @@ button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 16
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:#0c3a63;color:var(--orange)}
 </style></head><body><h1>learnOVA Merchant</h1><div id="app"></div>
 <script>
-var tok=localStorage.getItem('ln_token'),app=document.getElementById('app');
+var tok=localStorage.getItem('ln_merchant_token'),app=document.getElementById('app');
 function h(t,a,k){var e=document.createElement(t);for(var x in a||{}){if(x==='text')e.textContent=a[x];else if(x==='on')e.onclick=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){e.appendChild(c)});return e}
 function api(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(tok||'')},body:JSON.stringify(b||{})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
 function login(msg){
   app.textContent='';var e=h('input',{type:'email',placeholder:'Email','aria-label':'Email'}),p=h('input',{type:'password',placeholder:'Password','aria-label':'Password'}),m=h('div',{class:'mute',role:'alert',text:msg||''});
   app.appendChild(h('div',{class:'card'},[e,p,m,h('button',{class:'pri',text:'Sign in',on:function(){
     fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e.value,password:p.value})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})})
-      .then(function(j){tok=j.token;localStorage.setItem('ln_token',tok);localStorage.setItem('ln_uid',j.id);load()}).catch(function(x){m.textContent=x.message})}})]));
+      .then(function(j){tok=j.token;localStorage.setItem('ln_merchant_token',tok);localStorage.setItem('ln_merchant_uid',j.id);load()}).catch(function(x){m.textContent=x.message})}})]));
 }
 function load(){api('/api/merchant/queue').then(draw).catch(function(x){login(/Merchant only|Sign in/.test(x.message)?'Sign in with your merchant account. The admin must make your account a merchant first.':x.message)})}
 function cedi(n){return 'GH\u00a2'+(+n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -56,7 +56,7 @@ function draw(d){
 }
 function signOut(){
   if(!confirm('Sign out of the merchant page?'))return;
-  try{localStorage.removeItem('ln_token');localStorage.removeItem('ln_uid')}catch(x){}
+  try{localStorage.removeItem('ln_merchant_token');localStorage.removeItem('ln_merchant_uid')}catch(x){}
   tok=null;login('You have signed out.');window.scrollTo(0,0);
 }
 if(tok)load();else login();
