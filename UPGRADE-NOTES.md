@@ -1,3 +1,16 @@
+# Bot show: sing, dance, laugh, jokes (learnOVA)
+
+Ask the bot (typed or by voice, in the big chat or the small tap-the-bot card):
+- **Sing**: "sing", "sing happy birthday" (uses the learner's first name), "sing twinkle twinkle", "sing the robot song". Four songs: The Learning Song and Robot Boogie (original), Twinkle Twinkle and Happy Birthday (public domain). Karaoke lyrics on a stage card, a Stop button, the bot's mouth and arms follow the tune.
+- **Dance**: "dance", "party" (song and dance together), "beatbox". The bot glides to centre stage and does seven moves in time with a synthesized beat (bounce, wobble, spinner, robot, disco, sprinkler, finale flip).
+- **Laugh**: "laugh", or just type "lol" and the bot laughs along. Double-tapping the bot makes it giggle.
+- **Jokes with timing**: setup, pause (typing "why?" delivers the punchline early), punchline, "ba-dum-tss", then the bot laughs. "joke about math/music/code/robots" picks a matching joke. "Not funny" gets a sad trombone and a better joke. 24 new jokes (139 total).
+- **Knock knock** (either side can start it) and **riddles** (with "hint" and "give up").
+- "another", "stop", Escape, tapping the bot, or leaving the tab ends or repeats a performance.
+- New files: `public/bot-show.js`, `public/bot-show.css`. Small edits: `index.html` (2 tags), `chat-fun.js` (jokes, `jokesAbout`, help text), `bot-talk.js` (mic stays closed during a show; giggle on double tap), `sw.js` (cache `learnova-v70`).
+- No audio files: all sound is synthesized with the Web Audio API. It follows the bot's voice switch (voice off = silent performance with lyrics on screen) and respects reduced-motion settings (static pose instead of moving).
+- Tested in headless Chromium (jokes, knock knock, riddles, song, dance, laugh, stop, small card) and the existing 212 server checks still pass. The sound itself could only be checked numerically (pitches match the written notes), not by ear: please listen once on a phone and tell me if any level or voice needs tuning.
+
 # Bot upgrade: deep answers inside and outside the app
 
 - New `bot-brain.js`: classifies each question (light chat, normal, deep), searches the course and app knowledge, builds the prompt, calls the right model with fallbacks, optional live web search, per-learner cost limits.
