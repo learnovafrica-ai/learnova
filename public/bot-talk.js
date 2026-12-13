@@ -74,6 +74,7 @@
   }
   function listen() {
     if (!open || listening) return;
+    if (window.ovaShowBusy && window.ovaShowBusy()) { clearTimeout(pollT); pollT = setTimeout(listenSoon, 800); return; }   // do not hear the bot's own show
     if (!SRx) { showTyping(true); status('Voice input is not supported here. Type instead.'); return; }
     stopListen();
     var r = new SRx(), got = false; rec = r; r.lang = 'en-US'; r.interimResults = false;
@@ -178,7 +179,7 @@
     tapT = setTimeout(function () {
       var n = tapN; tapN = 0;
       if (n === 1) { open ? closeMini() : openMini(); }
-      else if (n === 2) { if (open) closeMini(); robo('cheer'); bubble('Hehe! Tap me three times for a surprise.', 4000); }
+      else if (n === 2) { if (open) closeMini(); robo('cheer'); bubble('Hehe! Tap me three times for a surprise.', 4000); if (window.ovaShow) window.ovaShow.giggle(); }
       else { if (open) closeMini(); hearts(); robo('cheer'); bubble('Aww, thank you! You are doing great.', 4500); }
     }, 260);
   };

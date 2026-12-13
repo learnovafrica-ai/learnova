@@ -1,0 +1,115 @@
+/* learnOVA show: dance moves, singing mouth, laughing, floating notes and the stage card. Loaded after bot-ova.css. */
+
+/* gliding to centre stage and getting a bit bigger */
+#robot.stage-move{transition:left 1s ease-in-out,top 1s ease-in-out}
+#robot .ova{transition:transform .6s ease}
+#robot.big .ova{transform:scale(1.35)}
+
+/* ---- singing: arms open and close with the tune; the mouth is opened by the script, one syllable at a time ---- */
+#robot.sing .ova .ova-mouth{opacity:1;transition:transform .08s}
+#robot.sing .ova .ova-arm.l{animation:ovaOpenL calc(var(--beat,.5s)*4) ease-in-out infinite}
+#robot.sing .ova .ova-arm.r{animation:ovaOpenR calc(var(--beat,.5s)*4) ease-in-out infinite}
+#robot.sing .ova .ova-bob{animation:ovaBob calc(var(--beat,.5s)*2) ease-in-out infinite}
+
+/* ---- dancing: happy eyes, glowing antenna, and one body move per bar (m1 to m7) ---- */
+#robot.dance .ova .eye-o{opacity:0;animation:none}
+#robot.dance .ova .eye-h{opacity:1}
+#robot.dance .ova .ova-mouth{opacity:1;transform:scaleY(1.8)}
+#robot.dance .ova .ova-ball{animation:ovaPulse calc(var(--beat,.5s)/2) ease-in-out infinite}
+#robot.dance .ova .ova-bob{animation:dBob var(--beat,.5s) ease-in-out infinite}
+#robot.mopen .ova .ova-mouth{opacity:1;transform:scaleY(3)}
+
+@keyframes dBob{0%,100%{transform:translateY(0) scale(1.03,.96)}50%{transform:translateY(-9px) scale(.98,1.04)}}
+@keyframes dUpL{0%,100%{transform:rotate(12deg)}25%,45%{transform:rotate(118deg)}}
+@keyframes dUpR{0%,100%{transform:rotate(-12deg)}75%,95%{transform:rotate(-118deg)}}
+@keyframes dWob{0%,100%{transform:rotate(-9deg) translateX(-8px)}50%{transform:rotate(9deg) translateX(8px)}}
+@keyframes dSwL{0%,100%{transform:rotate(10deg)}50%{transform:rotate(55deg)}}
+@keyframes dSwR{0%,100%{transform:rotate(-55deg)}50%{transform:rotate(-10deg)}}
+@keyframes dSpin{from{transform:perspective(500px) rotateY(0)}to{transform:perspective(500px) rotateY(360deg)}}
+@keyframes dHeadSnap{0%,24%{transform:rotate(-14deg)}25%,49%{transform:rotate(0)}50%,74%{transform:rotate(14deg)}75%,100%{transform:rotate(0)}}
+@keyframes dRobL{0%,49%{transform:rotate(90deg)}50%,100%{transform:rotate(18deg)}}
+@keyframes dRobR{0%,49%{transform:rotate(-18deg)}50%,100%{transform:rotate(-90deg)}}
+@keyframes dStepX{0%,49%{transform:translateX(-7px)}50%,100%{transform:translateX(7px)}}
+@keyframes dDiscoL{0%,49%{transform:rotate(150deg)}50%,100%{transform:rotate(14deg)}}
+@keyframes dDiscoR{0%,49%{transform:rotate(-14deg)}50%,100%{transform:rotate(-150deg)}}
+@keyframes dTilt{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes dSprR{0%{transform:rotate(-55deg)}12%{transform:rotate(-70deg)}25%{transform:rotate(-85deg)}37%{transform:rotate(-100deg)}50%{transform:rotate(-115deg)}62%{transform:rotate(-100deg)}75%{transform:rotate(-85deg)}87%{transform:rotate(-70deg)}100%{transform:rotate(-55deg)}}
+@keyframes dFlip{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-28px) rotate(180deg) scale(1.1)}100%{transform:translateY(0) rotate(360deg)}}
+
+/* m1 the bounce: arms pump up one after the other */
+#robot.dance.m1 .ova .ova-arm.l{animation:dUpL calc(var(--beat,.5s)*2) ease-in-out infinite}
+#robot.dance.m1 .ova .ova-arm.r{animation:dUpR calc(var(--beat,.5s)*2) ease-in-out infinite}
+/* m2 the wobble: whole body rocks, arms swing */
+#robot.dance.m2 .ova .ova-svg{animation:dWob calc(var(--beat,.5s)*2) ease-in-out infinite}
+#robot.dance.m2 .ova .ova-arm.l{animation:dSwL calc(var(--beat,.5s)*2) ease-in-out infinite}
+#robot.dance.m2 .ova .ova-arm.r{animation:dSwR calc(var(--beat,.5s)*2) ease-in-out infinite}
+/* m3 the spinner: a full turn every bar, arms out */
+#robot.dance.m3 .ova .ova-svg{animation:dSpin calc(var(--beat,.5s)*4) ease-in-out infinite}
+#robot.dance.m3 .ova .ova-arm.l{animation:none;transform:rotate(48deg)}
+#robot.dance.m3 .ova .ova-arm.r{animation:none;transform:rotate(-48deg)}
+/* m4 the robot: stiff, stepped moves */
+#robot.dance.m4 .ova .ova-head{animation:dHeadSnap calc(var(--beat,.5s)*4) steps(1,end) infinite}
+#robot.dance.m4 .ova .ova-svg{animation:dStepX calc(var(--beat,.5s)*2) steps(1,end) infinite}
+#robot.dance.m4 .ova .ova-arm.l{animation:dRobL calc(var(--beat,.5s)*2) steps(1,end) infinite}
+#robot.dance.m4 .ova .ova-arm.r{animation:dRobR calc(var(--beat,.5s)*2) steps(1,end) infinite}
+/* m5 disco fever: point up, point down */
+#robot.dance.m5 .ova .ova-svg{animation:dTilt calc(var(--beat,.5s)*4) ease-in-out infinite}
+#robot.dance.m5 .ova .ova-arm.l{animation:dDiscoL calc(var(--beat,.5s)*2) ease-in-out infinite}
+#robot.dance.m5 .ova .ova-arm.r{animation:dDiscoR calc(var(--beat,.5s)*2) ease-in-out infinite}
+/* m6 the sprinkler */
+#robot.dance.m6 .ova .ova-arm.r{animation:dSprR calc(var(--beat,.5s)*4) steps(1,end) infinite}
+#robot.dance.m6 .ova .ova-arm.l{animation:none;transform:rotate(40deg)}
+#robot.dance.m6 .ova .ova-head{animation:dHeadSnap calc(var(--beat,.5s)*8) steps(1,end) infinite}
+/* m7 the big finish: a flip, arms up */
+#robot.dance.m7 .ova .ova-svg{animation:dFlip calc(var(--beat,.5s)*2) ease-in-out 1}
+#robot.dance.m7 .ova .ova-arm.l{animation:none;transform:rotate(120deg)}
+#robot.dance.m7 .ova .ova-arm.r{animation:none;transform:rotate(-120deg)}
+
+/* ---- laughing: eyes squeezed shut, mouth wide, whole body shaking, hands on the belly ---- */
+@keyframes dLaugh{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes dBelly{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(-26deg)}}
+@keyframes dBellyR{0%,100%{transform:rotate(16deg)}50%{transform:rotate(26deg)}}
+@keyframes dBack{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(-3deg)}}
+#robot.laugh .ova .eye-o{opacity:0;animation:none}
+#robot.laugh .ova .eye-h{opacity:1}
+#robot.laugh .ova .ova-mouth{opacity:1;animation:ovaYap .15s infinite}
+#robot.laugh .ova .ova-bob{animation:dLaugh .2s ease-in-out infinite}
+#robot.laugh .ova .ova-arm.l{animation:dBelly .2s ease-in-out infinite}
+#robot.laugh .ova .ova-arm.r{animation:dBellyR .2s ease-in-out infinite}
+#robot.laugh .ova .ova-head{animation:dBack .4s ease-in-out infinite}
+
+/* ---- floating notes and "ha ha" ---- */
+.ova-fx{position:absolute;pointer-events:none;opacity:0;font-weight:800;font-size:20px;color:#ffb62e;text-shadow:0 0 3px #000c,0 1px 2px #000a;animation:fxFly 1.7s ease-out forwards;z-index:3}
+.ova-fx.ha{font-size:16px;color:#fff;letter-spacing:.5px}
+@keyframes fxFly{0%{opacity:1;transform:translateY(0) rotate(-8deg) scale(.7)}100%{opacity:0;transform:translateY(-90px) rotate(10deg) scale(1.4)}}
+
+/* ---- the stage card: title, karaoke lyrics, Stop ---- */
+#ova-stage{position:absolute;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));display:none;pointer-events:auto;background:var(--card);color:var(--text);border-radius:16px;box-shadow:0 10px 30px #000a;border:1px solid var(--line,#ffffff22);padding:10px 12px;z-index:4;animation:btIn .18s ease-out}
+#ova-stage.on{display:block}
+#ova-stage .os-top{display:flex;align-items:center;gap:8px}
+#ova-stage .os-ico{font-size:18px;color:#e07a00}
+#ova-stage .os-title{flex:1;min-width:0;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ova-stage .os-x{border:0;border-radius:999px;background:var(--c3);color:var(--text);font:inherit;font-weight:800;font-size:13px;padding:0 16px;min-height:36px;cursor:pointer}
+#ova-stage .os-x:focus-visible{outline:3px solid var(--text)}
+#ova-stage .os-l{margin-top:8px;font-size:17px;font-weight:800;line-height:1.4;min-height:1.4em}
+#ova-stage .os-cur span{opacity:.5;border-radius:4px}
+#ova-stage .os-cur span.done{opacity:.95}
+#ova-stage .os-cur span.now{opacity:1;background:#ffd25a;color:#111;box-shadow:0 0 0 2px #ffd25a}
+#ova-stage .os-nxt{font-size:13px;font-weight:700;opacity:.55;margin-top:2px}
+#ova-stage .os-hint{font-size:12px;font-weight:600;opacity:.75;margin-top:6px}
+#ova-stage .os-hint:empty{display:none}
+
+/* ---- calmer for people who asked for less motion: strike a pose instead of moving ---- */
+.rm #robot.dance .ova .ova-arm.l,.rm #robot.sing .ova .ova-arm.l{transform:rotate(100deg)}
+.rm #robot.dance .ova .ova-arm.r,.rm #robot.sing .ova .ova-arm.r{transform:rotate(-100deg)}
+.rm #robot.laugh .ova .ova-arm.l{transform:rotate(-20deg)}
+.rm #robot.laugh .ova .ova-arm.r{transform:rotate(20deg)}
+@media (prefers-reduced-motion:reduce){
+  #robot.dance .ova *,#robot.sing .ova *,#robot.laugh .ova *{animation:none!important}
+  #robot.dance .ova .ova-arm.l,#robot.sing .ova .ova-arm.l{transform:rotate(100deg)}
+  #robot.dance .ova .ova-arm.r,#robot.sing .ova .ova-arm.r{transform:rotate(-100deg)}
+  #robot.laugh .ova .ova-arm.l{transform:rotate(-20deg)}
+  #robot.laugh .ova .ova-arm.r{transform:rotate(20deg)}
+  .ova-fx,#ova-stage{animation:none}
+  #robot .ova{transition:none}
+}

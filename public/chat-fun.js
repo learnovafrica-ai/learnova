@@ -118,8 +118,37 @@ var JOKES=[
 "What did the hat say to the scarf? You hang around, I'll go on ahead.",
 "Why did the pirate go to school? To improve his arrr-ithmetic.",
 "Why did the bee get married? He found his honey.",
-"Why did the cat sit on the computer? To keep an eye on the mouse."
+"Why did the cat sit on the computer? To keep an eye on the mouse.",
+"What do you call a computer that sings? A Dell.",
+"Why did the singer bring a ladder? To reach the high notes.",
+"What kind of music do planets like? Neptunes.",
+"Why don't skeletons dance at parties? They have no body to dance with.",
+"Why did the robot laugh so hard? Its sense of humor had a loose screw.",
+"What is a robot's favorite type of music? Heavy metal.",
+"Why do robots never panic? They have nerves of steel.",
+"Why did the robot go back to school? Its skills were getting rusty.",
+"Why was the math teacher late? She took the rhombus.",
+"Why did the student do multiplication on the floor? The teacher said no tables.",
+"What do you call a number that can't stay still? A roamin' numeral.",
+"Why do mathematicians love parks? Plenty of natural logs.",
+"What did the calculator say to the student? You can count on me.",
+"How do you comfort a JavaScript bug? You console it.",
+"Why did the programmer get stuck in the shower? The shampoo said: lather, rinse, repeat.",
+"Why was the function so lonely? It never got called.",
+"A programmer's partner says: go to the shop and get a loaf of bread, and if they have eggs, get a dozen. He came back with 12 loaves.",
+"I told a joke about elevators. It had its ups and downs.",
+"I told my computer I needed a break. Now it won't stop sending me ads for chocolate bars.",
+"Why can't you trust atoms? They make up everything.",
+"What do you call a sheep that loves to dance? A baa-llerina.",
+"Why did the music teacher need a ladder? To reach the high notes, again.",
+"What do you call a bot that never stops learning? A smarty-pants-bot."
 ];
+/* jokes that mention a word, for "tell me a joke about math" */
+window.jokesAbout=function(w){w=String(w||'').toLowerCase().replace(/[^a-z ]/g,'').trim();if(w.length<3)return [];
+  var stem=w.replace(/(ing|ers?|s)$/,'');if(stem.length<3)stem=w;
+  var alias={code:'program|java|sql|develop|keyboard|bug|function',coding:'program|java|sql|develop|keyboard|bug|function',computer:'computer|wi-fi|wifi|router|laptop|keyboard|phone|website',tech:'computer|wi-fi|robot|programmer|developer',school:'student|teacher|homework|math|pencil|notebook',study:'student|teacher|homework|math|pencil',animals:'cow|dog|cat|bear|duck|owl|bee|sheep|kangaroo|monkey|spider|fish',animal:'cow|dog|cat|bear|duck|owl|bee|sheep|kangaroo|monkey|spider|fish',food:'noodle|cheese|banana|tomato|cookie|coffee|egg|grape|strawberry|mushroom|seafood',music:'sing|music|concert|band|note|dance',songs:'sing|music|concert|band|note|dance',money:'bank|dollar|cents|entrepreneur|marketer'};
+  var re=new RegExp(alias[w]||alias[stem]||stem.replace(/[^a-z]/g,''),'i');
+  return JOKES.filter(function(j){return re.test(j)})};
 var FACTS=[
 "Fun fact: honey never spoils. Jars found in ancient tombs were still fine to eat.",
 "Fun fact: octopuses have three hearts.",
@@ -161,8 +190,8 @@ window.funReply=function(raw,nm){
   if(is(t,[/\b(i'?m|i am|im|so|really|very|kinda|feeling)\s+(bored|boring)\b/,/^(bored|boring)$/,/^i'?m so bored$/,/^i am bored$/,/^i have nothing to do$/,/^nothing to do$/,/^entertain me$/,/^i'?m bored( af)?$/,/^im bored$/])){
     var o=Math.floor(Math.random()*3);
     if(o===0)return 'Bored? Let me fix that. '+window.nextJoke();
-    if(o===1)return window.nextFact()+' Want a joke, or a quick quiz? Just say "joke" or "quiz me".';
-    return 'Let us do something fun'+n+'! I can tell you a joke, quiz you with a question, or you can try a small topic in one of your courses. Say "joke" or "quiz me".';}
+    if(o===1)return window.nextFact()+' Want a joke, a song or a dance? Just say "joke", "sing" or "dance".';
+    return 'Let us do something fun'+n+'! I can tell you a joke, sing you a song, dance for you, tell a riddle or quiz you. Say "joke", "sing", "dance", "riddle" or "quiz me".';}
   if(is(t,[/^(i'?m |i am |im )?(good|fine|great|okay|ok|well|alright|not bad|doing good|doing great|doing well|pretty good|all good|amazing|awesome|fantastic|happy|excellent)( thanks| thank you| and you| how about you)?$/,/^(good|fine|great|well) (thanks|thank you)( and you)?$/,/^not too bad$/,/^can'?t complain$/]))
     return R('Glad to hear it'+n+'! Want a joke, or shall we look at a course?','Nice! That makes me happy. Anything I can help you with today?','Great! Keep that energy and do one small lesson today.');
   if(is(t,[/^(i'?m |i am |im )?(sad|down|upset|lonely|depressed|not good|not ok|not okay|bad|terrible|awful|stressed|anxious|overwhelmed|having a bad day|having a rough day|feeling low|feeling down)$/,/^i feel (sad|down|bad|lonely|low|stressed|overwhelmed)$/,/^i'?ve had a (bad|rough|hard) day$/,/^bad day$/]))
@@ -191,7 +220,7 @@ window.funReply=function(raw,nm){
   if(is(t,[/^(tell me|say|give me) something( interesting| cool| fun| new)?$/,/^(fun|random|interesting|cool) fact$/,/^tell me a (fun |random |cool |interesting )?fact$/,/^did you know$/,/^teach me something$/]))return window.nextFact();
   if(is(t,[/^(i )?(want|need|wanna) (to )?(chat|talk)$/,/^let'?s (chat|talk)$/,/^can we (chat|talk)$/,/^talk to me$/,/^chat with me$/,/^i want someone to talk to$/]))return 'Sure'+n+'! I am all ears. How was your day, or what is on your mind?';
   if(is(t,[/^(i )?(have|got) (a )?(question|problem)$/,/^can i ask you something$/,/^can i ask something$/]))return 'Of course'+n+'. Go ahead and ask.';
-  if(is(t,[/^(what can you do|what do you know|help|help me|can you help me)$/]))return 'I can chat, tell jokes, quiz you, and answer questions about courses, prices, payments, certificates, referrals and work. What would you like?';
+  if(is(t,[/^(what can you do|what do you know|help|help me|can you help me)$/]))return 'I can chat, tell jokes and knock knock jokes, sing, dance, laugh, ask riddles, quiz you, and answer questions about courses, prices, payments, certificates, referrals and work. What would you like?';
   if(is(t,[/^(happy birthday|it'?s my birthday|today is my birthday|my birthday)$/]))return 'Happy birthday'+n+'! Hope your day is full of cake and good things.';
   if(is(t,[/^(congrats|congratulations|i passed|i did it|i won|i finished|i passed my test|i got a certificate)$/]))return 'Amazing work'+n+'! That is worth celebrating. Keep going!';
   return null;
