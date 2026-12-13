@@ -277,6 +277,8 @@ function api(q,r,j){
   }
   if(u==='/api/cashout/request'){
     const amt=Math.round(+j.amount*100)/100,det=tx(j.details,200),have=avail(id),m=String(j.merchant||'');
+    if(limited('pay:'+id,6))return send(r,429,{error:'Too many requests. Wait a minute and try again.'});
+    if(payoutsOf(id).filter(p=>p.status==='pending').length>=5)return send(r,400,{error:'You already have 5 cash outs waiting. Wait for them to be paid first.'});
     if(!(amt>=MINP))return send(r,400,{error:'The minimum cash out is $'+MINP});
     if(amt>have)return send(r,400,{error:'You only have $'+have.toFixed(2)+' available'});
     if(det.length<6)return send(r,400,{error:'Add where the money should be sent'});
@@ -403,6 +405,8 @@ function api(q,r,j){
   }
   if(u==='/api/deposit/create'){
     const amt=Math.round(+j.amount*100)/100,m=String(j.merchant||'');
+    if(limited('dep:'+id,6))return send(r,429,{error:'Too many requests. Wait a minute and try again.'});
+    if(depsOf(id).filter(d=>d.status==='awaiting'||d.status==='submitted').length>=5)return send(r,400,{error:'You already have 5 open deposits. Finish or wait for them before creating another.'});
     if(!(amt>=MIND))return send(r,400,{error:'The minimum deposit is $'+MIND});
     if(amt>1000)return send(r,400,{error:'The maximum single deposit is $1000'});
     if(!isMer(m)||!merName(m)||m===id)return send(r,400,{error:'Choose a merchant to send your money to'});
@@ -685,6 +689,7 @@ function api(q,r,j){
     if(u==='/api/admin/deposit'){
       const d=db.docs['deposits/'+j.code];if(!d)return send(r,404,{error:'No such deposit'});
       if(d.status==='approved')return send(r,400,{error:'Already approved'});
+      if(d.status==='rejected')return send(r,400,{error:'Already rejected. Ask the learner to create a new deposit.'});
       d.status=j.status==='approved'?'approved':'rejected';d.note=tx(j.note,200);save();return send(r,200,{ok:1});
     }
     if(u==='/api/admin/live'){
@@ -713,6 +718,7 @@ function api(q,r,j){
     }
     if(u==='/api/admin/payout'){
       const o=db.docs['payouts/'+j.code];if(!o)return send(r,404,{error:'No such request'});
+      if(o.status!=='pending')return send(r,400,{error:'This request was already '+o.status+' and cannot be changed'});
       o.status=j.status==='paid'?'paid':'rejected';o.note=tx(j.note,200);save();return send(r,200,{ok:1});
     }
     if(u==='/api/admin/review'){
@@ -744,6 +750,9 @@ function api(q,r,j){
         const old=db.docs[p]||{},rv=db.docs['reviews/'+id];
         if(rv&&old.pra)for(const k in rv)if(old.pra[k]!==(j.data.pra||{})[k])delete rv[k]; // edited after review: needs review again
         j.data.owned=old.owned||[];delete j.data.bal;
+        { // the 15% first-course code is only valid if the learner really joined under it (refs/<code>/uses/<me>); it cannot be typed into the profile
+          const uc=String(j.data.used||'').trim().toUpperCase();
+          j.data.used=old.used||(uc&&db.docs['refs/'+uc+'/uses/'+id]?uc:''); }
         // which courses were just finished (all 4 levels passed) for the first time? Email the learner once per course.
         const mailed=(old.mailed||[]).map(Number);j.data.mailed=mailed;
         var fresh=Object.keys(j.data.prog||{}).filter(c=>+j.data.prog[c]>=4&&!(+((old.prog||{})[c])>=4)&&!mailed.includes(+c));
@@ -768,8 +777,8 @@ function api(q,r,j){
 
 const server=http.createServer((q,r)=>{
   if(q.url.startsWith('/api/')){
-    let b='';q.on('data',d=>{b+=d;if(b.length>1e6)q.destroy()});
-    q.on('end',()=>{let j={};try{j=JSON.parse(b||'{}')}catch(e){}try{api(q,r,j)}catch(e){console.error(e);if(!r.headersSent)send(r,500,{error:'Server error'});else r.end()}});return;
+    let b='',big=false;q.on('data',d=>{if(big)return;b+=d;if(b.length>1e6){big=true;send(r,413,{error:'Request too large'});q.destroy()}});
+    q.on('end',()=>{if(big)return;let j={};try{j=JSON.parse(b||'{}')}catch(e){}if(!j||typeof j!=='object'||Array.isArray(j))j={};try{api(q,r,j)}catch(e){console.error(e);if(!r.headersSent)send(r,500,{error:'Server error'});else r.end()}});return;
   }
   let f;try{f=decodeURIComponent(q.url.split('?')[0])}catch(e){r.writeHead(400);return r.end('Bad request')}
   if(f==='/')f='/index.html';
