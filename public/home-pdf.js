@@ -38,14 +38,16 @@
     '.pdx-b button:hover{background:var(--amber,#0a78cc);color:#fff}' +
     'svg.pdx-s{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
     '.pdx button:focus-visible,.pdx-new button:focus-visible,.pdx-full button:focus-visible,.pdx-v:focus-visible{outline:3px solid #33aefd;outline-offset:2px}' +
-    '.pdx-v{position:relative;height:min(64vh,520px);overflow:auto;background:var(--c3,#c9dff2);padding:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}' +
-    '.pdx-pg{position:relative;background:#fff;margin:0 auto 10px;box-shadow:0 2px 10px #0004;width:100%;max-width:900px;aspect-ratio:210/297}' +
-    '.pdx-pg canvas{display:block;width:100%;height:100%}.pdx-pg:last-child{margin-bottom:0}' +
+    '.pdx-oc,#pdfcard>.hh-body,#pdfcard>#dcard,#pdfcard>.row{margin-top:0;margin-bottom:12px}' +
+    '.pdx-v{position:relative;display:flex;gap:12px;align-items:flex-start;height:auto;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;background:var(--c3,#c9dff2);padding:12px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;overscroll-behavior-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin}' +
+    '.pdx-pg{position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;background:#fff;margin:0;box-shadow:0 2px 10px #0004;width:100%;max-width:900px;aspect-ratio:210/297}' +
+    '.pdx-pg canvas{display:block;width:100%;height:100%}.pdx-pg:only-child{margin:0 auto}' +
     '.pdx-st{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-size:14px;color:var(--mute,#587089)}' +
     '.pdx-st button{margin-top:10px;border:0;border-radius:999px;background:var(--amber,#0a78cc);color:#fff;font:700 14px inherit;font-family:inherit;padding:10px 18px;cursor:pointer}' +
     '.pdx-sp{width:26px;height:26px;border-radius:50%;border:3px solid #7f8fa455;border-top-color:#33aefd;animation:pdxs .8s linear infinite;margin:0 auto 8px}' +
     '@keyframes pdxs{to{transform:rotate(360deg)}}' +
-    '.pdx-v iframe{display:block;width:100%;height:100%;border:0;background:#fff}' +
+    '.pdx-v{min-height:min(64vh,520px)}.pdx-full .pdx-v{min-height:0}' +
+    '.pdx-v iframe{display:block;flex:0 0 100%;width:100%;height:min(64vh,520px);border:0;background:#fff}.pdx-full .pdx-v iframe{height:100%}' +
     '.pdx-ac{display:flex;align-items:center;gap:2px;padding:6px 8px;font-size:13px;color:var(--mute,#587089)}' +
     '.pdx-ac button{display:flex;align-items:center;gap:8px;background:none;color:var(--text,#0d2238);font-weight:800;font-size:18px;min-height:58px;padding:0 14px;border-radius:999px}' +
     '.pdx-ac svg.pdx-s{width:30px;height:30px;stroke-width:2.2}' +
@@ -68,7 +70,7 @@
     /* full screen reader */
     '.pdx-full{position:fixed;inset:0;z-index:9999;background:var(--bg,#0b1622);color:var(--text,#fff);display:flex;flex-direction:column}' +
     '.pdx-full .pdx-top{display:flex;align-items:center;gap:12px;background:var(--card,#132337);border-bottom:1px solid var(--line,#1f3650);padding:max(12px,env(safe-area-inset-top)) 14px 12px}' +
-    '.pdx-full .pdx-v{flex:1;height:auto}' +
+    '.pdx-full .pdx-v{flex:1;height:auto;align-items:center;overflow-y:auto}' +
     '.pdx-full .pdx-f{background:var(--card,#132337);padding:9px 14px max(9px,env(safe-area-inset-bottom));font-size:12.5px;color:var(--mute,#8ea6bf)}' +
     '@media(prefers-reduced-motion:reduce){.pdx-sp{animation-duration:2.4s}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -115,7 +117,8 @@
     if (el) return el;
     var pic = document.getElementById('hpic'); if (!pic) return null;
     el = document.createElement('div'); el.id = 'pdfcard';
-    pic.parentNode.insertBefore(el, pic.nextSibling);   // card 2: right after the photo card
+    var lrn = document.getElementById('learn'), anchor = lrn && lrn.parentNode === pic.parentNode ? lrn : pic;
+    anchor.parentNode.insertBefore(el, anchor.nextSibling);   // photo card, then learning progress, then PDF feed
     return el;
   }
 
@@ -173,13 +176,13 @@
           box.appendChild(p); pages.push(p);
         }
         if ('IntersectionObserver' in window) {
-          var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) paint(+e.target.getAttribute('data-i')); }); }, { root: box, rootMargin: '900px 0px' });
+          var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) paint(+e.target.getAttribute('data-i')); }); }, { root: box, rootMargin: '0px 900px' });
           pages.forEach(function (p) { io.observe(p); });
         } else { pages.forEach(function (_, i) { paint(i); }); }
         var tick = 0;
         function where() {
-          tick = 0; var y = box.scrollTop + box.clientHeight / 3, cur = 0;
-          for (var i = 0; i < n; i++) { if (pages[i].offsetTop <= y) cur = i; else break; }
+          tick = 0; var x = box.scrollLeft + box.clientWidth / 2, cur = 0;
+          for (var i = 0; i < n; i++) { if (pages[i].offsetLeft - box.offsetLeft <= x) cur = i; else break; }
           if (onpage) onpage(cur + 1, n);
         }
         box.addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(where); }, { passive: true });
@@ -306,24 +309,50 @@
     return d;
   }
 
+  /* ---------- the other home cards come in between the posts, one after every 5 to 7 posts ---------- */
+  var OC = null, GAPS = [], HOLD = document.createElement('div');
+  function gap(i) { while (GAPS.length <= i) GAPS.push(5 + Math.floor(Math.random() * 3)); return GAPS[i]; }
+  function others() {
+    if (OC) return OC;
+    var home = document.getElementById('home'), q = function (x) { return home.querySelector(x); }, list = [], sech = q('h3.sech'), tiles = q('.tiles');
+    var body = q('.hh-body'), dc = document.getElementById('dcard'), ex = null;
+    if (sech && tiles) { ex = document.createElement('div'); ex.className = 'pdx-oc'; sech.parentNode.insertBefore(ex, sech); ex.appendChild(sech); ex.appendChild(tiles); }
+    [body, dc, ex, q('.refer-card'), q('.row[data-go="comm"]'), q('.row[data-go="work"]')].forEach(function (n) { if (n) list.push(n); });
+    OC = list; return OC;
+  }
+  function stash(el) { if (OC) OC.forEach(function (n) { if (el.contains(n)) HOLD.appendChild(n); }); }
+
   function paint(list, force) {
     var el = card(); if (!el) return;
     var s = list.map(function (p) { return p.id; }).join(',') + '|' + me.av;
     if (!force && el.getAttribute('data-sig') === s && el.firstChild) return;   // unchanged: keep what the learner is reading
-    el.setAttribute('data-sig', s); el.innerHTML = '';
+    el.setAttribute('data-sig', s); stash(el); el.innerHTML = '';
     el.appendChild(composer());
     if (!list.length) { var e = document.createElement('div'); e.className = 'pdx-empty'; e.textContent = 'No PDFs have been shared yet. Be the first to post one.'; el.appendChild(e); }
-    list.forEach(function (p) { el.appendChild(post(p)); });
+    var oc = others(), oi = 0, since = 0, gi = 0;
+    list.forEach(function (p) {
+      el.appendChild(post(p)); since++;
+      if (oi < oc.length && since >= gap(gi)) { el.appendChild(oc[oi++]); since = 0; gi++; }
+    });
+    while (oi < oc.length) el.appendChild(oc[oi++]);   // fewer posts than cards: the rest follow the posts
     var want = null; try { want = new URLSearchParams(location.search).get('pdf'); } catch (e) {}
     if (want && !paint.done) {   // a shared link: bring that post into view once
       var t = el.querySelector('.pdx[data-id="' + want.replace(/[^a-f0-9]/gi, '') + '"]');
       if (t) { paint.done = 1; setTimeout(function () { t.scrollIntoView({ block: 'start', behavior: 'smooth' }); t.classList.add('flash'); }, 400); }
     }
   }
+  /* a different mix of posts on every page load; the order then holds still while the learner reads, and a brand new post goes to the top */
+  var ORD = {}, firstLoad = true;
+  function shuffled(list) {
+    list = list.slice();
+    if (firstLoad) { for (var i = list.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = list[i]; list[i] = list[k]; list[k] = t; } list.forEach(function (p, i) { ORD[p.id] = i; }); firstLoad = !list.length; }
+    else list.forEach(function (p) { if (!(p.id in ORD)) ORD[p.id] = -1; });
+    return list.sort(function (a, b) { return ORD[a.id] - ORD[b.id]; });
+  }
   function refresh(force) {
     if (!window.LNAPI) return;
     api('/api/me').then(function (m) { me.av = (m && m.av) || ''; }).catch(function () {}).then(function () {
-      return api('/api/homepdf').then(function (j) { FEED = (j && j.pdfs) || []; paint(FEED, !!force); });
+      return api('/api/homepdf').then(function (j) { FEED = shuffled((j && j.pdfs) || []); paint(FEED, !!force); });
     }).catch(function () {});
   }
   refresh();

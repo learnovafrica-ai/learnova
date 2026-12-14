@@ -125,11 +125,11 @@ var htipI=Math.floor(Math.random()*HTIPS.length),htipT=0,lcFirst=true,lcOpen=fal
 function curCourse(){return courses.filter(function(c){return owned.indexOf(c.id)>-1&&(prog[c.id]||0)<4})[0]}
 function reduceMo(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches||ST.motion==='reduce'}catch(e){return false}}
 function drawHero(){
-  var h=$('hhero');if(!h||!$('hstreak'))return;
+  var h=$('hhero');if(!h)return;
   var gh=new Date().getHours(),gn=(CN||'').trim().split(' ')[0],em=gh<12?'\u2600\uFE0F':gh<18?'\uD83C\uDF24\uFE0F':'\uD83C\uDF19';
   $('hgreet').textContent=(gh<12?'Good morning':gh<18?'Good afternoon':'Good evening')+(gn?', '+gn:'')+'\u00a0'+em;
-  var c=curCourse(),p=c?Math.min(3,prog[c.id]||0):0,st=streakNow(),d=dtoday(),n=d.a.filter(function(x){return x>=0}).length,sb=$('hstreak');
-  sb.innerHTML='<span aria-hidden="true">\uD83D\uDD25</span> '+(st?st+(st===1?' day':' days')+' streak':'Start a streak today');
+  var c=curCourse(),p=c?Math.min(3,prog[c.id]||0):0,st=streakNow(),d=dtoday(),n=d.a.filter(function(x){return x>=0}).length,sb=0;
+
   var hs=$('hsteps');
   if(c){
     $('hp').innerHTML='<span class="hh-course"><i class="hh-ico" aria-hidden="true">'+esc2(c.e)+'</i><span>'+esc2(c.t)+'</span></span><span class="hh-sub">'+(p?'Next up: '+LV[p]+' level':'Start with the Beginner level')+' \u00b7 '+(p*25)+'% complete</span>';
