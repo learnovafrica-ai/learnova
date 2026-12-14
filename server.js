@@ -151,7 +151,7 @@ function migrateUnmerge(){
 migrateUnmerge();
 const hash=(p,s)=>crypto.scryptSync(p,s,32).toString('hex');
 const send=(r,c,o)=>{r.writeHead(c,{'Content-Type':'application/json'});r.end(JSON.stringify(o))};
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.json':'application/json'};
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.json':'application/json'};
 
 
 // Fallback app icons: if the PNG files were not uploaded, draw simple ones so Chrome can still install the app.
@@ -237,6 +237,24 @@ const brain=require('./bot-brain').createBrain({titles:COURSE_T,prices:PRICES,
   facts:{MIN_DEPOSIT:MIND,MIN_PAYOUT:MINP,CASH_FEE:Math.round(CASH_FEE*10000)/100,FEE_PCT:Math.round(FEE*10000)/100,AUTO_DAYS:Math.round(AUTO/864e5*100)/100}});
 const BOT_PER_MIN=+process.env.BOT_PER_MIN||10,BOT_PER_DAY=+process.env.BOT_PER_DAY||150,botDay=new Map();
 function botCount(id){const d=new Date().toISOString().slice(0,10),k=id+':'+d;if(!botDay.has(k)){for(const x of botDay.keys())if(!x.endsWith(d))botDay.delete(x)}const n=(botDay.get(k)||0)+1;botDay.set(k,n);return n}
+// Homepage PDFs: a list (newest first). The old single 'homepdf' entry is moved into the list the first time it is read.
+function pdfList(){
+  const old=db.docs['homepdf'];
+  if(old){delete db.docs['homepdf'];if(old.f){const l=db.docs['homepdfs']||[];l.push({id:crypto.randomBytes(5).toString('hex'),f:old.f,title:old.title,name:old.name,size:old.size,at:old.at||Date.now()});db.docs['homepdfs']=l;save()}}
+  const l=(db.docs['homepdfs']||[]).filter(x=>x&&db.docs['files/'+x.f]);
+  return l.slice().sort((a,b)=>b.at-a.at);
+}
+function dropPdf(pid){const l=db.docs['homepdfs']||[];l.filter(x=>x.id===pid).forEach(x=>fileDrop(x.f));db.docs['homepdfs']=l.filter(x=>x.id!==pid)}
+// add one PDF post; returns the entry or an error string
+function addPdf(uid,j){
+  const f=takeFile(j.data,4000000,['application/pdf']);if(typeof f==='string')return f.replace('file','PDF')+' Only PDF files up to 4 MB are allowed.';
+  const name=(String(j.name||'document.pdf').replace(/\.pdf$/i,'').replace(/[^\w.\- ]+/g,'_').trim().slice(0,60)||'document')+'.pdf';
+  const title=tx(j.title,300)||name.replace(/\.pdf$/,'');
+  const e={id:crypto.randomBytes(5).toString('hex'),f:newFile(uid,'homepdf',f.mime,f.buf),uid,title,name,size:f.buf.length,at:Date.now(),likes:[]};
+  const l=db.docs['homepdfs']=db.docs['homepdfs']||[];l.push(e);
+  l.sort((a,b)=>b.at-a.at);l.slice(100).forEach(x=>fileDrop(x.f));db.docs['homepdfs']=l.slice(0,100);
+  save();return e;
+}
 function api(q,r,j){
   const u=q.url.split('?')[0];
   if(u==='/api/signup'||u==='/api/login'){
@@ -272,10 +290,31 @@ function api(q,r,j){
   const id=db.sessions[(q.headers.authorization||'').replace('Bearer ','')];
   if(!id)return send(r,401,{error:'Sign in required'});
   if(Date.now()-lastSweep>1000){lastSweep=Date.now();sweep()}
-  // ---- Homepage PDF: the admin posts one PDF, every signed-in learner sees it on Home right after the hero card.
-  if(u==='/api/homepdf'){const x=db.docs['homepdf'];return send(r,200,{pdf:x&&db.docs['files/'+x.f]?{title:x.title,name:x.name,size:x.size,at:x.at}:null})}
+  // ---- Homepage PDFs: the admin uploads PDFs only; every signed-in learner sees them on Home (second card) and reads them right there.
+  if(u==='/api/homepdf'){return send(r,200,{pdfs:pdfList().map(x=>({id:x.id,title:x.title,name:x.name,size:x.size,at:x.at,by:x.uid?nm(x.uid):'learnOVA',av:x.uid?avOf(x.uid):'',mine:x.uid===id,likes:(x.likes||[]).length,liked:(x.likes||[]).includes(id),comments:(x.comments||[]).slice(-60).map(c=>({id:c.id,by:nm(c.uid),av:avOf(c.uid),mine:c.uid===id,text:c.text,at:c.at})),ncomments:(x.comments||[]).length}))})}
+  if(u==='/api/homepdf/post'){   // any signed-in learner can post a PDF (PDF files only, up to 4 MB)
+    if(muted(id))return send(r,403,{error:'Your posting has been paused. Contact the admin.'});
+    if(limited('hp:'+id,5))return send(r,429,{error:'Slow down a little and try again in a minute'});
+    const e=addPdf(id,j);return typeof e==='string'?send(r,400,{error:e}):send(r,200,{ok:1,id:e.id});
+  }
+  if(u==='/api/homepdf/comment'){
+    const x=(db.docs['homepdfs']||[]).find(p=>p.id===String(j.id||'')),text=tx(j.text,300);
+    if(!x)return send(r,404,{error:'Post not found'});
+    if(muted(id))return send(r,403,{error:'Your posting has been paused. Contact the admin.'});
+    if(text.length<1)return send(r,400,{error:'Write a comment first'});
+    if(limited('hc:'+id,10))return send(r,429,{error:'Slow down a little and try again in a minute'});
+    x.comments=x.comments||[];x.comments.push({id:crypto.randomBytes(4).toString('hex'),uid:id,text,at:Date.now()});x.comments=x.comments.slice(-200);save();return send(r,200,{ok:1});
+  }
+  if(u==='/api/homepdf/comment/del'){   // the commenter or the owner of the post can remove a comment
+    const x=(db.docs['homepdfs']||[]).find(p=>p.id===String(j.id||'')),c=x&&(x.comments||[]).find(y=>y.id===String(j.cid||''));
+    if(!c||(c.uid!==id&&x.uid!==id))return send(r,404,{error:'Comment not found'});
+    x.comments=x.comments.filter(y=>y!==c);save();return send(r,200,{ok:1});
+  }
+  if(u==='/api/homepdf/like'){const x=(db.docs['homepdfs']||[]).find(p=>p.id===String(j.id||''));if(!x)return send(r,404,{error:'Post not found'});x.likes=x.likes||[];const i=x.likes.indexOf(id);i<0?x.likes.push(id):x.likes.splice(i,1);save();return send(r,200,{ok:1,likes:x.likes.length,liked:i<0})}
+  if(u==='/api/homepdf/del'){const x=(db.docs['homepdfs']||[]).find(p=>p.id===String(j.id||''));if(!x||x.uid!==id)return send(r,404,{error:'Post not found'});dropPdf(x.id);save();return send(r,200,{ok:1})}
   if(u==='/api/homepdf/file'){
-    const x=db.docs['homepdf'];if(!x||!db.docs['files/'+x.f])return send(r,404,{error:'That PDF is no longer available'});
+    const x=pdfList().find(p=>p.id===String(j.id||''))||(!j.id?pdfList()[0]:null);
+    if(!x)return send(r,404,{error:'That PDF is no longer available'});
     fileLoad(x.f).then(b=>{
       if(!b)return send(r,404,{error:'That PDF is no longer available'});
       const nameSafe=String(x.name||'document.pdf').replace(/[^\w.\- ]+/g,'_').slice(0,80);
@@ -753,7 +792,8 @@ function api(q,r,j){
       const jobs=Object.keys(db.docs).filter(k=>k.startsWith('jobs/')).map(k=>Object.assign({code:k.slice(5),email:(db.users[db.docs[k].owner]||{}).email},db.docs[k]));
       const payouts=Object.keys(db.docs).filter(k=>k.startsWith('payouts/')).map(k=>Object.assign({code:k.slice(8),email:(db.users[db.docs[k].uid]||{}).email,merchantName:merName(db.docs[k].merchant)},db.docs[k]));
       const reports=Object.keys(db.docs).filter(k=>k.startsWith('reports/')).map(k=>{const x=db.docs[k];let text='',author='';
-        if(x.type==='post'){const po=db.docs['posts/'+x.target];if(po){text=po.text;author=po.uid}}
+        if(x.type==='post'&&/^hp:/.test(String(x.target))){const po=(db.docs['homepdfs']||[]).find(y=>y.id===String(x.target).slice(3));if(po){text='PDF post: '+po.title;author=po.uid||''}}
+        else if(x.type==='post'){const po=db.docs['posts/'+x.target];if(po){text=po.text;author=po.uid}}
         else if(x.type==='msg'){const pr=String(x.target).split(':'),m=(db.docs['rooms/'+pr[0]]||{msgs:[]}).msgs.find(y=>String(y.at)===pr[1]);if(m){text=m.text;author=m.uid}}
         else author=x.target;
         return {id:k.slice(8),type:x.type,by:(db.users[x.by]||{}).email,at:x.at,target:x.target,text,author,authorEmail:((db.users[author]||{}).email)||''}}).sort((a,b)=>b.at-a.at);
@@ -761,16 +801,13 @@ function api(q,r,j){
       const gigs=gigsAll().map(g=>Object.assign({},g,{email:(db.users[g.uid]||{}).email})).sort((a,b)=>b.at-a.at);
       const disputes=mordersAll().filter(o=>o.status==='disputed').map(o=>Object.assign({},o,{buyerEmail:(db.users[o.buyer]||{}).email,sellerEmail:(db.users[o.seller]||{}).email}));
       const mapps=Object.keys(db.docs).filter(k=>k.startsWith('mapps/')&&db.docs[k].app).map(k=>{const o=db.docs[k],uid=k.slice(6);return {uid,email:(db.users[uid]||{}).email,status:isMer(uid)?'approved':(o.status==='approved'?'rejected':o.status),score:o.score,at:o.submittedAt||0,app:o.app,note:o.note||'',started:o.startedAt,attempts:o.attempts||0}}).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at);
-      return send(r,200,{homepdf:db.docs['homepdf']||null,stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length},users,practicals,requests,deposits,jobs,payouts,reports,live,gigs,disputes,mapps});
+      return send(r,200,{homepdfs:pdfList().map(x=>Object.assign({},x,{by:x.uid?(db.users[x.uid]||{}).email:'admin',likes:(x.likes||[]).length})),stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length},users,practicals,requests,deposits,jobs,payouts,reports,live,gigs,disputes,mapps});
     }
-    if(u==='/api/admin/homepdf/set'){
-      const f=takeFile(j.data,4000000,['application/pdf']);if(typeof f==='string')return send(r,400,{error:f.replace('file','PDF')+' Only PDF files up to 4 MB are allowed.'});
-      const name=(String(j.name||'document.pdf').replace(/\.pdf$/i,'').replace(/[^\w.\- ]+/g,'_').trim().slice(0,60)||'document')+'.pdf';
-      const title=tx(j.title,80)||name.replace(/\.pdf$/,''),old=db.docs['homepdf'];
-      const fid=newFile(id,'homepdf',f.mime,f.buf);db.docs['homepdf']={f:fid,title,name,size:f.buf.length,at:Date.now()};
-      if(old)fileDrop(old.f);save();return send(r,200,{ok:1});
+    if(u==='/api/admin/homepdf/set'){const e=addPdf(id,j);return typeof e==='string'?send(r,400,{error:e}):send(r,200,{ok:1})}
+    if(u==='/api/admin/homepdf/clear'){
+      const l=db.docs['homepdfs']||[],gone=j.id?l.filter(x=>x.id===String(j.id)):l;
+      gone.forEach(x=>fileDrop(x.f));db.docs['homepdfs']=l.filter(x=>!gone.includes(x));save();return send(r,200,{ok:1});
     }
-    if(u==='/api/admin/homepdf/clear'){const old=db.docs['homepdf'];if(old)fileDrop(old.f);delete db.docs['homepdf'];save();return send(r,200,{ok:1})}
     if(u==='/api/admin/resetcode'){
       const us=db.users[j.uid];if(!us)return send(r,404,{error:'No such user'});
       const code=String(crypto.randomInt(100000,999999));us.reset={code,exp:Date.now()+864e5};save();return send(r,200,{code});
@@ -803,7 +840,7 @@ function api(q,r,j){
       db.docs['live/'+crypto.randomBytes(3).toString('hex')]={title,desc:tx(j.desc,300),host:tx(j.host,60),when,link,rsvp:[],at:Date.now()};save();return send(r,200,{ok:1});
     }
     if(u==='/api/admin/mod'){
-      if(j.action==='delpost'){const p=db.docs['posts/'+j.id];if(p)p.removed=true}
+      if(j.action==='delpost'){if(/^hp:/.test(String(j.id)))dropPdf(String(j.id).slice(3));else{const p=db.docs['posts/'+j.id];if(p)p.removed=true}}
       else if(j.action==='mute'&&db.users[j.uid])db.users[j.uid].muted=!!j.on;
       else if(j.action==='pro'&&db.users[j.uid])db.users[j.uid].pro=!!j.on;
       else if(j.action==='delmsg'){const rm=db.docs['rooms/'+Number(j.group)];if(rm)rm.msgs=rm.msgs.filter(y=>String(y.at)!==String(j.at))}
@@ -880,7 +917,7 @@ function api(q,r,j){
 
 const server=http.createServer((q,r)=>{
   if(q.url.startsWith('/api/')){
-    const lim=/^\/api\/(avatar\/upload|class\/(msg|post)|admin\/homepdf\/set)(\?|$)/.test(q.url)?7e6:1e6;
+    const lim=/^\/api\/(avatar\/upload|class\/(msg|post)|homepdf\/post|admin\/homepdf\/set)(\?|$)/.test(q.url)?7e6:1e6;
     let b='',big=false;q.on('data',d=>{if(big)return;b+=d;if(b.length>lim){big=true;send(r,413,{error:'Request too large'});q.destroy()}});
     q.on('end',()=>{if(big)return;let j={};try{j=JSON.parse(b||'{}')}catch(e){}if(!j||typeof j!=='object'||Array.isArray(j))j={};try{api(q,r,j)}catch(e){console.error(e);if(!r.headersSent)send(r,500,{error:'Server error'});else r.end()}});return;
   }

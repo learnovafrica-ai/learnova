@@ -256,3 +256,10 @@ Fix: `public/read-aloud.js` (cache bumped to v65 in `sw.js`).
 
 ## Settings: menu first
 - `drawSettings` in `public/index.html` now shows a menu (Appearance, Notifications, Bot) with the current value of each. Tapping a row opens only that section with a "Back to settings" chip; the main Back goes Home. Reset to defaults sits on the menu. State is `SETPG` (reset to the menu whenever Settings is opened). Styles `.sm-*` at the end of `enhancements.css`. Service worker v78.
+
+## Home card 2 is a PDF feed (post PDFs like social media posts)
+- The second Home card (right after the photo card) is a feed of PDF posts, PDF only. At the top, "Share a PDF with everyone..." lets any signed-in learner post a PDF with an optional caption (4 MB max, 5 posts a minute, paused users blocked).
+- Each post shows the poster's picture and name, how long ago, the caption, and the PDF itself, readable right there by scrolling (no download first), plus Full screen, Save a copy, Like, and Report (or Delete on your own posts). The newest 100 are kept.
+- Admin: `/admin.html` > Home PDF can post as admin and remove any post. Reported PDF posts appear under Reports with "Remove post". The old single admin PDF is moved into the feed automatically.
+- `public/home-pdf.js` rewritten. PDF.js is bundled in `public/vendor/pdfjs/` (no CDN); browsers without module support fall back to their own PDF viewer. `server.js`: `/api/homepdf` (list), `/api/homepdf/post`, `/like`, `/del`, `/file`; `.mjs` served as JavaScript. Service worker v85.
+- Comments and sharing on PDF posts: each post has a Comment button (count, opens the comments with a "Write a comment..." box; the commenter or the post's owner can delete a comment; 300 characters, 10 a minute) and a Share button (the phone's share sheet where available, otherwise copies a link like `/?pdf=ID`; opening that link scrolls to and highlights the post). Learners can like their own posts. New endpoints `/api/homepdf/comment` and `/api/homepdf/comment/del`. Service worker v86.
