@@ -1,3 +1,20 @@
+# Home card with a new picture every day (learnOVA)
+
+- The top card on Home is now a picture with "Good morning, <first name>" on it (good morning, afternoon or evening by the clock), plus the date. It cycles through 10 pictures, one per day, so everyone sees the same picture on the same day.
+- The streak chip, tip button, course progress, level steps, main button and quick links moved into a panel directly under the picture. Nothing was removed.
+- New: `public/home-photo.js`, `public/home-photo.css`, `public/img/hero/h1.jpg` to `h10.jpg`. To change the pictures, replace those files (keep 3:4-ish portrait pictures). To change the order, edit `dayIndex()` in `home-photo.js`.
+
+# Class voice notes, board PDFs and profile pictures (learnOVA)
+
+- **Voice notes**: in a class, open Chat and tap the microphone. Record up to 60 seconds, then Send or Cancel. Everyone in the class can play it (play, pause, progress bar). Voice notes are private to the class: they are not public links.
+- **PDF on the class board**: the teacher attaches a PDF (up to 4 MB, max 30 per class) when posting. Students and the teacher see a PDF card with a Download button. Students do not upload to the board.
+- **Profile pictures**: Profile, Change picture. Upload a photo (cropped square and shrunk on the device, max 250 KB) or pick one of 21 avatars (16 emoji plus the 5 cartoon avatars that were already in the app). Pictures show in Community (people, chats, partner, class header, members and chat, group chat) and in Work (jobs, marketplace, orders, talent, applicants, public portfolio page) and on the round button at the top.
+- **Storage**: files are NOT put in the JSON database. They live in `UPLOAD_DIR` (default `data/uploads`). If Supabase is configured they are also copied to a private Storage bucket (`SUPABASE_BUCKET`, default `learnova-files`, created automatically), so they survive a redeploy on Render free. That Supabase Storage copy could not be tested without network access, so check it once after deploying: upload a photo, redeploy, reload. Without Supabase you need a persistent disk for `data/`.
+- **Safety**: file types are checked by their first bytes, not the name the browser gives. Avatar photos are public by an unguessable address; voice notes and PDFs are only served to members of that class. Removing a post, or deleting a class, deletes its files. Voice notes: 8 per minute per person.
+- **Security fix (not requested)**: the generic `/api/db` endpoint let any signed-in user read or list any stored document, including class join codes and direct messages. It now allows only the paths the app actually uses.
+- New files: `public/community-media.js`, `public/community-media.css`. Edited: `server.js`, `index.html`, `portfolio.html`, `sw.js` (v71).
+- Tested in headless Chromium with a fake microphone (record, send, play, cancel, PDF post and download, photo and preset avatars, avatars in Community and Work) and 212 existing checks pass. Not tested: real phone microphones and Supabase Storage.
+
 # Bot show: sing, dance, laugh, jokes (learnOVA)
 
 Ask the bot (typed or by voice, in the big chat or the small tap-the-bot card):
@@ -225,3 +242,17 @@ Fix: `public/read-aloud.js` (cache bumped to v65 in `sw.js`).
 - Text, end date and key are in the `PROMO` block at the top of the file. It stops showing after 31 Dec 2026. Change `key` to show it again to people who already saw it.
 - The button opens the Refer page. The $1 per friend who buys a course matches the server rule in `server.js`.
 - The "discount this December" has no amount and no code in the pop-up, and the server has no discount logic yet. Add one before promising a percentage.
+
+## Anime Creation course (id 35)
+- New course: how anime is made, free and low-cost tools, drawing and animation basics, sound and editing, copyright and licences, where to publish and show work (YouTube, Vimeo, Internet Archive, Newgrounds, portfolio and webcomic sites, your own free site), festivals, low-cost funding and selling, and jobs. 4 levels x 10 topics, quizzes included, last topic of each level is a practical with a report.
+- Content source: `tools/anime-course.js` (titles, quizzes, sources) and `tools/anime-lessons-1.js` (levels 1-2), `tools/anime-lessons-2.js` (levels 3-4). Uses `tools/lifestyle-helpers.js`.
+- Installer: `node tools/add-anime-course.js` (safe to run twice, except it bumps the service worker version each run). It writes the course into `new-courses.json`, makes 40 topic diagrams `public/img/topics/35-*.svg`, the cover `public/img/c-anime.svg`, adds the slots to `topic-images.json`, registers the price in `server.js` PRICES (23), the cover in `index.html` (CIM and CI), a new "Creative" chip in `enhancements.js` and bumps `sw.js` to v75.
+- Tool names, sites and licences are real, but fees, terms and eligibility change. Lessons tell learners to check current terms. Re-check the named sites once a year.
+- Not done: course videos (`level-videos.js` has no entry for 35, since video IDs cannot be verified offline) and the bot knowledge base (`npm run build:kb` reads a live page, so run it after deploying).
+- Anime course video: Advanced level (Level 3) has one video in `level-videos.js` LVV["35"]: Noggi, "EVERYTHING About Creating Beautiful 3D Anime (Blender + DaVinci Resolve)", YouTube id xZWxEoa-Dwk. It is a long (about 15 hour) free course, so tell learners to use the chapter list. The other three levels are null (the app shows a search card). Check the video still plays when online.
+
+## Progress card restyle (Home, card after the hero)
+- `public/enhancements.js` (`drawLearn`, `lcTitle`, `lcMilestone`, new `lcMono`, `LCI`) and the end of `public/enhancements.css`: formal navy panel with a thin accent line, tick-marked gradient ring ("COMPLETE"), "Learning progress" label, current-course line, level stepper with Passed / Current / Locked states and line icons, "Next milestone" bar, and course monograms instead of emoji. Playful wording and emoji removed. Same ids, classes and click handlers, so behaviour is unchanged. Service worker v77.
+
+## Settings: menu first
+- `drawSettings` in `public/index.html` now shows a menu (Appearance, Notifications, Bot) with the current value of each. Tapping a row opens only that section with a "Back to settings" chip; the main Back goes Home. Reset to defaults sits on the menu. State is `SETPG` (reset to the menu whenever Settings is opened). Styles `.sm-*` at the end of `enhancements.css`. Service worker v78.

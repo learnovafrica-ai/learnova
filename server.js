@@ -12,7 +12,7 @@ const IG_URL=(function(v){
   const m=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?$/);
   return m?'https://www.instagram.com/'+m[1]+'/':'';
 })(process.env.INSTAGRAM_URL);
-const PRICES={"1":24,"2":18,"3":17,"4":20,"5":18,"6":35,"7":12,"8":35,"9":15,"10":15,"11":24,"12":18,"13":18,"14":15,"15":17,"17":15,"18":15,"19":15,"20":15,"16":17,"21":27,"22":29,"23":23,"24":23,"25":23,"26":43,"27":27,"28":27,"29":27,"30":45,"31":30,"32":43,"33":45,"34":23};
+const PRICES={"1":24,"2":18,"3":17,"4":20,"5":18,"6":35,"7":12,"8":35,"9":15,"10":15,"11":24,"12":18,"13":18,"14":15,"15":17,"17":15,"18":15,"19":15,"20":15,"16":17,"21":27,"22":29,"23":23,"24":23,"25":23,"26":43,"27":27,"28":27,"29":27,"30":45,"31":30,"32":43,"33":45,"34":23,"35":23};
 fs.mkdirSync(path.dirname(DATA),{recursive:true});
 let db={users:{},sessions:{},docs:{}};
 try{db=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch(e){}
@@ -65,6 +65,50 @@ async function initStore(){
       else{console.log('Storage: Supabase is empty, saving current data');await sbPut()}
       storeReady=true;return}catch(e){last=e;console.error('Storage retry '+(i+1)+': '+e.message);await new Promise(r=>setTimeout(r,1500*(i+1)))}}
   console.error('Storage: cannot reach Supabase, stopping so data is not overwritten.');throw last}
+// ---- File store for voice notes, class PDFs and profile photos. They never go inside the database (it is saved whole on every change).
+// Files live in UPLOAD_DIR (default: "uploads" next to the database file) and, when Supabase is on, are mirrored to a private Supabase Storage bucket
+// (SUPABASE_BUCKET, default learnova-files, created automatically) so they survive Render restarts.
+const UPLOADS=process.env.UPLOAD_DIR||path.join(path.dirname(DATA),'uploads'),BUCKET=process.env.SUPABASE_BUCKET||'learnova-files',FID=/^[a-f0-9]{24}$/;
+fs.mkdirSync(UPLOADS,{recursive:true});
+const sbS=(extra)=>{const h=sbH();delete h['Content-Type'];return Object.assign(h,extra||{})};
+async function sbStorePut(id,buf,mime){const r=await fetch(SB_URL+'/storage/v1/object/'+BUCKET+'/'+id,{method:'POST',headers:sbS({'Content-Type':mime,'x-upsert':'true'}),body:buf});if(!r.ok)throw new Error('Supabase storage save '+r.status+' '+(await r.text()).slice(0,160))}
+async function sbStoreGet(id){const r=await fetch(SB_URL+'/storage/v1/object/authenticated/'+BUCKET+'/'+id,{headers:sbS()});return r.ok?Buffer.from(await r.arrayBuffer()):null}
+function fileSave(id,buf,mime){fs.writeFileSync(path.join(UPLOADS,id),buf);if(SB)sbStorePut(id,buf,mime).catch(e=>console.error(e.message))}
+async function fileLoad(id){
+  if(!FID.test(id))return null;
+  try{return fs.readFileSync(path.join(UPLOADS,id))}catch(e){}
+  if(SB){try{const b=await sbStoreGet(id);if(b){fs.writeFile(path.join(UPLOADS,id),b,()=>{});return b}}catch(e){}}
+  return null;
+}
+function fileDrop(id){
+  if(!FID.test(id||''))return;delete db.docs['files/'+id];
+  fs.unlink(path.join(UPLOADS,id),()=>{});
+  if(SB)fetch(SB_URL+'/storage/v1/object/'+BUCKET+'/'+id,{method:'DELETE',headers:sbS()}).catch(()=>{});
+}
+// what kind of file is this really? (never trust the browser's label)
+function sniff(b){
+  if(!b||b.length<12)return '';const a=n=>b.slice(0,n).toString('latin1');
+  if(a(5)==='%PDF-')return 'application/pdf';
+  if(b[0]===0xFF&&b[1]===0xD8&&b[2]===0xFF)return 'image/jpeg';
+  if(b[0]===0x89&&b.slice(1,4).toString('latin1')==='PNG')return 'image/png';
+  if(a(4)==='RIFF'&&b.slice(8,12).toString('latin1')==='WEBP')return 'image/webp';
+  if(b.readUInt32BE(0)===0x1A45DFA3)return 'audio/webm';
+  if(a(4)==='OggS')return 'audio/ogg';
+  if(b.slice(4,8).toString('latin1')==='ftyp')return 'audio/mp4';
+  return '';
+}
+// decode a base64 upload, check size and real type; returns {buf,mime} or an error string
+function takeFile(b64,max,types){
+  const s=String(b64||'').replace(/^data:[^,]*,/,'');
+  if(!s||s.length>max*1.4+16||!/^[A-Za-z0-9+/=\s]+$/.test(s))return 'That file could not be read.';
+  const buf=Buffer.from(s,'base64');if(!buf.length||buf.length>max)return 'That file is too big.';
+  const mime=sniff(buf);return types.includes(mime)?{buf,mime}:'That file type is not allowed.';
+}
+function newFile(by,kind,mime,buf,extra){
+  let id;do{id=crypto.randomBytes(12).toString('hex')}while(db.docs['files/'+id]);
+  fileSave(id,buf,mime);db.docs['files/'+id]=Object.assign({by,kind,mime,size:buf.length,at:Date.now()},extra||{});return id;
+}
+if(SB)fetch(SB_URL+'/storage/v1/bucket',{method:'POST',headers:sbH(),body:JSON.stringify({id:BUCKET,name:BUCKET,public:false})}).catch(()=>{});
 let t=null;function save(){clearTimeout(t);t=setTimeout(()=>fs.writeFile(DATA,JSON.stringify(db),()=>{}),200);remoteSave()}
 let closing=false;async function flush(){if(closing)return;closing=true;if(storeReady)try{fs.writeFileSync(DATA,JSON.stringify(db))}catch(e){}if(SB&&storeReady){try{await sbPut()}catch(e){console.error(e.message)}}process.exit(0)}
 process.on('SIGTERM',flush);process.on('SIGINT',flush);
@@ -130,7 +174,7 @@ function verified(u){
   return done(u).filter(c=>[0,1,2,3].every(l=>keys.some(k=>k.startsWith(c+':'+l+':')&&rv[k]&&rv[k].status==='approved')));
 }
 function pub(u){const d=db.docs['portfolio/'+u];if(!d||!d.published)return null;
-  return {slug:slug(u),name:nameOf(u),headline:d.headline,bio:d.bio,skills:d.skills,items:d.items,open:d.open,completed:done(u),verified:verified(u),contact:d.showContact?d.contact:''}}
+  return {slug:slug(u),name:nameOf(u),av:avOf(u),headline:d.headline,bio:d.bio,skills:d.skills,items:d.items,open:d.open,completed:done(u),verified:verified(u),contact:d.showContact?d.contact:''}}
 
 const MINP=+process.env.MIN_PAYOUT||5;
 // Referral earnings are counted on the server: $1 for each friend who signed up under a code the user really owns AND has bought at least one course.
@@ -172,6 +216,8 @@ const merPub=m=>({id:m,name:merName(m),info:(db.docs['merchants/'+m]||{}).info||
 const isPro=u=>!!(db.users[u]&&db.users[u].pro);
 const muted=u=>!!(db.users[u]&&db.users[u].muted);
 const nm=u=>{const n=nameOf(u);return n==='Learner'?'Student':n};
+const AVN=21;
+const avOf=u=>{const v=(db.docs['avatar/'+u]||{}).v||'';return /^e:\d{1,2}$/.test(v)&&+v.slice(2)<AVN||/^p:[a-f0-9]{24}$/.test(v)?v:''};
 const ownedOf=u=>((db.docs['data/users/'+u+'/profile']||{}).owned||[]).map(Number);
 const levelsOf=u=>Object.values((db.docs['data/users/'+u+'/profile']||{}).prog||{}).reduce((a,v)=>a+Math.min(4,+v||0),0);
 const KINDS=['update','question','achievement','idea'];
@@ -226,6 +272,17 @@ function api(q,r,j){
   const id=db.sessions[(q.headers.authorization||'').replace('Bearer ','')];
   if(!id)return send(r,401,{error:'Sign in required'});
   if(Date.now()-lastSweep>1000){lastSweep=Date.now();sweep()}
+  // ---- Homepage PDF: the admin posts one PDF, every signed-in learner sees it on Home right after the hero card.
+  if(u==='/api/homepdf'){const x=db.docs['homepdf'];return send(r,200,{pdf:x&&db.docs['files/'+x.f]?{title:x.title,name:x.name,size:x.size,at:x.at}:null})}
+  if(u==='/api/homepdf/file'){
+    const x=db.docs['homepdf'];if(!x||!db.docs['files/'+x.f])return send(r,404,{error:'That PDF is no longer available'});
+    fileLoad(x.f).then(b=>{
+      if(!b)return send(r,404,{error:'That PDF is no longer available'});
+      const nameSafe=String(x.name||'document.pdf').replace(/[^\w.\- ]+/g,'_').slice(0,80);
+      r.writeHead(200,{'Content-Type':'application/pdf','Content-Length':b.length,'Cache-Control':'private, no-cache','X-Content-Type-Options':'nosniff','Content-Disposition':'inline; filename="'+nameSafe+'"'});r.end(b);
+    });
+    return;
+  }
   if(u==='/api/bot/chat'){
     if(!brain.enabled&&!brain.local)return send(r,503,{error:'off'});
     const q=String(j.q||'').trim().slice(0,1500);
@@ -238,7 +295,19 @@ function api(q,r,j){
       .catch(e=>{console.error('bot:',e.message);send(r,e.status===429||e.status===400?e.status:502,{error:e.status===429||e.status===400?e.message:'busy'})});
     return;
   }
-  if(u==='/api/me')return send(r,200,{id,admin:!!ADMIN&&db.users[id].email===ADMIN});
+  if(u==='/api/me')return send(r,200,{id,admin:!!ADMIN&&db.users[id].email===ADMIN,av:avOf(id)});
+  if(u.startsWith('/api/avatar/')){
+    const old=(db.docs['avatar/'+id]||{}).v||'',dropOld=()=>{if(/^p:/.test(old))fileDrop(old.slice(2))};
+    if(u==='/api/avatar/me')return send(r,200,{av:avOf(id)});
+    if(u==='/api/avatar/set'){const n=Math.floor(+j.preset);if(!(n>=0&&n<AVN))return send(r,400,{error:'Pick one of the avatars'});dropOld();db.docs['avatar/'+id]={v:'e:'+n};save();return send(r,200,{av:'e:'+n})}
+    if(u==='/api/avatar/clear'){dropOld();delete db.docs['avatar/'+id];save();return send(r,200,{av:''})}
+    if(u==='/api/avatar/upload'){
+      if(limited('av:'+id,6))return send(r,429,{error:'Too many tries. Wait a minute and try again.'});
+      const f=takeFile(j.data,250000,['image/jpeg','image/png','image/webp']);if(typeof f==='string')return send(r,400,{error:f.replace('file','picture')});
+      const fid=newFile(id,'avatar',f.mime,f.buf);dropOld();db.docs['avatar/'+id]={v:'p:'+fid};save();return send(r,200,{av:'p:'+fid});
+    }
+    return send(r,404,{error:'Not found'});
+  }
   if(u==='/api/portfolio/mine')return send(r,200,{p:db.docs['portfolio/'+id]||null,completed:done(id),verified:verified(id),slug:slug(id),pra:(db.docs['data/users/'+id+'/profile']||{}).pra||{}});
   if(u==='/api/portfolio/save'){
     if(!done(id).length)return send(r,400,{error:'Finish a course to publish your portfolio'});
@@ -255,7 +324,7 @@ function api(q,r,j){
   }
   if(u==='/api/jobs/list'){
     const jobs=Object.keys(db.docs).filter(k=>k.startsWith('jobs/')&&db.docs[k].status==='approved').map(k=>Object.assign({code:k.slice(5)},db.docs[k])).sort((a,b)=>b.at-a.at)
-      .map(x=>({code:x.code,type:x.type||'freelance',title:x.title,desc:x.desc,budget:x.budget,by:nameOf(x.owner)==='Learner'?'Business':nameOf(x.owner),applied:!!db.docs['apps/'+x.code+'/'+id]}));
+      .map(x=>({code:x.code,type:x.type||'freelance',title:x.title,desc:x.desc,budget:x.budget,by:nameOf(x.owner)==='Learner'?'Business':nameOf(x.owner),av:nameOf(x.owner)==='Learner'?'':avOf(x.owner),applied:!!db.docs['apps/'+x.code+'/'+id]}));
     return send(r,200,{jobs});
   }
   if(u==='/api/jobs/apply'){
@@ -268,7 +337,7 @@ function api(q,r,j){
   }
   if(u==='/api/jobs/mine'){
     const posts=Object.keys(db.docs).filter(k=>k.startsWith('jobs/')&&db.docs[k].owner===id).map(k=>{const c=k.slice(5);
-      return {code:c,title:db.docs[k].title,status:db.docs[k].status,at:db.docs[k].at,apps:Object.keys(db.docs).filter(a=>a.startsWith('apps/'+c+'/')).map(a=>({name:nameOf(a.split('/')[2]),msg:db.docs[a].msg,slug:db.docs[a].slug,verified:verified(a.split('/')[2]).length>0}))}}).sort((a,b)=>b.at-a.at);
+      return {code:c,title:db.docs[k].title,status:db.docs[k].status,at:db.docs[k].at,apps:Object.keys(db.docs).filter(a=>a.startsWith('apps/'+c+'/')).map(a=>({name:nameOf(a.split('/')[2]),av:avOf(a.split('/')[2]),msg:db.docs[a].msg,slug:db.docs[a].slug,verified:verified(a.split('/')[2]).length>0}))}}).sort((a,b)=>b.at-a.at);
     return send(r,200,{posts});
   }
   if(u==='/api/cashout/mine'){
@@ -468,20 +537,38 @@ function api(q,r,j){
     }
     const [ck,c]=find(j.id);
     if(!c||!role(c))return stop();
+    const dropFiles=list=>list.forEach(x=>{if(x&&x.voice)fileDrop(x.voice.f);if(x&&x.file)fileDrop(x.file.f)});
     const teacher=c.teacher===me;
     if(u==='/api/class/open'){
-      return send(r,200,{id:ck.slice(8),name:c.name,desc:c.desc,role:role(c),teacher:nm(c.teacher),closed:!!c.closed,code:teacher?c.code:undefined,count:c.members.length,members:teacher?c.members.map(x=>({id:x,name:nm(x)})):undefined,
-        posts:c.posts.slice(0,50).map(p=>({id:p.id,kind:p.kind,text:p.text,due:p.due,at:p.at})),
-        msgs:c.msgs.slice(-80).map(x=>({name:nm(x.uid),mine:x.uid===me,teacher:x.uid===c.teacher,text:x.text,at:x.at}))});
+      return send(r,200,{id:ck.slice(8),name:c.name,desc:c.desc,role:role(c),teacher:nm(c.teacher),closed:!!c.closed,code:teacher?c.code:undefined,count:c.members.length,tav:avOf(c.teacher),members:teacher?c.members.map(x=>({id:x,name:nm(x),av:avOf(x)})):undefined,
+        posts:c.posts.slice(0,50).map(p=>({id:p.id,kind:p.kind,text:p.text,due:p.due,at:p.at,file:p.file?{f:p.file.f,name:p.file.name,size:p.file.size}:undefined})),
+        msgs:c.msgs.slice(-80).map(x=>({name:nm(x.uid),av:avOf(x.uid),mine:x.uid===me,teacher:x.uid===c.teacher,text:x.text,at:x.at,voice:x.voice?{f:x.voice.f,d:x.voice.d}:undefined}))});
     }
     if(u==='/api/class/msg'){
-      const text=tx(j.text,400);
+      const text=tx(j.text,400),hasVoice=!!j.voice;
       if(muted(me))return send(r,403,{error:'Your posting has been paused. Contact the admin.'});
       if(c.closed)return send(r,400,{error:'This class is closed.'});
-      if(!text)return send(r,400,{error:'Write something first'});
-      if(limited(me))return send(r,429,{error:'Slow down a little and try again in a minute'});
+      if(!text&&!hasVoice)return send(r,400,{error:'Write something first'});
+      if(limited(me,hasVoice?8:15))return send(r,429,{error:'Slow down a little and try again in a minute'});
       let at=Date.now();while(c.msgs.some(x=>x.at===at))at++;
-      c.msgs.push({uid:me,text,at});if(c.msgs.length>300)c.msgs=c.msgs.slice(-300);save();return send(r,200,{ok:1});
+      const m={uid:me,text:hasVoice?'':text,at};
+      if(hasVoice){
+        const f=takeFile(j.voice,700000,['audio/webm','audio/ogg','audio/mp4']);if(typeof f==='string')return send(r,400,{error:f.replace('file','voice note')});
+        const d=Math.max(1,Math.min(120,Math.round(+j.dur||0)||1));
+        m.voice={f:newFile(me,'voice',f.mime,f.buf,{cls:ck.slice(8)}),d};
+      }
+      c.msgs.push(m);if(c.msgs.length>300){dropFiles(c.msgs.slice(0,c.msgs.length-300));c.msgs=c.msgs.slice(-300)}
+      save();return send(r,200,{ok:1});
+    }
+    if(u==='/api/class/file'){   // members only: voice notes and PDFs are never public
+      const fid=String(j.file||''),hit=c.msgs.map(x=>x.voice).concat(c.posts.map(x=>x.file)).find(x=>x&&x.f===fid),meta=db.docs['files/'+fid];
+      if(!hit||!meta)return send(r,404,{error:'That file is no longer available'});
+      fileLoad(fid).then(b=>{
+        if(!b)return send(r,404,{error:'That file is no longer available'});
+        const nameSafe=String(hit.name||'file').replace(/[^\w.\- ]+/g,'_').slice(0,80);
+        r.writeHead(200,{'Content-Type':meta.mime,'Content-Length':b.length,'Cache-Control':'private, max-age=3600','X-Content-Type-Options':'nosniff','Content-Disposition':meta.mime==='application/pdf'?'attachment; filename="'+nameSafe+'"':'inline'});r.end(b);
+      });
+      return;
     }
     if(u==='/api/class/report'){db.docs['reports/'+crypto.randomBytes(4).toString('hex')]={by:me,type:'msg',target:tx('class '+ck.slice(8)+':'+j.at,60),at:Date.now()};save();return send(r,200,{ok:1})}
     if(u==='/api/class/leave'){
@@ -492,21 +579,29 @@ function api(q,r,j){
     if(!teacher)return send(r,403,{error:'Only the teacher can do that'});
     if(u==='/api/class/post'){
       const text=tx(j.text,800),kind=['announcement','assignment'].includes(j.kind)?j.kind:'announcement',due=/^\d{4}-\d{2}-\d{2}$/.test(String(j.due||''))?String(j.due):'';
-      if(text.length<2)return send(r,400,{error:'Write something first'});
+      const pdf=j.pdf&&typeof j.pdf==='object'?j.pdf:null;
+      if(text.length<2&&!pdf)return send(r,400,{error:'Write something first'});
       if(limited(me))return send(r,429,{error:'Slow down a little and try again in a minute'});
-      c.posts.unshift({id:crypto.randomBytes(3).toString('hex'),kind,text,due,at:Date.now()});if(c.posts.length>100)c.posts.length=100;
+      const post={id:crypto.randomBytes(3).toString('hex'),kind,text:text||'Class notes',due,at:Date.now()};
+      if(pdf){
+        if(c.posts.filter(x=>x.file).length>=30)return send(r,400,{error:'This class already has 30 PDFs. Remove an old one first.'});
+        const f=takeFile(pdf.data,4000000,['application/pdf']);if(typeof f==='string')return send(r,400,{error:f.replace('file','PDF')+' PDFs up to 4 MB are allowed.'});
+        const name=(String(pdf.name||'notes.pdf').replace(/\.pdf$/i,'').replace(/[^\w.\- ]+/g,'_').trim().slice(0,60)||'notes')+'.pdf';
+        post.file={f:newFile(me,'pdf',f.mime,f.buf,{cls:ck.slice(8)}),name,size:f.buf.length};
+      }
+      c.posts.unshift(post);if(c.posts.length>100){dropFiles(c.posts.slice(100));c.posts.length=100}
       save();return send(r,200,{ok:1});
     }
-    if(u==='/api/class/unpost'){c.posts=c.posts.filter(p=>p.id!==String(j.post||''));save();return send(r,200,{ok:1})}
+    if(u==='/api/class/unpost'){dropFiles(c.posts.filter(p=>p.id===String(j.post||'')));c.posts=c.posts.filter(p=>p.id!==String(j.post||''));save();return send(r,200,{ok:1})}
     if(u==='/api/class/remove'){c.members=c.members.filter(x=>x!==String(j.member||''));save();return send(r,200,{ok:1})}
     if(u==='/api/class/close'){c.closed=!!j.closed;save();return send(r,200,{closed:c.closed})}
     if(u==='/api/class/newcode'){c.code=newCode();save();return send(r,200,{code:c.code})}
-    if(u==='/api/class/delete'){delete db.docs[ck];save();return send(r,200,{ok:1})}
+    if(u==='/api/class/delete'){dropFiles(c.posts);dropFiles(c.msgs);delete db.docs[ck];save();return send(r,200,{ok:1})}
     return send(r,404,{error:'Not found'});
   }
   if(u.startsWith('/api/c/')){
     const me=id,g=Number(j.group||0),canGroup=c=>c===0||ownedOf(me).includes(c);
-    const shape=(k,p)=>({id:k.slice(6),name:nm(p.uid),kind:p.kind,text:p.text,at:p.at,group:p.group,likes:p.likes.length,liked:p.likes.includes(me),mine:p.uid===me,replies:p.replies.map(x=>({name:nm(x.uid),text:x.text,at:x.at}))});
+    const shape=(k,p)=>({id:k.slice(6),name:nm(p.uid),av:avOf(p.uid),kind:p.kind,text:p.text,at:p.at,group:p.group,likes:p.likes.length,liked:p.likes.includes(me),mine:p.uid===me,replies:p.replies.map(x=>({name:nm(x.uid),av:avOf(x.uid),text:x.text,at:x.at}))});
     const postOf=()=>{const p=db.docs['posts/'+j.id];return p&&!p.removed&&canGroup(p.group)?p:null};
     if(u==='/api/c/feed'){
       if(!canGroup(g))return send(r,403,{error:'Buy this course to join its group'});
@@ -529,7 +624,7 @@ function api(q,r,j){
     if(u==='/api/c/room'){
       if(!canGroup(g))return send(r,403,{error:'Buy this course to join its group chat'});
       const m=(db.docs['rooms/'+g]||{msgs:[]}).msgs.slice(-80);
-      return send(r,200,{msgs:m.map(x=>({name:nm(x.uid),mine:x.uid===me,text:x.text,at:x.at}))});
+      return send(r,200,{msgs:m.map(x=>({name:nm(x.uid),av:avOf(x.uid),mine:x.uid===me,text:x.text,at:x.at}))});
     }
     if(u==='/api/c/room/send'){
       const text=tx(j.text,400);
@@ -553,7 +648,7 @@ function api(q,r,j){
     if(u==='/api/c/me'){
       const pk=db.docs['partners/'+me],net=db.docs['net/'+me]||{};
       return send(r,200,{net,name:nm(me),owned:ownedOf(me),levels:levelsOf(me),canMentor:done(me).length>0||isPro(me),
-        partner:pk&&db.users[pk.with]?{id:pk.with,name:nm(pk.with),levels:levelsOf(pk.with)}:null});
+        partner:pk&&db.users[pk.with]?{id:pk.with,name:nm(pk.with),av:avOf(pk.with),levels:levelsOf(pk.with)}:null,av:avOf(me)});
     }
     if(u==='/api/c/profile'){
       db.docs['net/'+me]={goal:tx(j.goal,140),visible:!!j.visible,mentor:!!j.mentor&&(done(me).length>0||isPro(me)),partnerOpen:!!j.partnerOpen};
@@ -563,7 +658,7 @@ function api(q,r,j){
       const mine=new Set(ownedOf(me)),words=new Set(String((db.docs['net/'+me]||{}).goal||'').toLowerCase().split(/\W+/).filter(w=>w.length>3));
       let list=Object.keys(db.users).filter(x=>x!==me&&(db.docs['net/'+x]||{}).visible&&!muted(x)).map(x=>{
         const n=db.docs['net/'+x],oc=ownedOf(x),sh=oc.filter(c=>mine.has(c)).length+String(n.goal||'').toLowerCase().split(/\W+/).filter(w=>words.has(w)).length;
-        return {id:x,name:nm(x),goal:n.goal||'',courses:oc,mentor:!!n.mentor,pro:isPro(x),partnerOpen:!!n.partnerOpen,sim:sh,levels:levelsOf(x)}});
+        return {id:x,name:nm(x),av:avOf(x),goal:n.goal||'',courses:oc,mentor:!!n.mentor,pro:isPro(x),partnerOpen:!!n.partnerOpen,sim:sh,levels:levelsOf(x)}});
       if(j.filter==='mentors')list=list.filter(p=>p.mentor);if(j.filter==='partners')list=list.filter(p=>p.partnerOpen);
       return send(r,200,{people:list.sort((a,b)=>b.sim-a.sim).slice(0,40)});
     }
@@ -579,12 +674,12 @@ function api(q,r,j){
       save();return send(r,200,{ok:1});
     }
     if(u==='/api/c/dm/list'){
-      const list=Object.keys(db.docs).filter(k=>k.startsWith('dm/')&&(db.docs[k].a===me||db.docs[k].b===me)).map(k=>{const d=db.docs[k],o=d.a===me?d.b:d.a,l=d.msgs[d.msgs.length-1];return {id:o,name:nm(o),last:l.text,mine:l.from===me,at:l.at}}).sort((a,b)=>b.at-a.at);
+      const list=Object.keys(db.docs).filter(k=>k.startsWith('dm/')&&(db.docs[k].a===me||db.docs[k].b===me)).map(k=>{const d=db.docs[k],o=d.a===me?d.b:d.a,l=d.msgs[d.msgs.length-1];return {id:o,name:nm(o),av:avOf(o),last:l.text,mine:l.from===me,at:l.at}}).sort((a,b)=>b.at-a.at);
       return send(r,200,{list});
     }
     if(u==='/api/c/dm/open'){
       const o=String(j.with||''),d=db.docs['dm/'+pkey(me,o)]||{msgs:[]};
-      return send(r,200,{name:db.users[o]?nm(o):'',msgs:d.msgs.slice(-50).map(m=>({mine:m.from===me,text:m.text,at:m.at,type:m.type})),
+      return send(r,200,{name:db.users[o]?nm(o):'',av:avOf(o),msgs:d.msgs.slice(-50).map(m=>({mine:m.from===me,text:m.text,at:m.at,type:m.type})),
         canAccept:d.msgs.some(m=>m.type==='partner'&&m.from===o)&&!db.docs['partners/'+me]&&!db.docs['partners/'+o]});
     }
     if(u==='/api/c/partner/accept'){
@@ -607,12 +702,12 @@ function api(q,r,j){
       const cat=String(j.category||'All');
       const gigs=gigsAll().filter(g=>g.status==='approved'&&!muted(g.uid)&&(cat==='All'||g.category===cat)).sort((a,b)=>b.at-a.at).map(g=>{
         const rs=mordersAll().filter(o=>o.gig===g.id&&o.stars);
-        return {id:g.id,uid:g.uid,seller:nm(g.uid),title:g.title,desc:g.desc,price:g.price,days:g.days,category:g.category,verified:verified(g.uid).length>0,
+        return {id:g.id,uid:g.uid,seller:nm(g.uid),av:avOf(g.uid),title:g.title,desc:g.desc,price:g.price,days:g.days,category:g.category,verified:verified(g.uid).length>0,
           rating:rs.length?Math.round(rs.reduce((a,o)=>a+o.stars,0)/rs.length*10)/10:0,reviews:rs.length,mine:g.uid===me}});
       return send(r,200,{gigs});
     }
     if(u==='/api/m/mine'){
-      const view=o=>({id:o.id,title:o.title,price:o.price,status:o.status,note:o.note,delivery:o.delivery,dispute:o.dispute||'',autoAt:o.deliveredAt?o.deliveredAt+AUTO:0,stars:o.stars||0,earn:Math.round(o.price*(1-FEE)*100)/100,buyer:nm(o.buyer),seller:nm(o.seller),at:o.at});
+      const view=o=>({id:o.id,title:o.title,price:o.price,status:o.status,note:o.note,delivery:o.delivery,dispute:o.dispute||'',autoAt:o.deliveredAt?o.deliveredAt+AUTO:0,stars:o.stars||0,earn:Math.round(o.price*(1-FEE)*100)/100,buyer:nm(o.buyer),seller:nm(o.seller),buyerAv:avOf(o.buyer),sellerAv:avOf(o.seller),at:o.at});
       return send(r,200,{canSell:done(me).length>0,fee:Math.round(FEE*100),
         gigs:gigsAll().filter(g=>g.uid===me).map(g=>({id:g.id,title:g.title,price:g.price,status:g.status,category:g.category})),
         selling:mordersAll().filter(o=>o.seller===me).sort((a,b)=>b.at-a.at).map(view),buying:mordersAll().filter(o=>o.buyer===me).sort((a,b)=>b.at-a.at).map(view)});
@@ -666,8 +761,16 @@ function api(q,r,j){
       const gigs=gigsAll().map(g=>Object.assign({},g,{email:(db.users[g.uid]||{}).email})).sort((a,b)=>b.at-a.at);
       const disputes=mordersAll().filter(o=>o.status==='disputed').map(o=>Object.assign({},o,{buyerEmail:(db.users[o.buyer]||{}).email,sellerEmail:(db.users[o.seller]||{}).email}));
       const mapps=Object.keys(db.docs).filter(k=>k.startsWith('mapps/')&&db.docs[k].app).map(k=>{const o=db.docs[k],uid=k.slice(6);return {uid,email:(db.users[uid]||{}).email,status:isMer(uid)?'approved':(o.status==='approved'?'rejected':o.status),score:o.score,at:o.submittedAt||0,app:o.app,note:o.note||'',started:o.startedAt,attempts:o.attempts||0}}).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at);
-      return send(r,200,{stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length},users,practicals,requests,deposits,jobs,payouts,reports,live,gigs,disputes,mapps});
+      return send(r,200,{homepdf:db.docs['homepdf']||null,stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length},users,practicals,requests,deposits,jobs,payouts,reports,live,gigs,disputes,mapps});
     }
+    if(u==='/api/admin/homepdf/set'){
+      const f=takeFile(j.data,4000000,['application/pdf']);if(typeof f==='string')return send(r,400,{error:f.replace('file','PDF')+' Only PDF files up to 4 MB are allowed.'});
+      const name=(String(j.name||'document.pdf').replace(/\.pdf$/i,'').replace(/[^\w.\- ]+/g,'_').trim().slice(0,60)||'document')+'.pdf';
+      const title=tx(j.title,80)||name.replace(/\.pdf$/,''),old=db.docs['homepdf'];
+      const fid=newFile(id,'homepdf',f.mime,f.buf);db.docs['homepdf']={f:fid,title,name,size:f.buf.length,at:Date.now()};
+      if(old)fileDrop(old.f);save();return send(r,200,{ok:1});
+    }
+    if(u==='/api/admin/homepdf/clear'){const old=db.docs['homepdf'];if(old)fileDrop(old.f);delete db.docs['homepdf'];save();return send(r,200,{ok:1})}
     if(u==='/api/admin/resetcode'){
       const us=db.users[j.uid];if(!us)return send(r,404,{error:'No such user'});
       const code=String(crypto.randomInt(100000,999999));us.reset={code,exp:Date.now()+864e5};save();return send(r,200,{code});
@@ -735,7 +838,7 @@ function api(q,r,j){
     const p=String(j.path||'').replace(/^\/+|\/+$/g,''),s=p.split('/');
     if(s[0]==='data'&&s[1]==='users'&&s[2]!==id)return send(r,403,{error:'Private data'});
     if(s[0]==='reviews'&&s[1]!==id)return send(r,403,{error:'Private data'});
-    if(j.op==='get')return send(r,200,{data:db.docs[p]||null});
+    if(j.op==='get'){if(!['data','codes','refs','reviews'].includes(s[0]))return send(r,403,{error:'Not allowed'});return send(r,200,{data:db.docs[p]||null})}
     if(j.op==='set'){
       if(!['data','codes','refs'].includes(s[0]))return send(r,403,{error:'Not allowed'});
       if(s[0]==='codes'){
@@ -767,7 +870,7 @@ function api(q,r,j){
     }
     if(j.op==='list'){
       if(s[0]==='requests'&&(!ADMIN||db.users[id].email!==ADMIN))return send(r,403,{error:'Admin only'});
-      if(s[0]==='data'||s[0]==='codes')return send(r,403,{error:'Not allowed'});
+      if(!['refs','requests'].includes(s[0]))return send(r,403,{error:'Not allowed'});
       const pre=p+'/';
       return send(r,200,{docs:Object.keys(db.docs).filter(k=>k.startsWith(pre)&&!k.slice(pre.length).includes('/')).map(k=>({id:k.slice(pre.length),data:db.docs[k]}))});
     }
@@ -777,8 +880,14 @@ function api(q,r,j){
 
 const server=http.createServer((q,r)=>{
   if(q.url.startsWith('/api/')){
-    let b='',big=false;q.on('data',d=>{if(big)return;b+=d;if(b.length>1e6){big=true;send(r,413,{error:'Request too large'});q.destroy()}});
+    const lim=/^\/api\/(avatar\/upload|class\/(msg|post)|admin\/homepdf\/set)(\?|$)/.test(q.url)?7e6:1e6;
+    let b='',big=false;q.on('data',d=>{if(big)return;b+=d;if(b.length>lim){big=true;send(r,413,{error:'Request too large'});q.destroy()}});
     q.on('end',()=>{if(big)return;let j={};try{j=JSON.parse(b||'{}')}catch(e){}if(!j||typeof j!=='object'||Array.isArray(j))j={};try{api(q,r,j)}catch(e){console.error(e);if(!r.headersSent)send(r,500,{error:'Server error'});else r.end()}});return;
+  }
+  const fm=/^\/f\/([a-f0-9]{24})$/.exec(q.url.split('?')[0]);
+  if(fm){const m=db.docs['files/'+fm[1]];
+    if(!m||m.kind!=='avatar'||q.method!=='GET'){r.writeHead(404);return r.end('Not found')}
+    return fileLoad(fm[1]).then(b=>{if(!b){r.writeHead(404);return r.end('Not found')}r.writeHead(200,{'Content-Type':m.mime,'Content-Length':b.length,'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'});r.end(b)});
   }
   let f;try{f=decodeURIComponent(q.url.split('?')[0])}catch(e){r.writeHead(400);return r.end('Bad request')}
   if(f==='/')f='/index.html';

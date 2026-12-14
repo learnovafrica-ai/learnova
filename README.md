@@ -17,6 +17,7 @@ Online courses, level tests and referrals. Frontend is in `public/`, backend is 
 ## Environment variables
 - `PORT` (default 3000)
 - `DATA_FILE` (default `data/db.json`). Put this on a persistent disk or volume, or data is lost on redeploy.
+- `UPLOAD_DIR` (default `data/uploads`): profile photos, class voice notes and class PDFs. Same persistence rule as `DATA_FILE`. With Supabase on, they are also mirrored to the private bucket `SUPABASE_BUCKET` (default `learnova-files`).
 - `ADMIN_EMAIL` the account allowed to read mentorship booking requests.
 
 ## What it does
