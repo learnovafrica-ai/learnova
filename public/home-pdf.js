@@ -38,6 +38,9 @@
     '.pdx-b button:hover{background:var(--amber,#0a78cc);color:#fff}' +
     'svg.pdx-s{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
     '.pdx button:focus-visible,.pdx-new button:focus-visible,.pdx-full button:focus-visible,.pdx-v:focus-visible{outline:3px solid #33aefd;outline-offset:2px}' +
+    '.pdx-heart{position:absolute;z-index:3;width:84px;height:84px;margin:-42px 0 0 -42px;color:#ff3b5c;pointer-events:none;animation:pdxh .8s ease-out forwards}.pdx-heart svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 4px 10px #0006)}' +
+    '@keyframes pdxh{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.2) translateY(-26px);opacity:0}}' +
+    '.pdx-v{user-select:none;-webkit-user-select:none}' +
     '.pdx-oc,#pdfcard>.hh-body,#pdfcard>#dcard,#pdfcard>.row{margin-top:0;margin-bottom:12px}' +
     '.pdx-v{position:relative;display:flex;gap:12px;align-items:flex-start;height:auto;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;background:var(--c3,#c9dff2);padding:12px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;overscroll-behavior-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin}' +
     '.pdx-pg{position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;background:#fff;margin:0;box-shadow:0 2px 10px #0004;width:100%;max-width:900px;aspect-ratio:210/297}' +
@@ -297,6 +300,20 @@
         p.liked = r.liked; p.likes = r.likes; lk.classList.toggle('on', r.liked); lk.setAttribute('aria-pressed', r.liked ? 'true' : 'false'); lk.querySelector('span').textContent = r.likes || '';
       }).catch(function (e) { toastMsg(e.message); });
     };
+    var vb = d.querySelector('.pdx-v'), lt = 0, lx = 0, ly = 0, dx = 0, dy = 0;   // double tap the PDF to like it
+    vb.addEventListener('pointerdown', function (e) { dx = e.clientX; dy = e.clientY; });
+    vb.addEventListener('pointerup', function (e) {
+      if (e.pointerType === 'mouse' && e.button) return;
+      if (Math.abs(e.clientX - dx) > 10 || Math.abs(e.clientY - dy) > 10) { lt = 0; return; }   // it was a swipe
+      var now = Date.now();
+      if (now - lt < 320 && Math.abs(e.clientX - lx) < 30 && Math.abs(e.clientY - ly) < 30) {
+        lt = 0;
+        var r = vb.getBoundingClientRect(), h = document.createElement('div'); h.className = 'pdx-heart'; h.innerHTML = ICON.heart;
+        h.style.left = (e.clientX - r.left + vb.scrollLeft) + 'px'; h.style.top = (e.clientY - r.top) + 'px';
+        vb.appendChild(h); setTimeout(function () { h.remove(); }, 800);
+        if (!p.liked) lk.click();
+      } else { lt = now; lx = e.clientX; ly = e.clientY; }
+    });
     var del = d.querySelector('[data-a=del]'), rep = d.querySelector('[data-a=rep]');
     if (del) del.onclick = function () { if (confirm('Delete this PDF post?')) api('/api/homepdf/del', { id: p.id }).then(function () { refresh(true); toastMsg('Deleted'); }).catch(function (e) { toastMsg(e.message); }); };
     if (rep) rep.onclick = function () { api('/api/c/report', { type: 'post', id: 'hp:' + p.id }).then(function () { toastMsg('Reported. The team will review it.'); }).catch(function (e) { toastMsg(e.message); }); };
