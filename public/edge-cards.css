@@ -1,0 +1,16 @@
+/* Phones: every card runs edge to edge across the screen (square corners, no side margins).
+   The app column has 18px side padding, so each card pulls out by that much and keeps its text inset. */
+@media (max-width:959px){
+  #home .hh{margin-left:-18px;margin-right:-18px}
+  #home .hh-pic,#home .hh-body{border-radius:0!important}
+  #home .hh-body{padding-left:18px;padding-right:18px}
+  #home .hh-cap{padding-left:18px;padding-right:18px}
+  #home .hh-pic{box-shadow:none}
+
+  .view :is(.ban,.hero,.lesson,.course,.row,.pcard,.about-panel,.rcard,.rapp,.gcard,.code,.cart-summary,.cart-empty,.ig-follow,.refer-card,.icard,.pdfc):not(:is(.ban,.hero,.lesson,.course,.row,.pcard,.about-panel,.rcard,.rapp,.gcard,.code,.cart-summary,.cart-empty,.ig-follow,.refer-card,.icard,.pdfc) *){
+    margin-left:-18px!important;margin-right:-18px!important;width:calc(100% + 36px)!important;max-width:none!important;box-sizing:border-box;border-radius:0!important;border-left-width:0!important;border-right-width:0!important;
+  }
+  .view :is(.ban,.hero,.lesson,.row,.pcard,.about-panel,.rcard,.rapp,.gcard,.code,.cart-summary,.cart-empty,.ig-follow,.refer-card):not(:is(.ban,.hero,.lesson,.course,.row,.pcard,.about-panel,.rcard,.rapp,.gcard,.code,.cart-summary,.cart-empty,.ig-follow,.refer-card,.icard,.pdfc) *){
+    padding-left:max(18px,env(safe-area-inset-left))!important;padding-right:max(18px,env(safe-area-inset-right))!important;
+  }
+}

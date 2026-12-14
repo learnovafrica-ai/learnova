@@ -33,7 +33,7 @@ function title(k){var a=k.split(':');return (N[a[0]]||'Course '+a[0])+' - '+(LV[
 function draw(){
   app.textContent='';var s=D.stats;
   app.appendChild(h('div',{class:'grid'},[['Learners',s.users],['Course purchases',s.purchases],['Referrals',s.referrals],['Booking requests',s.requests],['Practicals to review',s.pending],['Deposits to approve',s.pendingDeposits],['Merchant applications',(D.mapps||[]).filter(function(m){return m.status==='pending'}).length]].map(function(x){return h('div',{class:'stat'},[h('b',{text:x[1]}),h('span',{class:'mute',text:x[0]})])})));
-  app.appendChild(h('div',{class:'tabs'},['deposits','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants'].map(function(t){return h('button',{class:t===tab?'on':'',text:t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
+  app.appendChild(h('div',{class:'tabs'},['deposits','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants','homepdf'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Home PDF':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
   if(tab==='merchants'){
     var M=(D.mapps||[]);
     if(!M.length)app.appendChild(h('p',{class:'mute',text:'No merchant applications yet.'}));
@@ -95,6 +95,18 @@ function draw(){
       btn.push(h('button',{class:'ok',text:'Dismiss',on:function(){mod({action:'dismiss',id:x.id})}}));
       app.appendChild(h('div',{class:'card'},[h('b',{text:(x.type==='post'?'Reported post':x.type==='msg'?'Reported chat message':'Reported user')+' - '+(x.authorEmail||'unknown')}),h('div',{class:'mute',text:'Reported by '+(x.by||'?')+' - '+new Date(x.at).toLocaleString()}),x.text?h('pre',{text:x.text}):h('div',{}),h('div',{class:'row'},btn)]));
     });
+  }
+  if(tab==='homepdf'){
+    var cur=D.homepdf,pt=h('input',{placeholder:'Title shown on the homepage, e.g. December study guide','aria-label':'Title',maxlength:'80'}),pf=h('input',{type:'file',accept:'application/pdf,.pdf','aria-label':'PDF file'}),pm=h('div',{class:'mute',role:'alert',text:'PDF files only, up to 4 MB. Posting a new one replaces the current one.'});
+    app.appendChild(h('div',{class:'card'},[h('b',{text:'Post a PDF on the homepage'}),h('div',{class:'mute',text:'It shows right after the hero card for every signed-in learner.'}),pt,pf,pm,h('button',{class:'pri',text:cur?'Replace PDF':'Post PDF',on:function(){
+      var f=pf.files&&pf.files[0];if(!f){pm.textContent='Choose a PDF first.';return}
+      if(!(f.type==='application/pdf'||/\.pdf$/i.test(f.name))){pm.textContent='Only PDF files are allowed.';return}
+      if(f.size>4000000){pm.textContent='That PDF is over 4 MB. Compress it and try again.';return}
+      pm.textContent='Uploading...';var rd=new FileReader();
+      rd.onload=function(){api('/api/admin/homepdf/set',{title:pt.value,name:f.name,data:rd.result}).then(load).catch(function(e){pm.textContent=e.message})};
+      rd.onerror=function(){pm.textContent='That file could not be read.'};rd.readAsDataURL(f)}})]));
+    if(cur)app.appendChild(h('div',{class:'card'},[h('span',{class:'tag',text:'Live on homepage'}),h('div',{style:'margin-top:8px'},[h('b',{text:cur.title})]),h('div',{class:'mute',text:cur.name+' - '+(cur.size/1048576).toFixed(2)+' MB - posted '+new Date(cur.at).toLocaleString()}),h('div',{class:'row'},[h('button',{class:'no',text:'Remove from homepage',on:function(){if(confirm('Remove this PDF from the homepage?'))api('/api/admin/homepdf/clear').then(load).catch(function(e){alert(e.message)})}})])]));
+    else app.appendChild(h('p',{class:'mute',text:'No PDF on the homepage right now.'}));
   }
   if(tab==='live'){
     var t=h('input',{placeholder:'Title, e.g. Weekly Q and A: Web Design','aria-label':'Title'}),w=h('input',{type:'datetime-local','aria-label':'Date and time'}),ho=h('input',{placeholder:'Host, e.g. Kofi (instructor)','aria-label':'Host'}),l=h('input',{placeholder:'Join link (https://...)','aria-label':'Link'}),ds=h('textarea',{rows:'2',placeholder:'What will you discuss?','aria-label':'Description'});

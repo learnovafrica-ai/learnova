@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v70';
+var VERSION = 'learnova-v83';
 var SHELL = [
   '/',
   '/index.html',
@@ -9,7 +9,7 @@ var SHELL = [
   '/bot-ova.css',
   '/bot-talk.js',
   '/bot-ai.js',
-  '/bot-show.js',
+  '/bot-show.js','/community-media.js','/home-photo.js','/home-photo.css','/community-media.css',
   '/bot-show.css',
   '/back-nav.js',
   '/bot-talk.css',
@@ -29,6 +29,7 @@ var SHELL = [
   '/interactive-ui.js',
   '/claude-shim.js',
   '/merchant-apply.js',
+  '/home-pdf.js','/edge-cards.css',
   '/new-courses.json',
   '/course-split.js',
   '/level-videos.js',

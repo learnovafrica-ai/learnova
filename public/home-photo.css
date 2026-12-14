@@ -1,0 +1,22 @@
+/* Home: daily picture card with the greeting on it; progress panel sits below */
+#home .hh{background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important;padding:0!important;display:block}
+#home .hh:before,#home .hh:after{display:none!important}
+.hh-pic{position:relative;overflow:hidden;border-radius:30px;aspect-ratio:3/4;max-height:72vh;background:#16324f;box-shadow:0 20px 40px #0a1a2c4d;isolation:isolate}
+.hh-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--hp,center 40%);opacity:0;transition:opacity .5s}
+.hh-pic img.ld{opacity:1}
+.hh-pic:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#0000 36%,#06101c99 66%,#06101cf0 100%)}
+.hh-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 20px 20px;color:#fff;text-shadow:0 2px 18px #000a}
+#home .hh-cap h2{margin:0;font-size:20px;font-weight:700;line-height:1.15;letter-spacing:.2px;text-shadow:0 2px 18px #000a}
+#hgreet:before{content:none!important;display:none!important}
+#hgreet .hg-n{display:block;font-size:46px;font-weight:900;line-height:1.02;letter-spacing:-1.4px;margin-top:2px;overflow-wrap:anywhere;color:#fff;text-shadow:0 3px 22px #000c,0 1px 3px #0008}
+#hgreet .hg-w{display:inline-flex;align-items:center;gap:8px}
+#hgreet .hg-w i{font-style:normal;display:inline-block;transform-origin:70% 70%;animation:hgwave 2.6s ease-in-out 1}
+.hh-date{margin-top:8px;font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#ffe2b8}
+.hh-body{position:relative;isolation:isolate;overflow:hidden;margin-top:12px;padding:16px 16px 18px;border-radius:26px;color:#fff;background:linear-gradient(125deg,#1a2a63 0%,#4a2c78 36%,#b02d62 72%,#e0563e 100%);box-shadow:0 18px 36px #3a1a6a55,inset 0 1px 0 #ffffff33}
+.hh-body .hh-top{margin:0 0 14px}
+.hh-body .hh-top:after{display:none}
+@keyframes hgwave{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-10deg)}60%{transform:rotate(14deg)}80%{transform:rotate(-6deg)}}
+@media(min-width:960px){.hh-pic{max-width:440px;max-height:600px;margin:0 auto}.hh-body{max-width:440px;margin-left:auto;margin-right:auto}#hgreet .hg-n{font-size:52px}}
+@media(max-width:340px){#hgreet .hg-n{font-size:38px}}
+@media(prefers-reduced-motion:reduce){.hh-pic img{transition:none}#hgreet .hg-w i{animation:none}}
+.rm .hh-pic img{transition:none}.rm #hgreet .hg-w i{animation:none}

@@ -1,0 +1,33 @@
+/* Voice notes, class PDFs and profile pictures */
+.av.avp{overflow:hidden;padding:0;background:#555}
+.av.avp img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.av.ave{line-height:1}
+.av.avs{width:20px;height:20px;font-size:10px;border-width:1px;vertical-align:middle;flex:none}
+.bub .who{display:flex;align-items:center;gap:6px}
+.av.avbig{width:84px;height:84px;font-size:36px;margin:0 auto;border-width:3px}
+.top .av.has-pic{color:#fff;font-size:20px;background-size:cover!important}
+.avedit{margin-top:12px;text-align:left}
+.cm-avgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+@media(max-width:420px){.cm-avgrid{grid-template-columns:repeat(4,1fr)}}
+.cm-avopt{aspect-ratio:1;border:2px solid transparent;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;min-width:44px;min-height:44px}
+.cm-avopt.on{border-color:#fff;box-shadow:0 0 0 2px var(--orange)}
+.cm-avopt:focus-visible,.vplay:focus-visible{outline:3px solid #33aefd;outline-offset:2px}
+.cin2 .cm-mic{padding:0 14px;font-size:18px;background:var(--c3);color:inherit}
+.cm-vnote{display:flex;align-items:center;gap:10px;min-width:190px}
+.vplay{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#33aefd;color:#06223d;display:grid;place-items:center;cursor:pointer;padding:0}
+.vplay svg{width:18px;height:18px;fill:currentColor}
+.vplay.busy{opacity:.6}
+.bub.me .vplay{background:#fff;color:var(--amber)}
+.cm-vbar{flex:1;height:6px;border-radius:3px;background:rgba(127,127,127,.35);overflow:hidden}
+.cm-vbar i{display:block;height:100%;width:0;background:currentColor;opacity:.85;transition:width .2s linear}
+.vdur{font-size:12px;font-variant-numeric:tabular-nums;opacity:.8}
+.vrec{display:flex;align-items:center;gap:10px;width:100%;min-height:44px}
+.vrec .vhint{flex:1;font-size:13px}
+.vdot{width:12px;height:12px;border-radius:50%;background:#e5484d;animation:vpulse 1s infinite}
+@keyframes vpulse{50%{opacity:.25}}
+.pdfcard{display:flex;align-items:center;gap:10px;margin:8px 0 2px;padding:10px;border-radius:12px;background:var(--c3)}
+.pdfico{flex:none;width:40px;height:48px;border-radius:6px;background:#d6403a;color:#fff;font:800 12px sans-serif;display:grid;place-items:center}
+.pdfmeta{flex:1;min-width:0;display:flex;flex-direction:column}
+.pdfmeta b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdfmeta span{font-size:12px;opacity:.7}
+@media(prefers-reduced-motion:reduce){.vdot{animation:none}.cm-vbar i{transition:none}}

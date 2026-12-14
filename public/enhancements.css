@@ -92,3 +92,43 @@
 .hh h2{font-size:24px}
 .hs{font-size:10px;padding:8px 0 7px}.hs span{letter-spacing:-.25px}
 @media(min-width:960px){#home .hh h2{font-size:34px}.hs{font-size:12px}}
+
+/* ===== Progress card: formal navy panel (replaces the playful look) ===== */
+#home #learn.lc{--text:#f1f7ff;--mute:#9db4cc;--c2:#ffffff12;--line:#ffffff1f;position:relative;overflow:hidden;padding:20px 18px 16px;color:var(--text);border:1px solid #2a4767;background:linear-gradient(160deg,#13304f 0%,#0e2239 55%,#0a1829 100%);box-shadow:0 10px 28px #02101f66}
+#home #learn.lc:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#8fd3ff,#33aefd 45%,#0a78cc)}
+#learn .lc-main{gap:16px}
+#learn .lc-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8fd3ff;margin-bottom:5px}
+#learn .lc-title{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+#learn .lc-sub{font-size:13px;color:var(--mute);margin-top:3px}
+#learn .lc-cur{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);letter-spacing:.02em}
+#learn .lc-cur b{color:var(--text);font-weight:600;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#learn .lc-path{gap:8px;margin-top:14px}
+#learn .lc-lv{background:none;border-radius:0;border-top:3px solid #ffffff26;padding:9px 0 0;align-items:flex-start;text-align:left;gap:2px;overflow:visible;animation:none;box-shadow:none;color:var(--mute)}
+#learn .lc-lv b{display:inline-flex;color:#6b829b;margin-bottom:3px}
+#learn .lc-ln{font-size:11.5px;font-weight:600;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#learn .lc-ls{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+#learn .lc-lv.done{background:none;color:var(--text);border-top-color:#33aefd}#learn .lc-lv.done b{color:#33aefd}
+#learn .lc-lv.cur{background:none;box-shadow:none;border-top-color:#8fd3ff}#learn .lc-lv.cur b,#learn .lc-lv.cur .lc-ls{color:#8fd3ff}
+#learn .lc-lv.lock .lc-ln{color:#7d93ab}
+#learn .lc-next{margin-top:16px}
+#learn .lc-nl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;font-weight:600;margin-bottom:8px}
+#learn .lc-k{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8fd3ff}
+#learn .lc-bar{height:4px;background:#ffffff1f}#learn .lc-bar i{background:linear-gradient(90deg,#8fd3ff,#0a78cc)}
+#learn .lc-toggle{color:var(--text);font-size:13px;font-weight:600;letter-spacing:.02em;margin-top:16px}
+#learn .lc-row{background:#ffffff0d;border:1px solid var(--line);border-radius:10px}
+#learn .lc-e{width:32px;height:32px;border-radius:8px;background:#33aefd24;color:#8fd3ff;display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:.05em}
+#learn .lc-seg i{background:#ffffff26}#learn .lc-seg i.on{background:#33aefd}
+#learn .lc-ring:focus-visible,#learn .lc-lv:focus-visible,#learn .lc-toggle:focus-visible,#learn .lc-row:focus-visible{outline-color:#8fd3ff}
+:root[data-theme="light"] #home #learn.lc{box-shadow:0 10px 30px #06335c40}
+
+/* ===== Settings: menu first, one section per screen ===== */
+.sm-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.sm-row{display:flex;align-items:center;gap:14px;width:100%;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);font-family:inherit;text-align:left;padding:14px 14px;cursor:pointer;min-height:64px}
+.sm-row:hover{border-color:#33aefd}
+.sm-row:focus-visible{outline:3px solid #0a78cc;outline-offset:2px}
+.sm-ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--c2);display:grid;place-items:center;color:#33aefd}
+.sm-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sm-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sm-t b{font-size:15px;font-weight:700}.sm-t span{font-size:12.5px;color:var(--mute)}
+.sm-v{flex:none;font-size:13px;color:var(--mute);font-weight:600}
+.sm-ch{flex:none;font-size:24px;line-height:1;color:var(--mute)}

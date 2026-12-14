@@ -28,7 +28,7 @@ function instagram(){var x=$('igfollow');if(!x||x.classList.contains('ig-spotlig
  var icon=document.createElement('span');icon.className='ig-icon';icon.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="7"/><circle cx="16" cy="16" r="5"/><circle cx="23" cy="9" r="1" fill="currentColor" stroke="none"/></svg>';x.prepend(icon);
  var text=x.querySelector('div');text.classList.add('ig-copy');text.querySelector('b').textContent='Your learning goes beyond the app.';
  var eyebrow=document.createElement('span');eyebrow.className='eyebrow';eyebrow.textContent='THE LEARNOVA COMMUNITY';text.prepend(eyebrow);
- text.querySelector('small').textContent='Fresh learning tips. Real inspiration. Stay connected on Instagram.';
+ text.querySelector('small').textContent='Fresh tips and inspiration, every day.';
  var a=$('iglink');a.textContent='Follow on Instagram ↗';a.setAttribute('aria-label','Follow learnOVA Africa on Instagram (opens in a new tab)');
 }
 var oldHome=drawHome;drawHome=function(){oldHome();instagram()};

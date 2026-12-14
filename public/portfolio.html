@@ -11,6 +11,12 @@ fetch('/api/portfolio/public',{method:'POST',headers:{'Content-Type':'applicatio
 .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})})
 .then(function(p){
   document.title=p.name+' - Portfolio';app.textContent='';
+  var AE=["\ud83e\udd8a","\ud83d\udc3c","\ud83e\udd81","\ud83d\udc2f","\ud83d\udc38","\ud83d\udc19","\ud83e\udd84","\ud83d\udc27","\ud83e\udd16","\ud83d\udc7e","\ud83d\ude80","\ud83c\udf1f","\ud83c\udfa8","\ud83c\udfa7","\ud83d\udcda","\u26bd"];
+  var av=String(p.av||''),ad=null,mm;
+  if(/^p:[a-f0-9]{24}$/.test(av)){ad=h('img',{src:'/f/'+av.slice(2),alt:'',style:'width:84px;height:84px;border-radius:50%;object-fit:cover;display:block'})}
+  else if((mm=/^e:(\d{1,2})$/.exec(av))&&+mm[1]>=16&&+mm[1]<21){ad=h('img',{src:'img/avatars/a'+(+mm[1]-15)+'-'+['curly','fade','afro','long','puffs'][+mm[1]-16]+'.svg',alt:'',style:'width:84px;height:84px;border-radius:50%;background:#132337;display:block'})}
+  else if((mm=/^e:(\d{1,2})$/.exec(av))&&AE[+mm[1]]){ad=h('div',{text:AE[+mm[1]],style:'width:84px;height:84px;border-radius:50%;background:#0c3a63;display:grid;place-items:center;font-size:42px'})}
+  if(ad)app.appendChild(ad);
   app.appendChild(h('h1',{text:p.name}));
   if(p.headline)app.appendChild(h('div',{class:'m',text:p.headline}));
   if(p.open)app.appendChild(h('div',{style:'margin-top:10px'},[h('span',{class:'t ok',text:'Open to work'})]));
