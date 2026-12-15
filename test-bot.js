@@ -112,12 +112,29 @@ const lastReq = () => seen[seen.length - 1];
   ok('server-tool pauses are continued until the answer is complete', r.s === 200 && /Searching\./.test(r.j.reply));
 
   mode = { failModel: 'claude-opus-5-5' }; seen.length = 0;
-  r = await chat(ama.token, 'Please explain in detail how interest rates affect savings and loans');
+  r = await chat(kofi.token, 'Please explain in detail how interest rates affect savings and loans');
   ok('if the deep model is unavailable the main model answers', r.s === 200 && seen.length === 2 && seen[1].model === 'claude-sonnet-5-5');
   mode = {};
 
   r = await chat(ama.token, 'UNCLOSED tell me a fact about rivers please');
   ok('a reply that is only private thinking counts as a failure, not an empty bubble', r.s === 502);
+
+  // ---- deeper teaching, staying on the question
+  mode = {}; seen.length = 0;
+  ok('explaining the open lesson, a named course or a PDF is always the deep tier', classify('explain this', [], { lesson: true }).tier === 'deep' && classify('explain the cyber security course', [], { course: true }).tier === 'deep' && classify('summarize it', [], { pdf: true }).tier === 'deep');
+  const lena = (await api('signup', { email: 'lena@x.co', password: 'secret1' })).j;
+  r = await chat(lena.token, 'explain the Cyber Security course');
+  ok('a named course the learner does not own gets its outline, so the bot can explain what it covers', r.s === 200 && /<course_outline>/.test(ctxOf(lastReq())) && /Phishing/.test(ctxOf(lastReq())));
+  ok('but not its paid lesson text or practicals', !/Practical:/.test(ctxOf(lastReq())));
+  ok('the teaching and stay-on-the-question rules are in the persona', /STAY ON THE QUESTION/.test(sys(lastReq())) && /EXPLAINING A COURSE, A LESSON OR A DOCUMENT/.test(sys(lastReq())) && /FINDING SOLUTIONS/.test(sys(lastReq())));
+  ok('the course explanation gets a bigger answer budget', lastReq().max_tokens >= 3000);
+  const mia = (await api('signup', { email: 'mia@x.co', password: 'secret1' })).j; seen.length = 0;
+  await chat(mia.token, 'what is phishing', { hist: [] });
+  await chat(mia.token, 'why?', { hist: [{ role: 'user', content: 'what is phishing' }, { role: 'assistant', content: 'Phishing is a scam message that tricks you into giving away passwords.' }] });
+  ok('a short follow-up still sends the earlier question as context', seen[1].messages.some(m => /phishing/i.test(m.content)));
+  const longLesson = 'Intro. ' + 'Compound interest grows money faster because you earn interest on interest. '.repeat(60);
+  await chat(mia.token, 'what does this mean', { focus: { view: 'player', course: 12, level: 0, topic: 'Interest', text: longLesson } });
+  ok('long lessons are no longer cut at 2,200 characters', /<current_lesson>/.test(ctxOf(lastReq())) && ctxOf(lastReq()).length > 3500);
 
   // ---- limits
   r = await chat(cap.token, 'BIGUSAGE one'); r = await chat(cap.token, 'BIGUSAGE two'); r = await chat(cap.token, 'BIGUSAGE three');

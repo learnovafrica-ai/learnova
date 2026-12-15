@@ -214,6 +214,7 @@ const ghs=(usd,rate)=>rate>0?Math.round(usd*rate*100)/100:0;
 const merPub=m=>({id:m,name:merName(m),info:(db.docs['merchants/'+m]||{}).info||'',buy:merRate(m,'buy'),sell:merRate(m,'sell')});
 // ---- community helpers
 const isPro=u=>!!(db.users[u]&&db.users[u].pro);
+const omc=(c,learner)=>{const m=(db.docs['omsg/'+c]||{msgs:[]}).msgs,l=m[m.length-1];return {n:m.length,fromLearner:!!l&&l.from===learner}};
 const muted=u=>!!(db.users[u]&&db.users[u].muted);
 const nm=u=>{const n=nameOf(u);return n==='Learner'?'Student':n};
 const AVN=21;
@@ -379,6 +380,20 @@ function api(q,r,j){
       return {code:c,title:db.docs[k].title,status:db.docs[k].status,at:db.docs[k].at,apps:Object.keys(db.docs).filter(a=>a.startsWith('apps/'+c+'/')).map(a=>({name:nameOf(a.split('/')[2]),av:avOf(a.split('/')[2]),msg:db.docs[a].msg,slug:db.docs[a].slug,verified:verified(a.split('/')[2]).length>0}))}}).sort((a,b)=>b.at-a.at);
     return send(r,200,{posts});
   }
+  // ---- Text the merchant: a small message thread on each deposit (DEP-) or cash out (PAY-), shared by the learner and the merchant.
+  if(u==='/api/ordermsg/list'||u==='/api/ordermsg/send'){
+    const code=String(j.code||''),o=db.docs[(code.startsWith('DEP-')?'deposits/':code.startsWith('PAY-')?'payouts/':'x/')+code];
+    if(!o||(o.uid!==id&&o.merchant!==id))return send(r,404,{error:'Order not found'});
+    const key='omsg/'+code,th=db.docs[key]||{msgs:[]},other=o.uid===id?o.merchant:o.uid;
+    if(u==='/api/ordermsg/send'){
+      const text=tx(j.text,400);
+      if(muted(id))return send(r,403,{error:'Your messaging has been paused. Contact the admin.'});
+      if(text.length<1)return send(r,400,{error:'Write a message first'});
+      if(limited('om:'+id,30))return send(r,429,{error:'Slow down a little and try again in a minute'});
+      th.msgs.push({from:id,text,at:Date.now()});th.msgs=th.msgs.slice(-200);db.docs[key]=th;save();
+    }
+    return send(r,200,{ok:1,with:o.uid===id?merName(o.merchant)||'Merchant':nameOf(o.uid),order:{code,amount:o.amount,status:o.status},msgs:th.msgs.map(m=>({mine:m.from===id,text:m.text,at:m.at}))});
+  }
   if(u==='/api/cashout/mine'){
     const merchants=Object.keys(db.users).filter(m=>isMer(m)&&merName(m)).map(merPub);
     return send(r,200,{available:avail(id),balance:wallet(id),min:MINP,feePct:r2(CASH_FEE*100),merchants,payouts:payoutsOf(id).map(p=>({code:p.code,amount:p.amount,fee:payFee(p),net:payNet(p),status:p.status,note:p.note||'',merchant:merName(p.merchant),rate:p.rate||0,ghs:p.ghs||0}))});
@@ -495,8 +510,8 @@ function api(q,r,j){
     }
     if(u==='/api/merchant/queue'){
       const list=Object.keys(db.docs).filter(k=>k.startsWith('payouts/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];
-        return {code:k.slice(8),amount:o.amount,fee:payFee(o),net:payNet(o),details:o.details,status:o.status,note:o.note||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0}}).sort((a,b)=>b.at-a.at);
-      const deposits=Object.keys(db.docs).filter(k=>k.startsWith('deposits/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];return {code:k.slice(9),amount:o.amount,status:o.status,ref:o.ref||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0}}).sort((a,b)=>b.at-a.at);
+        return {code:k.slice(8),amount:o.amount,fee:payFee(o),net:payNet(o),details:o.details,status:o.status,note:o.note||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0,chat:omc(k.slice(8),o.uid)}}).sort((a,b)=>b.at-a.at);
+      const deposits=Object.keys(db.docs).filter(k=>k.startsWith('deposits/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];return {code:k.slice(9),amount:o.amount,status:o.status,ref:o.ref||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0,chat:omc(k.slice(9),o.uid)}}).sort((a,b)=>b.at-a.at);
       return send(r,200,{profile:db.docs['merchants/'+id]||{name:'',info:'',buy:0,sell:0},list,deposits});
     }
     if(u==='/api/merchant/payout'){
@@ -639,7 +654,7 @@ function api(q,r,j){
     return send(r,404,{error:'Not found'});
   }
   if(u.startsWith('/api/c/')){
-    const me=id,g=Number(j.group||0),canGroup=c=>c===0||ownedOf(me).includes(c);
+    const me=id,g=Number(j.group||0),isGm=c=>{const x=db.docs['grp/'+c];return !!x&&x.members.includes(me)},canGroup=c=>c===0||ownedOf(me).includes(c)||isGm(c);
     const shape=(k,p)=>({id:k.slice(6),name:nm(p.uid),av:avOf(p.uid),kind:p.kind,text:p.text,at:p.at,group:p.group,likes:p.likes.length,liked:p.likes.includes(me),mine:p.uid===me,replies:p.replies.map(x=>({name:nm(x.uid),av:avOf(x.uid),text:x.text,at:x.at}))});
     const postOf=()=>{const p=db.docs['posts/'+j.id];return p&&!p.removed&&canGroup(p.group)?p:null};
     if(u==='/api/c/feed'){
@@ -657,8 +672,41 @@ function api(q,r,j){
       save();return send(r,200,{ok:1});
     }
     if(u==='/api/c/rooms'){
-      const count=gr=>gr===0?Object.keys(db.users).length:Object.keys(db.users).filter(x=>ownedOf(x).includes(gr)).length;
-      return send(r,200,{rooms:[0,...ownedOf(me)].map(gr=>{const m=(db.docs['rooms/'+gr]||{msgs:[]}).msgs,l=m[m.length-1];return {group:gr,last:l?l.text:'',lastBy:l?nm(l.uid):'',mine:!!l&&l.uid===me,at:l?l.at:0,members:count(gr)}})});
+      const count=gr=>Object.keys(db.users).filter(x=>ownedOf(x).includes(gr)).length;
+      const last=gr=>{const m=(db.docs['rooms/'+gr]||{msgs:[]}).msgs,l=m[m.length-1];return {last:l?l.text:'',lastBy:l?nm(l.uid):'',mine:!!l&&l.uid===me,at:l?l.at:0}};
+      const mine=Object.keys(db.docs).filter(k=>k.startsWith('grp/')&&db.docs[k].members.includes(me)).map(k=>db.docs[k]);
+      return send(r,200,{rooms:[...ownedOf(me).map(gr=>({group:gr,...last(gr),members:count(gr)})),...mine.map(x=>({group:x.id,custom:true,name:x.name,about:x.about,vis:x.vis,owner:x.owner===me,code:x.owner===me?x.code:'',...last(x.id),members:x.members.length}))]});
+    }
+    // ---- Groups people make themselves (course groups stay as they are) ----
+    if(u==='/api/c/grp/create'){
+      const name=tx(j.name,40),about=tx(j.about,140),vis=j.vis==='private'?'private':'public';
+      if(muted(me))return send(r,403,{error:'Your chat access has been paused. Contact the admin.'});
+      if(name.length<3)return send(r,400,{error:'Give the group a name of at least 3 letters'});
+      if(limited('gc:'+me,5))return send(r,429,{error:'Slow down and try again in a minute'});
+      const all=Object.keys(db.docs).filter(k=>k.startsWith('grp/')).map(k=>db.docs[k]);
+      if(all.filter(x=>x.owner===me).length>=5)return send(r,400,{error:'You can create up to 5 groups'});
+      if(all.some(x=>x.name.toLowerCase()===name.toLowerCase()))return send(r,400,{error:'A group with that name already exists'});
+      const gid=Math.max(9999,...all.map(x=>x.id))+1,code=crypto.randomBytes(3).toString('hex').toUpperCase();
+      db.docs['grp/'+gid]={id:gid,name,about,vis,code,owner:me,members:[me],at:Date.now()};save();
+      return send(r,200,{ok:1,group:gid,code});
+    }
+    if(u==='/api/c/grp/find'){
+      const q=tx(j.q,40).toLowerCase();
+      const list=Object.keys(db.docs).filter(k=>k.startsWith('grp/')).map(k=>db.docs[k]).filter(x=>x.vis==='public'&&!x.members.includes(me)&&(!q||(x.name+' '+x.about).toLowerCase().includes(q))).sort((a,b)=>b.members.length-a.members.length||b.at-a.at).slice(0,30);
+      return send(r,200,{groups:list.map(x=>({id:x.id,name:x.name,about:x.about,members:x.members.length,by:nm(x.owner)}))});
+    }
+    if(u==='/api/c/grp/join'){
+      const c=String(j.code||'').trim().toUpperCase(),x=c?Object.keys(db.docs).filter(k=>k.startsWith('grp/')).map(k=>db.docs[k]).find(y=>y.code===c):db.docs['grp/'+Number(j.id)];
+      if(!x||(!c&&x.vis!=='public'))return send(r,404,{error:c?'No group has that code':'Group not found'});
+      if(x.members.includes(me))return send(r,200,{ok:1,group:x.id});
+      if(x.members.length>=200)return send(r,400,{error:'This group is full'});
+      x.members.push(me);save();return send(r,200,{ok:1,group:x.id,name:x.name});
+    }
+    if(u==='/api/c/grp/leave'||u==='/api/c/grp/delete'){
+      const x=db.docs['grp/'+Number(j.id)];if(!x||!x.members.includes(me))return send(r,404,{error:'Group not found'});
+      if(u==='/api/c/grp/delete'){if(x.owner!==me)return send(r,403,{error:'Only the person who made the group can delete it'});delete db.docs['grp/'+x.id];delete db.docs['rooms/'+x.id];}
+      else{if(x.owner===me)return send(r,400,{error:'You made this group, so delete it instead of leaving'});x.members=x.members.filter(m=>m!==me)}
+      save();return send(r,200,{ok:1});
     }
     if(u==='/api/c/room'){
       if(!canGroup(g))return send(r,403,{error:'Buy this course to join its group chat'});
