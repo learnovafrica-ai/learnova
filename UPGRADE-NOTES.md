@@ -1,3 +1,19 @@
+# Admin: "Bot AI" test tab
+
+- Admin page (`/admin.html`, signed in with ADMIN_EMAIL) has a new **Bot AI** tab with a "Test the AI now" button. It sends one tiny message to your AI provider and says in plain words whether it works, or what is wrong: missing key or model, URL not ending in `/chat/completions`, a refused key (401/403), a wrong model or address (404/400), the free limit (429), no answer text, or no network. The key is never shown in full.
+- Files: `bot-brain.js` (`diag`), `server.js` (`/api/admin/bottest`, admin only), `public/admin.html`, `public/sw.js` (cache `learnova-v99`), `test-bot.js` (6 new checks).
+
+# Bot: topic and course check-ins stay in the small card
+
+- After a topic is read aloud, a level test is passed or a course is finished, the bot's "Any questions, or shall we proceed?" check-in now opens in the small card beside the bot, not the full-screen chat page. "I have a question" opens the card's typing box, the chips (explain simply, example, quiz me, continue) work in the card, and the microphone does not start by itself. The full chat is still opened by the profile menu and by the "Read it all in the big chat" button. PDF reading still opens the full chat.
+- Files: `public/bot-talk.js` (new `ovaOpenMini`, `ovaFocusMini`), `public/bot-topic.js`, `public/sw.js` (cache `learnova-v98`).
+
+# Bot: PDFs are always read by the built-in helper
+
+- Reading a PDF posted on the home feed, and questions about it ("summarize it", "what does the PDF say about X"), no longer call the AI. The phone answers instantly and for free, so it works with no key, a wrong key or an exhausted free tier. The old "I am not connected to my AI brain" message is gone.
+- The text extraction (`public/home-pdf.js`) now keeps line breaks, so the helper can tell headings from body text. A summary lists each section as "Heading: first sentence". A question returns the sentences that really contain the asked words (whole words, never headings), or says it could not find it. Scanned or image-only PDFs still cannot be read. Only the first 14 pages / 7,000 characters are used.
+- Files: `public/bot-ai.js`, `public/home-pdf.js`, `public/sw.js` (cache `learnova-v97`).
+
 # Bot: deeper explanations, answers that match the question, card that follows the bot
 
 - **Deeper teaching.** Asking the bot to explain the open lesson, a course by name, or a PDF it read now always gets the full teaching answer (plain meaning, why it matters, how it works step by step, worked example, common mistakes, a practice question). Problems get a "find the solution" answer: cause, best fix with steps, alternatives, how to check. Named courses bring their overview and level outlines (never paid lesson text or test answers) so the bot can explain what a course covers. Open-lesson text sent to the bot went from 2,200 to 6,000 characters, lesson notes from 4 x 1,800 to 5 x 2,200, and answer budgets rose (main 1,400 tokens, deep 3,200).

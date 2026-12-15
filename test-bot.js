@@ -155,6 +155,22 @@ const lastReq = () => seen[seen.length - 1];
   ok('OpenAI-compatible providers work with one model for every tier', fr.reply === 'Free answer.' && sentTo.b.model === 'llama-free' && sentTo.b.messages[0].role === 'system' && /Bearer free/.test(sentTo.o.headers.authorization));
   ok('they never get the web search tool, and need a model name to turn on', !sentTo.b.tools && !brainMod.createBrain({ titles: {}, prices: {}, env: { BOT_PROVIDER: 'openai', BOT_API_KEY: 'k' } }).enabled);
 
+  // ---- admin AI test: plain-words diagnosis
+  mode = {}; r = await api('admin/bottest', {}, boss.token);
+  ok('the admin AI test reaches the provider and reports it is working', r.s === 200 && r.j.ok === true && !/test-key/.test(JSON.stringify(r.j)));
+  ok('the admin AI test is admin only', (await api('admin/bottest', {}, ama.token)).s === 403);
+  const mkd = (env, f) => brainMod.createBrain({ titles: {}, prices: {}, facts: {}, env, fetch: f });
+  const bad = st => async () => ({ ok: false, status: st, text: async () => '{"error":"x KEYSECRET123456789012345678901 y"}' });
+  let dg = await mkd({ BOT_PROVIDER: 'openai', BOT_API_KEY: 'KEYSECRET123456789012345678901', BOT_API_URL: 'https://generativelanguage.googleapis.com', BOT_MODEL: 'gemini-2.5-flash' }, bad(404)).diag();
+  ok('diag says a short URL needs /chat/completions and a 404 means a wrong address or model', !dg.ok && dg.steps.some(x => /chat\/completions/.test(x)) && /404/.test(dg.problem));
+  ok('diag never shows the key', !/KEYSECRET123456789012345678901/.test(JSON.stringify(dg)));
+  dg = await mkd({ BOT_PROVIDER: 'openai', BOT_API_KEY: 'k'.repeat(30), BOT_API_URL: 'https://x/v1/chat/completions', BOT_MODEL: 'm' }, bad(401)).diag();
+  ok('diag explains a refused key', !dg.ok && /refused the key/.test(dg.problem));
+  dg = await mkd({ BOT_PROVIDER: 'openai', BOT_API_KEY: 'k'.repeat(30), BOT_API_URL: 'https://x/v1/chat/completions', BOT_MODEL: 'm' }, async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: '' }, finish_reason: 'length' }], usage: {} }) })).diag();
+  ok('diag explains an empty answer', !dg.ok && /no text/.test(dg.problem));
+  dg = await mkd({ BOT_PROVIDER: 'openai', BOT_API_KEY: 'k', BOT_API_URL: 'https://x/v1/chat/completions' }, async () => null).diag();
+  ok('diag flags a missing model name', !dg.ok && dg.steps.some(x => /BOT_MODEL/.test(x)));
+
   // ---- no-AI mode (no key at all)
   const wk = brainMod.createBrain({ titles: { 12: 'Cyber Security' }, prices: { 12: 18 }, facts: { MIN_DEPOSIT: 2, MIN_PAYOUT: 5, CASH_FEE: 1, FEE_PCT: 10, AUTO_DAYS: 3 }, env: {},
     fetch: async u => ({ ok: true, json: async () => /opensearch/.test(u) ? ['x', ['Ulaanbaatar'], [], []] : { title: 'Ulaanbaatar', type: 'standard', extract: 'Ulaanbaatar is the capital and most populous city of Mongolia. It is in the north. It is cold.' } }) });

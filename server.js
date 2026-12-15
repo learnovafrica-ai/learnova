@@ -827,6 +827,7 @@ function api(q,r,j){
   }
   if(u.startsWith('/api/admin/')){
     if(!ADMIN||db.users[id].email!==ADMIN)return send(r,403,{error:'Admin only'});
+    if(u==='/api/admin/bottest'){brain.diag().then(x=>send(r,200,x)).catch(e=>send(r,200,{ok:false,problem:String(e&&e.message||e).slice(0,200),steps:[]}));return}
     if(u==='/api/admin/overview'){
       const users=[],practicals=[];let purchases=0,referrals=0;
       for(const uid in db.users){

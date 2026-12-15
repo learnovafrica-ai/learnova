@@ -449,6 +449,37 @@ LEARNOVA COURSES AND PRICES (US dollars, one-time, covers all 4 levels): ${catal
     return { reply: p.text, followups: p.followups, nav: p.nav, tier, model, web: !!usedWeb };
   }
 
+  /* admin check: one tiny real request, so a wrong key, URL or model shows up as plain words instead of a silent fallback */
+  async function diag() {
+    const red = t => String(t || '').split(KEY || '\u0000').join('***').replace(/AIza[\w-]{20,}|AQ\.[\w.-]{20,}|sk-[\w-]{20,}/g, '***').slice(0, 400);
+    const out = { provider: OAI ? 'openai-compatible' : 'anthropic', model: M.main || '', url: '', key: KEY ? 'set (' + KEY.length + ' characters, starts with ' + KEY.slice(0, 3) + '...)' : 'missing', steps: [] };
+    try { const u = new globalThis.URL(URL); out.url = u.origin + u.pathname; } catch (e) { out.url = String(URL).slice(0, 80); out.steps.push('BOT_API_URL is not a valid web address.'); }
+    if (!KEY) out.steps.push(OAI ? 'BOT_API_KEY is empty. Add your key.' : 'ANTHROPIC_API_KEY is empty. Add your key, or use BOT_PROVIDER=openai with a free provider.');
+    if (OAI && !M.main) out.steps.push('BOT_MODEL is empty. Set it to an exact model name, for example gemini-2.5-flash.');
+    if (OAI && !/\/chat\/completions$/.test(out.url)) out.steps.push('BOT_API_URL should end with /chat/completions. For Gemini: https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+    if (/^\s|\s$|["']/.test(KEY || '') || /^\s|\s$|["']/.test(URL || '') || /^\s|\s$|["']/.test(M.main || '')) out.steps.push('A key, URL or model value has a space or quote mark at the start or end. Retype it without them.');
+    if (!(KEY && M.main)) { out.ok = false; out.problem = 'The AI is not switched on because a setting is missing.'; return out; }
+    const t0 = Date.now();
+    try {
+      const j = await post(M.main, [{ type: 'text', text: 'You are a connection test.' }], [{ role: 'user', content: 'Reply with the single word OK.' }], 300, undefined, 25000);
+      const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
+      out.ms = Date.now() - t0; out.reply = red(txt).slice(0, 80);
+      if (txt) { out.ok = true; out.problem = ''; }
+      else { out.ok = false; out.problem = 'The AI answered with no text. A "thinking" model can use up the whole answer budget on thinking. Try a plain flash model (for example gemini-2.5-flash-lite or another non-thinking one).'; }
+    } catch (e) {
+      out.ok = false; out.ms = Date.now() - t0; out.status = e.status || 0; out.detail = red(e.message);
+      const s = e.status;
+      out.problem = s === 401 || s === 403 ? 'The provider refused the key (' + s + '). The key is wrong, was deleted, or is not allowed to use this model. Make a new key at aistudio.google.com/apikey (Gemini keys normally start with AIza) and paste it with no spaces.'
+        : s === 404 ? 'The provider does not know that address or model (404). Check BOT_MODEL spelling against the model list, and that BOT_API_URL ends with /chat/completions.'
+        : s === 400 ? 'The provider rejected the request (400). Usually a wrong model name or a wrong URL.'
+        : s === 429 ? 'You have reached the provider free limit (429). Wait a while, or switch to another model or provider.'
+        : s >= 500 ? 'The provider had a problem (' + s + '). Try again in a minute.'
+        : e.name === 'AbortError' ? 'The provider did not answer in 25 seconds. Check the URL and try again.'
+        : 'The server could not reach the provider at all. Check BOT_API_URL and the server internet access.';
+    }
+    return out;
+  }
+
   function sanitizeFocus(f) {
     if (!f || typeof f !== 'object') return null;
     const view = String(f.view || '').replace(/[^a-z]/gi, '').slice(0, 20);
@@ -457,7 +488,7 @@ LEARNOVA COURSES AND PRICES (US dollars, one-time, covers all 4 levels): ${catal
     return { view, course, level, topic: esc(f.topic, 90), text: escBlock(f.text, 6000), pdf };
   }
 
-  return { ask, classify, parse, search, buildContext, enabled: !!KEY && !!M.main, local: env.BOT_LOCAL !== '0', models: M, size: chunks.length, system: SYSTEM, _usage: use };
+  return { diag, ask, classify, parse, search, buildContext, enabled: !!KEY && !!M.main, local: env.BOT_LOCAL !== '0', models: M, size: chunks.length, system: SYSTEM, _usage: use };
 }
 
 module.exports = { createBrain, classify, parse, tokens, Index, NAV_OK };
