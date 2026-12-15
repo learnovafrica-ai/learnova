@@ -15,7 +15,8 @@
   }
   function chips(list) { try { if (window.ovaAttach) window.ovaAttach(list); } catch (e) { } }
   function bot(t) { window.say('bot', t); try { if (typeof window.speak === 'function') window.speak(t); } catch (e) { } }
-  function open() { try { if (!window.chatOpen) window.toggleChat(true); } catch (e) { } }
+  /* the check-in happens in the small card beside the bot, not on the full-screen chat page */
+  function open() { try { if (window.chatOpen) return; if (!(window.ovaOpenMini && window.ovaOpenMini(true))) window.toggleChat(true); } catch (e) { } }
   function ask(q) { try { window.ask(q); } catch (e) { } }
 
   /* "Continue": press the button the learner would press to move on, or explain what is still needed */
@@ -63,6 +64,7 @@
         ['Quiz me on it', function () { ask('Ask me one quick question about this to check I understood.'); }],
         ['Continue', proceed]
       ]);
+      if (window.ovaFocusMini && window.ovaFocusMini()) return;
       var inp = $('cin') || document.querySelector('#chat input, #chat textarea'); if (inp && inp.focus) try { inp.focus(); } catch (e) { }
     }, 350);
   }

@@ -56,9 +56,40 @@
   }
   /* a PDF from the home feed that the learner asked Ova to read; remembered for 45 minutes so follow-up questions work */
   function pdfCtx() { var c = window.LNPDFCTX; return c && c.text && Date.now() - c.at < 45 * 60 * 1000 ? c : null; }
+  function pdfLines(t) { return String(t).split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean); }
+  function isHead(l) { return l.length >= 3 && l.length <= 70 && !/[.!?:;,]$/.test(l) && l.split(' ').length <= 9; }
+  function firstSent(s, max) { var m = s.match(/^.+?[.!?](\s|$)/), x = (m ? m[0] : s).trim(); return x.length > max ? x.slice(0, max).replace(/\s+\S*$/, '') + '...' : x; }
+  function pdfPoints(c) {   // heading + its first sentence, for every section of the PDF
+    var L = pdfLines(c.text), pts = [], head = '', body = [];
+    function flush() { if (head && body.length) pts.push('**' + head + ':** ' + firstSent(body.join(' '), 230)); head = ''; body = []; }
+    L.forEach(function (l) {
+      if (isHead(l)) { if (body.length) flush(); head = head && head.length + l.length < 60 ? head + ' - ' + l : l; }
+      else if (body.length || l.length >= 30) body.push(l);
+    });
+    flush();
+    if (pts.length > 1 && /learnova/i.test(pts[0])) pts.shift();   // the cover block of a learnOVA summary
+    return pts.slice(0, 8);
+  }
   function pdfSummary(c) {
-    var s = c.text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).filter(function (x) { return x.length > 40 && x.length < 260; }).slice(0, 5);
-    return s.length ? 'I am not connected to my AI brain right now, but here are the opening points of "' + c.title + '":\n\n- ' + s.join('\n- ') : 'I could read "' + c.title + '", but I cannot pick out clear points without my AI brain. Please try again in a moment.';
+    var pts = L_ok(c) ? pdfPoints(c) : [];
+    if (pts.length < 2) {   // no headings found: spread a few clear sentences across the whole text
+      var s = c.text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).filter(function (x) { return x.length > 40 && x.length < 260; }), n = Math.min(6, s.length);
+      pts = Array.from({ length: n }, function (_, i) { return s[Math.floor(i * s.length / n)]; });
+    }
+    if (!pts.length) return 'I could open "' + c.title + '" but I cannot pick out clear points from its text. Try asking a question about it, like "what does it say about ...".';
+    return 'Here are the main points of "' + c.title + '":\n\n- ' + pts.join('\n- ') + '\n\nAsk me about any point and I will find it in the PDF.';
+  }
+  function L_ok(c) { return pdfLines(c.text).length >= 6; }
+  function pdfAnswer(c, q) {
+    if (/\b(summar\w*|main points?|key points?|overview|what is it about|read (the|this|that) pdf|read it)\b/i.test(q)) return pdfSummary(c);
+    var qt = tok(q).filter(function (w) { return !/^(pdf|document|file|post|say|says|said|about|text)$/.test(w); }),
+      ss = [];
+    pdfLines(c.text).forEach(function (l) { if (!isHead(l)) l.split(/(?<=[.!?])\s+/).forEach(function (x) { if (x.length > 25) ss.push(x); }); });   // sentences only, never headings
+    function stm(w) { return w.replace(/(ing|es|s)$/, ''); }
+    var sc = ss.map(function (x, i) { var have = {}, m = 0; tok(x).forEach(function (w) { have[stm(w)] = 1; }); qt.forEach(function (w) { if (have[stm(w)]) m++; }); return { i: i, m: m }; })
+      .filter(function (x) { return x.m > 0; }).sort(function (a, b) { return b.m - a.m || a.i - b.i; }).slice(0, 4);
+    if (!qt.length || !sc.length) return 'I could not find that in "' + c.title + '". Try words that appear in the PDF, or ask me for its main points.';
+    return 'From "' + c.title + '":\n\n- ' + sc.sort(function (a, b) { return a.i - b.i; }).map(function (x) { var t = ss[x.i]; return t.length > 320 ? t.slice(0, 320).replace(/\s+\S*$/, '') + '...' : t; }).join('\n- ');
   }
 
   /* ---- rich text: paragraphs, lists, **bold**, `code` and code blocks, built with DOM calls only (never innerHTML) ---- */
@@ -134,7 +165,7 @@
     } catch (e) { return ''; }
   }
   function offline(q) {
-    var pc = pdfCtx(); if (pc && /\b(pdf|document|summar)/i.test(q)) return pdfSummary(pc);
+    var pc = pdfCtx(); if (pc && /\b(pdf|document|summar)/i.test(q)) return pdfAnswer(pc, q);
     var lo = String(q).toLowerCase();
     for (var i = 0; i < FB.length; i++) if (FB[i][0].test(lo)) return FB[i][1];
     if (isAppQ(lo)) return (window.brainApp || brain)(q);   // exact app answers, without the lesson-library lookup
@@ -225,7 +256,15 @@
     if (q.length < 2) return baseAsk(q);
     if (pending) { var w0 = words(t); if (w0 <= 6 && YES.test(t)) { clearChips(); return checkAnswer(true, q); } if (w0 <= 6 && NO.test(t)) { clearChips(); return checkAnswer(false, q); } pending = null; }
     var mine = ++seq; lastQ = q; stopThink(); clearChips();
-    var wc = words(t), pdfQ = !!pdfCtx() && /\b(pdf|document|summar\w*|this file|this post)\b/.test(t);   // about the PDF the learner asked Ova to read
+    var wc = words(t), pdfQ = !!pdfCtx() && /\b(pdf|document|summar\w*|this file|this post|main points?|key points?)\b/.test(t);   // about the PDF the learner asked Ova to read
+    if (pdfQ) {   // PDFs are always read by the built-in helper: instant, free, and it never depends on the AI being reachable
+      say('me', q);
+      return setTimeout(function () {
+        if (mine !== seq) return;
+        var r = pdfAnswer(pdfCtx(), q); say('bot', r); speak(spoken(r));
+        HIST.push({ role: 'user', content: q }, { role: 'assistant', content: r }); HIST = HIST.slice(-12);
+      }, 450);
+    }
     if (aiOff) {   // no AI on this server: the offline bot answers, searching the learner's own lessons when it has no ready answer
       say('me', q);
       return setTimeout(function () { if (mine !== seq || (!pdfQ && command(q))) return; var r = offline(q); say('bot', r); speak(spoken(r)); HIST.push({ role: 'user', content: q }, { role: 'assistant', content: r }); HIST = HIST.slice(-12); }, 450);

@@ -33,7 +33,7 @@ function title(k){var a=k.split(':');return (N[a[0]]||'Course '+a[0])+' - '+(LV[
 function draw(){
   app.textContent='';var s=D.stats;
   app.appendChild(h('div',{class:'grid'},[['Learners',s.users],['Course purchases',s.purchases],['Referrals',s.referrals],['Booking requests',s.requests],['Practicals to review',s.pending],['Deposits to approve',s.pendingDeposits],['Merchant applications',(D.mapps||[]).filter(function(m){return m.status==='pending'}).length]].map(function(x){return h('div',{class:'stat'},[h('b',{text:x[1]}),h('span',{class:'mute',text:x[0]})])})));
-  app.appendChild(h('div',{class:'tabs'},['deposits','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants','homepdf'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Home PDF':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
+  app.appendChild(h('div',{class:'tabs'},['deposits','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Home PDF':t==='bot'?'Bot AI':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
   if(tab==='merchants'){
     var M=(D.mapps||[]);
     if(!M.length)app.appendChild(h('p',{class:'mute',text:'No merchant applications yet.'}));
@@ -95,6 +95,19 @@ function draw(){
       btn.push(h('button',{class:'ok',text:'Dismiss',on:function(){mod({action:'dismiss',id:x.id})}}));
       app.appendChild(h('div',{class:'card'},[h('b',{text:(x.type==='post'?'Reported post':x.type==='msg'?'Reported chat message':'Reported user')+' - '+(x.authorEmail||'unknown')}),h('div',{class:'mute',text:'Reported by '+(x.by||'?')+' - '+new Date(x.at).toLocaleString()}),x.text?h('pre',{text:x.text}):h('div',{}),h('div',{class:'row'},btn)]));
     });
+  }
+  if(tab==='bot'){
+    var bo=h('div',{class:'mute',role:'status',text:'Press the button to test the bot\'s AI connection.'});
+    app.appendChild(h('div',{class:'card'},[h('b',{text:'Test the bot\'s AI'}),h('div',{class:'mute',text:'Sends one tiny message to your AI provider and tells you in plain words what is wrong, if anything. Your key is never shown in full.'}),bo,h('button',{class:'pri',text:'Test the AI now',on:function(){
+      bo.textContent='Testing...';
+      api('/api/admin/bottest').then(function(d){
+        bo.textContent='';var L=[(d.ok?'WORKING: the AI answered'+(d.ms?' in '+d.ms+' ms':'')+'.':'NOT WORKING: '+(d.problem||'unknown problem'))];
+        L.push('Provider: '+d.provider+'  |  Model: '+(d.model||'(empty)'));L.push('Address: '+(d.url||'(empty)'));L.push('Key: '+d.key);
+        if(d.status)L.push('Provider status: '+d.status);if(d.detail)L.push('Provider said: '+d.detail);
+        (d.steps||[]).forEach(function(s){L.push('Fix: '+s)});
+        L.forEach(function(x,i){bo.appendChild(h('div',{style:'margin:6px 0;'+(i===0?'font-weight:800;color:'+(d.ok?'#1a7f37':'#c0341d'):''),text:x}))});
+      }).catch(function(e){bo.textContent='Could not run the test: '+e.message});
+    }})]));
   }
   if(tab==='homepdf'){
     var cur=D.homepdfs||[],pt=h('input',{placeholder:'Title shown on the homepage, e.g. December study guide','aria-label':'Title',maxlength:'80'}),pf=h('input',{type:'file',accept:'application/pdf,.pdf','aria-label':'PDF file'}),pm=h('div',{class:'mute',role:'alert',text:'PDF files only, up to 4 MB each. Every learner can also post PDFs from the homepage. All posts show, newest first, in the second card and are read right there.'});

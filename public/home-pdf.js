@@ -151,8 +151,8 @@
       return task.promise.then(function (doc) {
         var out = '', n = Math.min(doc.numPages, 14), i = 1;
         function next() {
-          if (i > n || out.length > 7000) { try { task.destroy(); } catch (e) { } return out.replace(/\s+/g, ' ').trim().slice(0, 7000); }
-          return doc.getPage(i++).then(function (pg) { return pg.getTextContent(); }).then(function (tc) { out += tc.items.map(function (t) { return t.str; }).join(' ') + '\n'; return next(); });
+          if (i > n || out.length > 7000) { try { task.destroy(); } catch (e) { } return out.replace(/[ \t\r\f]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{2,}/g, '\n').trim().slice(0, 7000); }
+          return doc.getPage(i++).then(function (pg) { return pg.getTextContent(); }).then(function (tc) { out += tc.items.map(function (t) { return t.str + (t.hasEOL ? '\n' : ' '); }).join('') + '\n'; return next(); });
         }
         return next();
       });

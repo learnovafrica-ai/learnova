@@ -4,7 +4,7 @@
 (function () {
   var robot = $('robot'), wr = $('botwrap');
   if (!robot || !wr) return;
-  var NICK = 'ova_nick', open = false, awaitName = false, gi = 0, rec = null, listening = false, pollT = 0, SRx = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var quietOpen = false, NICK = 'ova_nick', open = false, awaitName = false, gi = 0, rec = null, listening = false, pollT = 0, SRx = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   var p = document.createElement('div');
   p.id = 'btalk'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Talk to learnOVA');
@@ -87,7 +87,7 @@
     for (i = k.length - 1; i >= 0; i--) if (k[i].classList.contains('bot')) { last = k[i]; break; }
     for (i = k.length - 1; i >= 0; i--) if (k[i] !== last) box.removeChild(k[i]);
     place();
-    if (newBot && last && !last.querySelector('.cq')) listenSoon();
+    if (newBot && last && !last.querySelector('.cq') && !quietOpen) listenSoon();
   }).observe(box, { childList: true });
 
   /* ---- listening ---- */
@@ -135,8 +135,9 @@
   }
 
   /* ---- open / close ---- */
-  function openMini() {
+  function openMini(quiet) {
     if (open) return;
+    quietOpen = !!quiet;                                   // quiet: the caller speaks first (e.g. the "any questions?" check-in), so no greeting and no microphone
     var l = robot.offsetLeft, t = robot.offsetTop, tr = robot.style.transition;
     robot.classList.remove('go'); robot.style.transition = 'none'; robot.style.left = l + 'px'; robot.style.top = t + 'px'; robot.offsetWidth; robot.style.transition = tr;
     open = true; chatOpen = true;
@@ -144,11 +145,15 @@
     box.innerHTML = ''; slot.appendChild(box);
     row.classList.remove('on'); status('');
     p.classList.add('on'); place(); setTimeout(place, 90); startTrack();
+    if (quiet) { try { wake(); } catch (e) { } robo('wave'); return; }
     var g = greeting(), ci = null;
     if (!awaitName && window.ovaCheckin) { ci = window.ovaCheckin(); if (ci) g = 'Hi ' + firstName() + '! ' + ci.text; }
     say('bot', g); speak(g); robo('wave');
     if (ci && window.ovaAttach) window.ovaAttach(ci.chips);
   }
+  /* for other scripts: talk in the small card beside the bot instead of the full-screen chat */
+  window.ovaOpenMini = function (quiet) { if (!open) openMini(quiet); return open; };
+  window.ovaFocusMini = function () { if (open) showTyping(true); return open; };
   function closeMini() {
     if (!open) return;
     open = false; chatOpen = false; stopTrack();
@@ -172,6 +177,7 @@
   }
   function submit(v) {
     v = String(v || '').trim(); if (!v) return;
+    quietOpen = false;
     inp.value = ''; stopListen(); status('');
     if (awaitName) {
       awaitName = false;
