@@ -24,7 +24,7 @@ document.head.appendChild(css);
 function box(){
   var d=document.createElement('div');d.className='ra-box';
   d.innerHTML='<b>'+ICON+'Let learnOVA read this to you</b><span class="ra-sub">Optional. The bot will read this aloud while you follow along.</span>'+
-   '<div class="ra-row"><button type="button" class="chip" data-ra="start">Start reading</button><button type="button" class="chip" data-ra="pause" style="display:none">Pause</button><button type="button" class="chip" data-ra="back" style="display:none" aria-label="Hear the last sentence again">Back a sentence</button><button type="button" class="chip" data-ra="restart" style="display:none">Start over</button></div>';
+   '<div class="ra-row"><button type="button" class="chip" data-ra="start">Start reading</button><button type="button" class="chip" data-ra="pause" style="display:none">Pause</button><button type="button" class="chip" data-ra="back" style="display:none" aria-label="Hear the last sentence again">Back a sentence</button><button type="button" class="chip" data-ra="restart" style="display:none">Start over</button><button type="button" class="chip" data-ra="ask">Ask a question</button></div>';
   return d}
 
 /* ---------- turning text into sentences with real pauses ----------
@@ -162,7 +162,7 @@ function stop(msg,finished){
 
 function speakNext(tok){
   if(!R||R.token!==tok)return;
-  if(R.i>=R.chunks.length){stop('All done! Tap Start reading to hear it again.',true);return}
+  if(R.i>=R.chunks.length){var fin=R;stop('',true);try{document.dispatchEvent(new CustomEvent('ln:read-done',{detail:{kind:fin.box&&fin.box.getAttribute('data-kind'),text:fin.text||''}}))}catch(e){}return}
   talk(true);arms(true);
   /* split the sentence into language runs so French, Spanish and Chinese words get a voice for that language */
   var segs;try{segs=window.LNSpeech?LNSpeech.segments(R.chunks[R.i],R.lang):null}catch(e){segs=null}
@@ -200,7 +200,7 @@ function start(boxEl,text,fresh){
   if(!text){if(window.toast)toast('Nothing to read here');return}
   stop();var tok=Date.now(),cc=chunk(text),ch=cc.chunks,key=hkey(boxEl.getAttribute('data-kind')||'x',text),pos=fresh?0:getPos(key);
   if(pos>=ch.length)pos=0;
-  R={box:boxEl,chunks:ch,gaps:cc.gaps,slow:cc.slow,i:pos,token:tok,paused:false,key:key,lang:(window.LNSpeech&&boxEl.getAttribute('data-kind')==='course')?LNSpeech.hintFor():''};
+  R={box:boxEl,text:text,chunks:ch,gaps:cc.gaps,slow:cc.slow,i:pos,token:tok,paused:false,key:key,lang:(window.LNSpeech&&boxEl.getAttribute('data-kind')==='course')?LNSpeech.hintFor():''};
   ui(boxEl,'playing');showBot();
   if(pos>0&&window.bubble)setTimeout(function(){bubble('Continuing where you stopped.',3500)},400);
   setTimeout(function(){speakNext(tok)},350)}
@@ -213,6 +213,7 @@ document.addEventListener('click',function(e){
   if(act==='start'){
     if(R&&R.box===boxEl){stop();return}
     start(boxEl,textFrom(host,kind))}
+  else if(act==='ask'){if(R)stop();try{document.dispatchEvent(new CustomEvent('ln:ask-topic',{detail:{kind:kind,text:textFrom(host,kind)}}))}catch(e){}}
   else if(act==='restart'){start(boxEl,textFrom(host,kind),true)}
   else if(act==='back'&&R&&R.box===boxEl&&CAN){
     /* hear the last sentence again: good for following a hard idea */

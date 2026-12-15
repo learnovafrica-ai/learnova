@@ -882,7 +882,7 @@ function drawCash(){
   $('cash').innerHTML='<button class="chip" data-go="home">Back</button>'+banner('coins','Cash out','Withdraw from your wallet')+'<div id="cb"><div class="mute">Loading...</div></div>';
   wapi('/api/cashout/mine').then(function(d){
     EARN=d.balance;CFEE=d.feePct||0;showBal();
-    $('cb').innerHTML='<div class="hero" style="margin-bottom:14px"><h2>Wallet: '+money(d.available)+'</h2><p>You can withdraw any amount from your wallet, including deposits, referral earnings and sales. A '+d.feePct+'% fee is taken from each cash out. The minimum is $'+d.min+'.</p></div><input id="ca" class="fld" type="number" min="'+d.min+'" max="'+d.available+'" placeholder="Amount in dollars" aria-label="Amount"><div id="cghs" style="margin:4px 6px 8px;font-weight:700" aria-live="polite"></div><textarea id="cd" class="fld" rows="2" placeholder="Where to send it, e.g. mobile money number and name, or bank details" aria-label="Payout details"></textarea>'+mpick(d.merchants||[],'mer','Choose a merchant to pay you','buy')+'<button class="btn" data-co="1">Request cash out</button><h3>Your requests</h3>'+(d.payouts.length?d.payouts.map(function(p){return '<div class="row" style="display:block"><b>$'+(+p.amount).toFixed(2)+(p.ghs?' ('+cedi(p.ghs)+')':'')+' - '+p.code+'</b><br><span>You get $'+(+p.net).toFixed(2)+' after a $'+(+p.fee).toFixed(2)+' fee</span><br><span>'+({pending:'Waiting for '+esc2(p.merchant||'the merchant'),paid:'Paid by '+esc2(p.merchant||'the merchant'),rejected:'Rejected'})[p.status]+(p.note?': '+esc2(p.note):'')+'</span></div>'}).join(''):'<div class="mute">No requests yet.</div>');
+    $('cb').innerHTML='<div class="hero" style="margin-bottom:14px"><h2>Wallet: '+money(d.available)+'</h2><p>You can withdraw any amount from your wallet, including deposits, referral earnings and sales. A '+d.feePct+'% fee is taken from each cash out. The minimum is $'+d.min+'.</p></div><input id="ca" class="fld" type="number" min="'+d.min+'" max="'+d.available+'" placeholder="Amount in dollars" aria-label="Amount"><div id="cghs" style="margin:4px 6px 8px;font-weight:700" aria-live="polite"></div><textarea id="cd" class="fld" rows="2" placeholder="Where to send it, e.g. mobile money number and name, or bank details" aria-label="Payout details"></textarea>'+mpick(d.merchants||[],'mer','Choose a merchant to pay you','buy')+'<button class="btn" data-co="1">Request cash out</button><h3>Your requests</h3>'+(d.payouts.length?d.payouts.map(function(p){return '<div class="row" style="display:block"><b>$'+(+p.amount).toFixed(2)+(p.ghs?' ('+cedi(p.ghs)+')':'')+' - '+p.code+'</b><br><span>You get $'+(+p.net).toFixed(2)+' after a $'+(+p.fee).toFixed(2)+' fee</span><br><span>'+({pending:'Waiting for '+esc2(p.merchant||'the merchant'),paid:'Paid by '+esc2(p.merchant||'the merchant'),rejected:'Rejected'})[p.status]+(p.note?': '+esc2(p.note):'')+'</span><br><button type="button" class="chip" style="margin-top:8px" data-omsg="'+p.code+'">Message '+esc2(p.merchant||'merchant')+'</button></div>'}).join(''):'<div class="mute">No requests yet.</div>');
   }).catch(function(e){$('cb').innerHTML='<div class="row"><span>'+esc2(e.message)+'</span></div>'});
 }
 function cedi(n){return 'GH\u00a2'+(+n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -1102,15 +1102,15 @@ function drawDeposit(){
   wapi('/api/deposit/mine').then(function(d){
     EARN=d.balance;showBal();
     var st={awaiting:'Send the money, then tell us',submitted:'Waiting for admin approval',approved:'Approved and added to your wallet',rejected:'Rejected'};
-    $('db').innerHTML='<div class="hero" style="margin-bottom:14px"><h2>Wallet: '+money(d.balance)+'</h2><p>You cannot buy a course directly. Deposit first, then buy courses from your wallet.</p></div><div class="lesson"><b>How it works</b><br>1. Pick a merchant and an amount.<br>2. Send the money to that merchant.<br>3. Enter your payment reference.<br>4. The admin approves it and your wallet is topped up.</div>'+mpick(d.merchants||[],'dmer','Choose a merchant to send your money to','sell')+'<input id="da" class="fld" type="number" min="'+d.min+'" placeholder="Amount in dollars (minimum $'+d.min+')" aria-label="Deposit amount"><div id="dghs" style="margin:4px 6px 8px;font-weight:700" aria-live="polite"></div><button class="btn" data-dep="1">Create deposit</button><h3>Your deposits</h3>'+(d.deposits.length?d.deposits.map(function(x){return '<div class="row" style="display:block"><b>$'+(+x.amount).toFixed(2)+(x.ghs?' ('+cedi(x.ghs)+')':'')+' - '+x.code+'</b><br><span>'+st[x.status]+(x.note?': '+esc2(x.note):'')+'</span>'+(x.status==='awaiting'?'<div class="mute" style="margin:8px 0;line-height:1.5">Send '+(x.ghs?cedi(x.ghs)+' (rate '+cedi(x.rate)+' per $1)':'$'+(+x.amount).toFixed(2))+' to '+esc2(x.merchant)+'. '+esc2(x.info)+' Use '+x.code+' as the payment note.</div><input id="dr-'+x.code+'" class="fld" placeholder="Payment reference or sender name" aria-label="Payment reference"><button class="btn" data-dpay="'+x.code+'">I have sent it</button>':'')+'</div>'}).join(''):'<div class="mute">No deposits yet.</div>');
+    $('db').innerHTML='<div class="hero" style="margin-bottom:14px"><h2>Wallet: '+money(d.balance)+'</h2><p>You cannot buy a course directly. Deposit first, then buy courses from your wallet.</p></div><div class="lesson"><b>How it works</b><br>1. Pick a merchant and an amount.<br>2. Send the money to that merchant.<br>3. Enter your payment reference.<br>4. The admin approves it and your wallet is topped up.</div>'+mpick(d.merchants||[],'dmer','Choose a merchant to send your money to','sell')+'<input id="da" class="fld" type="number" min="'+d.min+'" placeholder="Amount in dollars (minimum $'+d.min+')" aria-label="Deposit amount"><div id="dghs" style="margin:4px 6px 8px;font-weight:700" aria-live="polite"></div><button class="btn" data-dep="1">Create deposit</button><h3>Your deposits</h3>'+(d.deposits.length?d.deposits.map(function(x){return '<div class="row" style="display:block"><b>$'+(+x.amount).toFixed(2)+(x.ghs?' ('+cedi(x.ghs)+')':'')+' - '+x.code+'</b><br><span>'+st[x.status]+(x.note?': '+esc2(x.note):'')+'</span>'+(x.status==='awaiting'?'<div class="mute" style="margin:8px 0;line-height:1.5">Send '+(x.ghs?cedi(x.ghs)+' (rate '+cedi(x.rate)+' per $1)':'$'+(+x.amount).toFixed(2))+' to '+esc2(x.merchant)+'. '+esc2(x.info)+' Use '+x.code+' as the payment note.</div><input id="dr-'+x.code+'" class="fld" placeholder="Payment reference or sender name" aria-label="Payment reference"><button class="btn" data-dpay="'+x.code+'">I have sent it</button>':'')+'<button type="button" class="chip" style="margin-top:8px" data-omsg="'+x.code+'">Message '+esc2(x.merchant||'merchant')+'</button></div>'}).join(''):'<div class="mute">No deposits yet.</div>');
   }).catch(function(e){$('db').innerHTML='<div class="row"><span>'+esc2(e.message)+'</span></div>'});
 }
-var CT='groups',CG=null,CM=null,CP={f:'chats'},CPoll=0;
+var CT='people',CG=null,CM=null,CP={f:'chats'},CPoll=0,CGV='list',GI={},GN={};
 function at2(x){return esc2(x).replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function ago(t){var m=Math.round((Date.now()-t)/60000);return m<1?'now':m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'}
 function cerr(e){var b=$('cb2');if(b)b.innerHTML=`<div class='row'><span>${esc2(e.message)}</span></div>`}
 function stopPoll(){clearInterval(CPoll);CPoll=0}
-function roomName(g){return g?cn(g):'Everyone'}
+function roomName(g){return GN[g]||(g?cn(g):'Group')}
 /* ---- Classes: teachers create a class, students join with the teacher's code ---- */
 var CK=null,CKT='board',CKD=null,CKV='list';
 function kcode(c){return c.slice(0,3)+' '+c.slice(3)}
@@ -1198,13 +1198,13 @@ function classClick(d){
 }
 function drawComm(){
   stopPoll();var inChat=(CT==='groups'&&CG!==null)||(CT==='people'&&CM)||(CT==='classes'&&(CK||CKV!=='list'));
-  $('comm').innerHTML=(inChat?'':banner('mentor','Community','Chat with your groups and find people','c')+`<div class='chips'>${[['groups','Groups'],['classes','Classes'],['people','People'],['live','Live']].map(function(x){return `<button class='chip${CT===x[0]?' on':''}' data-ct='${x[0]}'>${x[1]}</button>`}).join('')}</div>`)+`<div id='cb2'><div class='mute'>Loading...</div></div>`;
+  $('comm').innerHTML=(inChat?'':banner('mentor','Community','Find people, then chat in your groups','c')+`<div class='chips'>${[['people','People'],['groups','Groups'],['classes','Classes'],['live','Live']].map(function(x){return `<button class='chip${CT===x[0]?' on':''}' data-ct='${x[0]}'>${x[1]}</button>`}).join('')}</div>`)+`<div id='cb2'><div class='mute'>Loading...</div></div>`;
   cload();
 }
 function msgHtml(m){return `<div class='bub${m.mine?' me':''}'>${m.mine?'':`<div class='who'>${avh(m.av,m.name,{size:20,cls:'avs'})}${esc2(m.name)}</div>`}${esc2(m.text)}<div class='tm'>${ago(m.at)}${m.mine?'':` <button class='rp' data-rm='${m.at}'>Report</button>`}</div></div>`}
 function paint(boxId,html,first){var box=$(boxId);if(!box)return;if(box._h===html&&!first)return;box._h=html;var low=first||box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=html;if(low)box.scrollTop=box.scrollHeight;if(window.cmAfterPaint)cmAfterPaint(boxId)}
 function openRoom(){
-  $('cb2').innerHTML=`<div style='display:flex;align-items:center;gap:8px'><button class='chip' data-cback='1'>Back</button><h3 style='margin:0'>${esc2(roomName(CG))}</h3></div><div id='rmsgs' class='rbox' aria-live='polite'></div><div class='cin2'><textarea id='rmin' class='fld' rows='1' maxlength='400' placeholder='Message the group' aria-label='Message'></textarea><button class='mini' data-rsend='1'>Send</button></div>`;
+  $('cb2').innerHTML=`<div style='display:flex;align-items:center;gap:8px'><button class='chip' data-cback='1'>Back</button><h3 style='margin:0;flex:1;min-width:0'>${esc2(roomName(CG))}</h3>${GI[CG]?(GI[CG].owner?`<button class='chip' data-gshare='1'>Invite</button><button class='chip' data-gdel='1'>Delete</button>`:`<button class='chip' data-gleave='1'>Leave</button>`):''}</div><div id='rmsgs' class='rbox' aria-live='polite'></div><div class='cin2'><textarea id='rmin' class='fld' rows='1' maxlength='400' placeholder='Message the group' aria-label='Message'></textarea><button class='mini' data-rsend='1'>Send</button></div>`;
   pollRoom(true);CPoll=setInterval(function(){pollRoom(false)},5000);
 }
 function pollRoom(first){wapi('/api/c/room',{group:CG}).then(function(d){paint('rmsgs',d.msgs.length?d.msgs.map(msgHtml).join(''):`<div class='mute' style='text-align:center;padding:20px'>No messages yet. Say hello!</div>`,first)}).catch(function(e){if(first)cerr(e)})}
@@ -1224,8 +1224,13 @@ function cload(){
   var b=$('cb2');
   if(CT==='groups'){
     if(CG!==null){openRoom();return}
+    if(CGV==='create'){b.innerHTML=`<div style='display:flex;align-items:center;gap:8px'><button class='chip' data-gv='list'>Back</button><h3 style='margin:0'>Create a group</h3></div><div class='lesson'><input id='gname' class='fld' maxlength='40' placeholder='Group name, e.g. Web Design Study Club' aria-label='Group name'><div style='height:8px'></div><textarea id='gabout' class='fld' rows='2' maxlength='140' placeholder='What is it about? (optional)' aria-label='About the group'></textarea><div style='height:8px'></div><select id='gvis' class='fld' aria-label='Who can join'><option value='public'>Public: anyone can find and join</option><option value='private'>Private: people join with a code</option></select><div style='height:10px'></div><button class='btn' data-gmk='1'>Create group</button></div>`;return}
+    if(CGV==='find'){
+      b.innerHTML=`<div style='display:flex;align-items:center;gap:8px'><button class='chip' data-gv='list'>Back</button><h3 style='margin:0'>Find groups</h3></div><div class='lesson'><b>Have an invite code?</b><div style='display:flex;gap:8px;margin-top:8px'><input id='gcode' class='fld' maxlength='8' placeholder='Code' aria-label='Invite code' style='text-transform:uppercase'><button class='mini' data-gjc='1'>Join</button></div></div><div style='display:flex;gap:8px;margin:10px 0'><input id='gq' class='fld' maxlength='40' placeholder='Search groups' aria-label='Search groups'><button class='mini' data-gsr='1'>Search</button></div><div id='gres'><div class='mute'>Loading...</div></div>`;
+      var q=(GI._q||'');wapi('/api/c/grp/find',{q:q}).then(function(d){var el=$('gres');if(!el)return;el.innerHTML=d.groups.length?d.groups.map(function(x){return `<div class='row' style='width:100%;gap:10px'><div class='av' style='flex:none'>${esc2(x.name.charAt(0).toUpperCase())}</div><div style='min-width:0;flex:1'><b>${esc2(x.name)}</b><span class='pv'>${esc2(x.about||'By '+x.by)}</span><span class='pv'>${x.members} member${x.members===1?'':'s'}</span></div><button class='mini' data-gjoin='${x.id}'>Join</button></div>`}).join(''):`<div class='mute' style='padding:12px 4px'>No groups to join yet. Be the first and create one!</div>`}).catch(cerr);return}
     wapi('/api/c/rooms').then(function(d){
-      b.innerHTML=d.rooms.map(function(r){var nm=roomName(r.group);return `<button class='row' style='width:100%;border:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer' data-cg='${r.group}'><div class='av' style='flex:none'>${esc2(nm.charAt(0).toUpperCase())}</div><div style='min-width:0;flex:1;overflow:hidden'><b>${esc2(nm)}</b><span class='pv'>${r.last?esc2(r.lastBy+': '+r.last).slice(0,60):'No messages yet. Say hello!'}</span></div><span class='lp' style='margin-left:auto;background:var(--c2);flex:none'>${r.members} members</span></button>`}).join('')+`<p class='mute' style='margin:12px 4px'>Every course you buy adds its own group chat.</p>`;
+      d.rooms.forEach(function(r){if(r.custom){GN[r.group]=r.name;GI[r.group]=r}});
+      b.innerHTML=`<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'><button class='btn' style='width:auto;padding:10px 16px' data-gv='create'>+ Create a group</button><button class='chip' data-gv='find'>Find groups</button></div>`+(d.rooms.length?d.rooms.map(function(r){var nm=roomName(r.group);return `<button class='row' style='width:100%;border:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer' data-cg='${r.group}'><div class='av' style='flex:none'>${esc2(nm.charAt(0).toUpperCase())}</div><div style='min-width:0;flex:1;overflow:hidden'><b>${esc2(nm)}</b><span class='pv'>${r.last?esc2(r.lastBy+': '+r.last).slice(0,60):'No messages yet. Say hello!'}</span></div><span class='lp' style='margin-left:auto;background:var(--c2);flex:none'>${r.custom&&r.vis==='private'?'Private - ':''}${r.members} members</span></button>`}).join(''):`<div class='lesson'><b>No groups yet</b><p class='mute' style='margin:6px 0 0'>Create a group for your friends or study partners, or find one to join.</p></div>`)+`<p class='mute' style='margin:12px 4px'>Every course you buy adds its own group chat. You can also make your own.</p>`;
     }).catch(cerr);return;
   }
   if(CT==='people'){
@@ -1251,7 +1256,14 @@ $('comm').addEventListener('click',function(e){
   function rep(ty,id){wapi('/api/c/report',{type:ty,id:id}).then(function(){toast('Reported. The team will review it.')}).catch(function(x){toast(x.message)})}
   function dm(id,nm,ty,dr){CT='people';CM={id:id,nm:nm,type:ty,draft:dr};drawComm()}
   if(classClick(d))return;
-  if(d.ct){CT=d.ct;CM=null;CG=null;CK=null;CKD=null;CKV='list';drawComm();return}
+  if(d.gv){CGV=d.gv;GI._q='';cload();return}
+  if(d.gmk){var nmv=$('gname').value.trim();if(nmv.length<3){toast('Give the group a name');return}wapi('/api/c/grp/create',{name:nmv,about:$('gabout').value,vis:$('gvis').value}).then(function(r){GN[r.group]=nmv;CGV='list';CG=r.group;toast('Group created. Invite code '+r.code);wapi('/api/c/rooms').then(function(x){x.rooms.forEach(function(q){if(q.custom){GN[q.group]=q.name;GI[q.group]=q}});drawComm()}).catch(function(){drawComm()})}).catch(function(x){toast(x.message)});return}
+  if(d.gsr){GI._q=$('gq').value.trim();cload();return}
+  if(d.gjoin||d.gjc){var body=d.gjc?{code:$('gcode').value}:{id:+d.gjoin};wapi('/api/c/grp/join',body).then(function(r){CGV='list';toast('You joined the group');CG=r.group;wapi('/api/c/rooms').then(function(x){x.rooms.forEach(function(q){if(q.custom){GN[q.group]=q.name;GI[q.group]=q}});drawComm()}).catch(function(){drawComm()})}).catch(function(x){toast(x.message)});return}
+  if(d.gshare){var g=GI[CG]||{},tx2='Join my group "'+g.name+'" on learnOVA. Open Community, then Groups, then Find groups, and enter the code '+g.code+'.';if(navigator.share)navigator.share({title:'Join my group',text:tx2}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(tx2).then(function(){toast('Invite copied')},function(){toast(tx2)});else toast(tx2);return}
+  if(d.gdel){if(confirm('Delete this group and its messages for everyone?'))wapi('/api/c/grp/delete',{id:CG}).then(function(){delete GI[CG];CG=null;toast('Group deleted');drawComm()}).catch(function(x){toast(x.message)});return}
+  if(d.gleave){if(confirm('Leave this group?'))wapi('/api/c/grp/leave',{id:CG}).then(function(){delete GI[CG];CG=null;toast('You left the group');drawComm()}).catch(function(x){toast(x.message)});return}
+  if(d.ct){CT=d.ct;CM=null;CG=null;CK=null;CKD=null;CKV='list';CGV='list';drawComm();return}
   if(d.cg!==undefined){CG=+d.cg;drawComm();return}
   if(d.cf){CP.f=d.cf;CM=null;drawComm();return}
   if(d.cback!==undefined){CM=null;CG=null;drawComm();return}
@@ -1815,13 +1827,12 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="enhancements.js"></script>
 <script src="bot-talk.js"></script>
 <script src="bot-ai.js"></script>
-<script src="bot-show.js"></script><script src="community-media.js"></script><script src="home-photo.js"></script>
+<script src="bot-show.js"></script><script src="bot-topic.js"></script><script src="community-media.js"></script><script src="home-photo.js"></script>
 <script src="back-nav.js"></script>
 <script src="library-data.js"></script>
 <script src="library-more.js"></script>
 <script src="interactive-ui.js"></script>
-<script src="library-art.js"></script>
-<script src="library-scenes.js"></script>
+<script src="lib-pdf.js"></script>
 <script src="library.js"></script>
 <script src="speech-lang.js"></script>
 <script src="read-aloud.js"></script>
@@ -1836,6 +1847,7 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="topic-explainer-data.js"></script>
 <script src="topic-explainer.js"></script>
 <script src="merchant-apply.js"></script>
+<script src="order-chat.js"></script>
 <script src="home-pdf.js"></script>
 </body>
 </html>

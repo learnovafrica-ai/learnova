@@ -18,6 +18,7 @@ function login(msg){
       .then(function(j){tok=j.token;localStorage.setItem('ln_merchant_token',tok);localStorage.setItem('ln_merchant_uid',j.id);load()}).catch(function(x){m.textContent=x.message})}})]));
 }
 function load(){api('/api/merchant/queue').then(draw).catch(function(x){login(/Merchant only|Sign in/.test(x.message)?'Sign in with your merchant account. The admin must make your account a merchant first.':x.message)})}
+function chatBtn(x){var c=x.chat||{n:0},b=h('button',{type:'button',class:c.fromLearner?'pri':'',text:(c.fromLearner?'New message from '+x.learner:'Message '+x.learner)+(c.n?' ('+c.n+')':''),style:'margin-top:10px'});b.setAttribute('data-omsg',x.code);return h('div',{class:'row'},[b])}
 function cedi(n){return 'GH\u00a2'+(+n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
 function draw(d){
   app.textContent='';
@@ -37,7 +38,7 @@ function draw(d){
     function dec(st){api('/api/merchant/payout',{code:x.code,status:st,note:note.value}).then(load).catch(function(e){alert(e.message)})}
     var k=[h('b',{text:x.code+' - $'+x.amount}),h('div',{class:'mute',text:'For '+x.learner+' - '+new Date(x.at).toLocaleString()}),x.ghs?h('div',{text:'Pay the learner '+cedi(x.ghs)+' ($'+x.net+' after the $'+x.fee+' fee, at '+cedi(x.rate)+' per $1)',style:'font-weight:700;margin:4px 0'}):h('div',{text:'Pay the learner $'+x.net+' ($'+x.fee+' fee already taken)',style:'font-weight:700;margin:4px 0'}),h('div',{text:'Send to: '+x.details}),h('span',{class:'tag',text:x.status==='paid'?'Paid':x.status==='rejected'?'Rejected':'Waiting for you'})];
     if(x.status==='pending'){k.push(note);k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'I have sent the money',on:function(){if(confirm('Confirm you sent '+(x.ghs?cedi(x.ghs):'$'+x.amount)+' to this learner?'))dec('paid')}}),h('button',{class:'no',text:'Cannot pay this',on:function(){dec('rejected')}})]))}
-    app.appendChild(h('div',{class:'card'},k));
+    k.push(chatBtn(x));app.appendChild(h('div',{class:'card'},k));
   });
   app.appendChild(h('h2',{text:'Deposits sent to you'}));
   app.appendChild(h('p',{class:'mute',text:'Learners pay you in cedis, then the admin approves the deposit after you confirm the money arrived.'}));
@@ -47,7 +48,7 @@ function draw(d){
   dp.sort(function(a,b){return (a.status==='submitted'?0:1)-(b.status==='submitted'?0:1)||b.at-a.at}).forEach(function(x){
     app.appendChild(h('div',{class:'card'},[h('b',{text:x.code+' - $'+x.amount}),h('div',{class:'mute',text:'From '+x.learner+' - '+new Date(x.at).toLocaleString()}),
       x.ghs?h('div',{text:'Expect '+cedi(x.ghs)+' ($'+x.amount+' at '+cedi(x.rate)+' per $1)',style:'font-weight:700;margin:4px 0'}):h('span'),
-      h('div',{text:'Payment reference: '+(x.ref||'not sent yet')}),h('span',{class:'tag',text:dtxt[x.status]||x.status})]));
+      h('div',{text:'Payment reference: '+(x.ref||'not sent yet')}),h('span',{class:'tag',text:dtxt[x.status]||x.status}),chatBtn(x)]));
   });
   app.appendChild(h('h2',{text:'Account'}));
   app.appendChild(h('div',{class:'card'},[h('b',{text:'Sign out'}),
@@ -60,4 +61,4 @@ function signOut(){
   tok=null;login('You have signed out.');window.scrollTo(0,0);
 }
 if(tok)load();else login();
-</script></body></html>
+</script><script src="order-chat.js"></script></body></html>

@@ -51,6 +51,30 @@
     if (r.top + dy < top) dy = top - r.top;
     if (dy) p.style.transform = 'translateY(' + dy + 'px)';
   }
+  /* The card is glued to the bot: whatever moves the bot (dragging it, it flying or wandering, a song or dance, the window turning or
+     resizing) moves the card with it, frame by frame, for as long as the card is open. */
+  var trackId = 0, lastKey = '';
+  function track() {
+    trackId = 0;
+    if (!open) return;
+    var key = robot.offsetLeft + ',' + robot.offsetTop + ',' + robot.offsetWidth + ',' + robot.offsetHeight + ',' + wr.clientWidth + ',' + wr.clientHeight + ',' + p.offsetHeight;
+    if (key !== lastKey) { place(); lastKey = robot.offsetLeft + ',' + robot.offsetTop + ',' + robot.offsetWidth + ',' + robot.offsetHeight + ',' + wr.clientWidth + ',' + wr.clientHeight + ',' + p.offsetHeight; }
+    trackId = requestAnimationFrame(track);
+  }
+  function startTrack() { lastKey = ''; if (!trackId) trackId = requestAnimationFrame(track); }
+  function stopTrack() { if (trackId) cancelAnimationFrame(trackId); trackId = 0; }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && open) { place(); startTrack(); } });
+  window.addEventListener('orientationchange', function () { setTimeout(place, 120); });
+  // the speech bubble ("Welcome to learnOVA, tap me to chat") also stays with the bot while it is showing
+  var rb = $('rbub');
+  (function followBubble() {
+    if (rb && rb.style.display === 'block' && !open) {
+      var w = wr.clientWidth, y = robot.offsetTop;
+      rb.style.left = Math.max(0, Math.min(w - 190, robot.offsetLeft - 60)) + 'px';
+      rb.style.top = (y > 120 ? y - 70 : y + 92) + 'px';
+      requestAnimationFrame(followBubble);
+    } else setTimeout(followBubble, 200);
+  })();
   if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
   window.addEventListener('resize', place);
 
@@ -119,7 +143,7 @@
     document.body.classList.add('bot-talk-open');
     box.innerHTML = ''; slot.appendChild(box);
     row.classList.remove('on'); status('');
-    p.classList.add('on'); place(); setTimeout(place, 90);
+    p.classList.add('on'); place(); setTimeout(place, 90); startTrack();
     var g = greeting(), ci = null;
     if (!awaitName && window.ovaCheckin) { ci = window.ovaCheckin(); if (ci) g = 'Hi ' + firstName() + '! ' + ci.text; }
     say('bot', g); speak(g); robo('wave');
@@ -127,7 +151,7 @@
   }
   function closeMini() {
     if (!open) return;
-    open = false; chatOpen = false;
+    open = false; chatOpen = false; stopTrack();
     stopListen();
     p.classList.remove('on'); p.style.transform = ''; row.classList.remove('on');
     document.body.classList.remove('bot-talk-open');

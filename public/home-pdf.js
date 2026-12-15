@@ -56,6 +56,7 @@
     '.pdx-ac svg.pdx-s{width:30px;height:30px;stroke-width:2.2}' +
     '.pdx-b svg.pdx-s{width:22px;height:22px}' +
     '.pdx-ac button:hover{background:var(--c2,#e5f1fc)}' +
+    '.pdx-ac .ova{white-space:nowrap;font-size:13px;min-height:44px;padding:0 12px;margin-left:4px;color:var(--btn,#0a78cc)}.pdx-ac .ova svg{width:20px;height:20px}.pdx-ac .ova[disabled]{opacity:.6}' +
     '.pdx-ac .lk.on{color:#e5484d}.pdx-ac .lk.on svg{fill:#e5484d;stroke:#e5484d}' +
     '.pdx-ac .pg{margin-left:auto;font-size:12.5px;font-variant-numeric:tabular-nums;padding-right:6px}' +
     '.pdx-cm{border-top:1px solid var(--line,#d3e4f3);padding:10px 14px 12px}.pdx-cm[hidden]{display:none}' +
@@ -87,6 +88,7 @@
     flag: ic('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
     msg: ic('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/>'),
     share: ic('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>'),
+    spark: ic('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'),
     trash: ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')
   };
   var bytes = {}, pdfjs = null, pdfjsTry = null, me = { av: '' }, FEED = [];
@@ -141,6 +143,31 @@
       m.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs'; pdfjs = m; return m;
     }).catch(function (e) { pdfjsTry = null; throw e; });
     return pdfjsTry;
+  }
+  /* ---------- Ask Ova: the bot reads a PDF someone posted and answers questions about it ---------- */
+  function pdfText(id) {
+    return Promise.all([getBytes(id), loadLib()]).then(function (r) {
+      var task = r[1].getDocument({ data: new Uint8Array(r[0].slice(0)) });
+      return task.promise.then(function (doc) {
+        var out = '', n = Math.min(doc.numPages, 14), i = 1;
+        function next() {
+          if (i > n || out.length > 7000) { try { task.destroy(); } catch (e) { } return out.replace(/\s+/g, ' ').trim().slice(0, 7000); }
+          return doc.getPage(i++).then(function (pg) { return pg.getTextContent(); }).then(function (tc) { out += tc.items.map(function (t) { return t.str; }).join(' ') + '\n'; return next(); });
+        }
+        return next();
+      });
+    });
+  }
+  function askOva(p, btn) {
+    if (typeof window.toggleChat !== 'function' || typeof window.ask !== 'function') { toastMsg('Ova is not ready yet'); return; }
+    var label = btn.querySelector('span'), was = label.textContent; btn.disabled = true; label.textContent = 'Reading...';
+    var title = p.title && p.title !== p.name.replace(/\.pdf$/i, '') ? p.title : p.name.replace(/\.pdf$/i, '');
+    pdfText(p.id).then(function (text) {
+      window.LNPDFCTX = { id: p.id, title: title, by: p.author || p.by || '', text: text, at: Date.now() };
+      window.toggleChat(true);
+      if (!text || text.length < 40) { window.say('bot', 'I opened "' + title + '" but could not find any text in it. It may be scanned pages or pictures, so I cannot read those yet.'); return; }
+      window.ask('Please read the PDF "' + title + '" and summarize it in a few simple points.');
+    }).catch(function (e) { if (window.console) console.warn('pdf read', e && e.message); toastMsg('I could not read that PDF right now'); }).then(function () { btn.disabled = false; label.textContent = was; });
   }
   function view(box, id, onpage) {
     box.innerHTML = '<div class="pdx-st" role="status"><div><div class="pdx-sp"></div>Opening PDF...</div></div>';
@@ -265,10 +292,12 @@
       '<div class="pdx-ac"><button type="button" class="lk' + (p.liked ? ' on' : '') + '" aria-pressed="' + (p.liked ? 'true' : 'false') + '" aria-label="Like">' + ICON.heart + '<span>' + (p.likes || '') + '</span></button>' +
       '<button type="button" class="cmb" aria-expanded="false" aria-label="Comments">' + ICON.msg + '<span>' + (p.ncomments || '') + '</span></button>' +
       '<button type="button" data-a="share" aria-label="Share this post">' + ICON.share + '</button>' +
+      '<button type="button" class="ova" data-a="ova" aria-label="Ask Ova to read this PDF">' + ICON.spark + '<span>Ask Ova</span></button>' +
       '<span class="pg"></span></div>' +
       '<div class="pdx-cm" hidden><div class="pdx-cl"></div><form class="pdx-cf"><input maxlength="300" placeholder="Write a comment..." aria-label="Write a comment" autocomplete="off"><button type="submit" disabled>Send</button></form></div>';
     d.setAttribute('data-id', p.id);
     d.querySelector('[data-a=share]').onclick = function () { share(p); };
+    d.querySelector('[data-a=ova]').onclick = function () { askOva(p, this); };
     var cm = d.querySelector('.pdx-cm'), cl = d.querySelector('.pdx-cl'), cb = d.querySelector('.cmb'), cf = d.querySelector('.pdx-cf'), ci = cf.querySelector('input'), cs = cf.querySelector('button');
     function drawComments() {
       cb.querySelector('span').textContent = p.ncomments || '';

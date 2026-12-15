@@ -20,6 +20,13 @@
   var SCREENS = { home: ['home', 'Home'], courses: ['courses', 'Courses'], work: ['work', 'Work'], comm: ['comm', 'Community'], deposit: ['deposit', 'Deposit'], cash: ['cash', 'Cash out'], refer: ['refer', 'Refer and earn'], daily: ['daily', 'Daily practice'], games: ['games', 'the games'], certs: ['certs', 'your certificates'], profile: ['profile', 'your profile'], settings: ['settings', 'Settings'], mentor: ['mentor', 'Mentor'], mine: ['mine', 'your cart'] };
 
   function words(t) { return t.split(/\s+/).filter(Boolean).length; }
+  /* "what is a python library?" is a question, not a request to open the Library. Only real commands run app actions. */
+  var QWORD = /^(what|whats|what's|why|how|who|when|where|which|explain|define|describe|tell me about|teach|difference|is|are|does|do|did|was|were)\b/;
+  var POLITE = /^(please |can you |could you |will you |would you |i want to |i wanna |let me |let's |lets )/;
+  var KEEP = /\b(install|add to home|home screen|download the app)\b/;
+  function isQuestion(t) { return QWORD.test(t) && !POLITE.test(t) && !KEEP.test(t); }
+  function command(q) { return !isQuestion(q.toLowerCase().trim()) && act(q); }
+  var EXPQ = /^(why|explain|define|what (is|are|does)|how (does|do))\b/, APPW = /\b(learnova|my|wallet|deposit|cash ?out|referral|merchant|certificate|cart|course|courses|app)\b/;
   function isAppQ(t) {
     if (APP.test(t)) return true;
     try { if (COURSEQ.test(t) && typeof KW !== 'undefined' && KW.some(function (k) { return k[1].test(t); })) return true; } catch (e) { }
@@ -37,14 +44,21 @@
         f.course = cur.id; f.level = cur.lv;
         if (cur.m === 'l') {
           var L = D[cur.id][cur.lv].filter(function (s) { return s.indexOf('|') < 0; }), s = String(L[cur.li || 0] || '').replace(/^@/, ''), i = s.indexOf(':');
-          f.topic = strip(i > 0 && i < 90 ? s.slice(0, i) : s).slice(0, 90); f.text = strip(s).slice(0, 2200);
+          f.topic = strip(i > 0 && i < 90 ? s.slice(0, i) : s).slice(0, 90); f.text = strip(s).slice(0, 6000);
         }
       } else if (f.view === 'fplayer' && typeof fcur !== 'undefined' && fcur && fcur.i !== null && fcur.i !== undefined) {
         var fc = FREE.filter(function (x) { return x.id === fcur.id; })[0], tp = fc && fc.topics[fcur.i];
-        if (tp) { f.topic = tp.t; f.text = (tp.x + ' ' + (tp.do || '')).slice(0, 2200); }
+        if (tp) { f.topic = tp.t; f.text = (tp.x + ' ' + (tp.do || '')).slice(0, 6000); }
       }
     } catch (e) { }
+    var pc = pdfCtx(); if (pc) f.pdf = { title: pc.title, by: pc.by, text: pc.text.slice(0, 7000) };
     return f;
+  }
+  /* a PDF from the home feed that the learner asked Ova to read; remembered for 45 minutes so follow-up questions work */
+  function pdfCtx() { var c = window.LNPDFCTX; return c && c.text && Date.now() - c.at < 45 * 60 * 1000 ? c : null; }
+  function pdfSummary(c) {
+    var s = c.text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).filter(function (x) { return x.length > 40 && x.length < 260; }).slice(0, 5);
+    return s.length ? 'I am not connected to my AI brain right now, but here are the opening points of "' + c.title + '":\n\n- ' + s.join('\n- ') : 'I could read "' + c.title + '", but I cannot pick out clear points without my AI brain. Please try again in a moment.';
   }
 
   /* ---- rich text: paragraphs, lists, **bold**, `code` and code blocks, built with DOM calls only (never innerHTML) ---- */
@@ -115,11 +129,12 @@
       if (!best || bs < Math.min(4, qt.length + 2)) return '';
       var body = strip(best.s), i = body.indexOf(':'), title = i > 0 && i < 90 ? body.slice(0, i) : '', text = title ? body.slice(i + 1).trim() : body;
       var sents = text.replace(/\n+/g, ' ').match(/[^.!?]+[.!?]+/g) || [text], out = '';
-      for (var j = 0; j < sents.length && out.length < 260; j++) out += sents[j].trim() + ' ';
+      for (var j = 0; j < sents.length && out.length < 520; j++) out += sents[j].trim() + ' ';
       return 'From your ' + cById(best.id).t + ' lesson' + (title ? ' on ' + title : '') + ': ' + out.trim();
     } catch (e) { return ''; }
   }
   function offline(q) {
+    var pc = pdfCtx(); if (pc && /\b(pdf|document|summar)/i.test(q)) return pdfSummary(pc);
     var lo = String(q).toLowerCase();
     for (var i = 0; i < FB.length; i++) if (FB[i][0].test(lo)) return FB[i][1];
     if (isAppQ(lo)) return (window.brainApp || brain)(q);   // exact app answers, without the lesson-library lookup
@@ -210,14 +225,14 @@
     if (q.length < 2) return baseAsk(q);
     if (pending) { var w0 = words(t); if (w0 <= 6 && YES.test(t)) { clearChips(); return checkAnswer(true, q); } if (w0 <= 6 && NO.test(t)) { clearChips(); return checkAnswer(false, q); } pending = null; }
     var mine = ++seq; lastQ = q; stopThink(); clearChips();
-    var wc = words(t);
+    var wc = words(t), pdfQ = !!pdfCtx() && /\b(pdf|document|summar\w*|this file|this post)\b/.test(t);   // about the PDF the learner asked Ova to read
     if (aiOff) {   // no AI on this server: the offline bot answers, searching the learner's own lessons when it has no ready answer
       say('me', q);
-      return setTimeout(function () { if (mine !== seq || act(q)) return; var r = offline(q); say('bot', r); speak(spoken(r)); }, 450);
+      return setTimeout(function () { if (mine !== seq || (!pdfQ && command(q))) return; var r = offline(q); say('bot', r); speak(spoken(r)); HIST.push({ role: 'user', content: q }, { role: 'assistant', content: r }); HIST = HIST.slice(-12); }, 450);
     }
-    if (isAppQ(t) && wc <= 5 && SIMPLE.test(t)) {   // short app lookups: instant exact answers from the offline bot
+    if (!pdfQ && isAppQ(t) && wc <= 5 && SIMPLE.test(t) && !(EXPQ.test(t) && !APPW.test(t))) {   // short app lookups: instant exact answers from the offline bot
       say('me', q);
-      return setTimeout(function () { if (mine !== seq || act(q)) return; var r = (window.brainApp || brain)(q); say('bot', r); speak(r); }, 450);
+      return setTimeout(function () { if (mine !== seq || command(q)) return; var r = (window.brainApp || brain)(q); say('bot', r); speak(r); HIST.push({ role: 'user', content: q }, { role: 'assistant', content: r }); HIST = HIST.slice(-12); }, 450);
     }
     say('me', q);
     document.dispatchEvent(new Event('ova:thinking'));
@@ -226,9 +241,9 @@
     setTimeout(function () {
       if (mine !== seq) return;
       // short commands: open games, quiz me, jokes, stories, install...
-      if (wc <= 7 && act(q)) return;
+      if (!pdfQ && wc <= 7 && command(q)) return;
       var nm = (typeof CN !== 'undefined' ? CN || '' : '').trim().split(' ')[0];
-      var fr = window.funReply && window.funReply(q, nm);
+      var fr = !pdfQ && window.funReply && window.funReply(q, nm);
       if (fr) { HIST.push({ role: 'user', content: q }, { role: 'assistant', content: fr }); return reply(fr, mine); }
       var typ = null;
       if (fullChatShowing()) { typ = document.createElement('div'); typ.className = 'cm typ'; typ.textContent = '...'; $('cmsgs').appendChild(typ); $('cmsgs').scrollTop = 1e6; }
@@ -244,6 +259,7 @@
         var m = String(e && e.message || '');
         if (m === 'off') aiOff = true;
         var soft = /second to catch up|chatted a lot/.test(m);
+        if (!soft) { HIST.push({ role: 'user', content: q }); HIST = HIST.slice(-12); }
         reply(soft ? m : offline(q), mine);
       });
     }, 350);

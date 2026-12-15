@@ -13,18 +13,48 @@
       o.style.cssText='position:fixed;inset:0;z-index:99;background:#33aefd;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;color:#fff;overflow-y:auto';
       var f='width:100%;padding:16px;border-radius:16px;border:0;background:#fff;color:#0d2238;font-size:16px;margin-bottom:10px;box-sizing:border-box';
       var tab='flex:1;padding:12px;border:0;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;';
-      o.innerHTML='<div style="width:100%;max-width:380px"><h1 style="text-align:center;margin:0 0 26px;font:800 clamp(44px,15vw,64px)/1 Lexend,system-ui,sans-serif;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 0 #0a78cc66">learn<span style="color:#06223d">OVA</span></h1>'+
+      var bot='';
+      o.innerHTML='<div style="width:100%;max-width:380px">'+bot+'<h1 style="text-align:center;margin:0 0 26px;font:800 clamp(44px,15vw,64px)/1 Lexend,system-ui,sans-serif;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 0 #0a78cc66">learn<span style="color:#06223d">OVA</span></h1>'+
         '<div role="group" aria-label="Sign in or sign up" style="display:flex;gap:6px;background:#ffffff33;border-radius:999px;padding:4px;margin-bottom:16px"><button id="tin" style="'+tab+'">Sign in</button><button id="tup" style="'+tab+'">Sign up</button></div>'+
         '<p id="lt" style="color:#fff;margin:0 0 16px;text-align:center;line-height:1.5"></p>'+
         '<input id="le" type="email" autocomplete="email" placeholder="Email" aria-label="Email" style="'+f+'">'+
-        '<input id="lp" type="password" placeholder="Password (6+ characters)" aria-label="Password" style="'+f+'">'+
+        '<div id="lw" style="position:relative"><input id="lp" type="password" placeholder="Password (6+ characters)" aria-label="Password" style="'+f+';padding-right:56px">'+
+        '<button type="button" id="leye" aria-label="Show password" aria-pressed="false" style="position:absolute;right:6px;top:0;height:calc(100% - 10px);width:46px;border:0;background:none;color:#4a6178;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:12px"></button></div>'+
         '<div id="lr" style="display:none"><input id="lc" type="text" autocomplete="off" placeholder="Friend code (optional)" aria-label="Friend code, optional" style="'+f+';text-transform:uppercase;letter-spacing:1px;margin-bottom:6px"><div style="font-size:13px;line-height:1.4;margin:0 4px 10px;color:#fff">Optional. Got a code from a friend? Enter it for 15% off your first course. You can skip this.</div></div>'+
         '<div id="lx" role="alert" style="color:#fff;font-weight:700;min-height:22px;font-size:14px"></div>'+
         '<button id="lgo" style="width:100%;padding:16px;border:0;border-radius:999px;background:#fff;color:#0a78cc;font-weight:800;font-size:16px;margin-top:6px;cursor:pointer"></button>'+
         '<button id="lf" style="width:100%;padding:12px;border:0;background:none;color:#fff;font-weight:700;font-size:14px;margin-top:6px;cursor:pointer;text-decoration:underline">Forgot password? Use a reset code</button>'+
         '<a href="/terms.html" style="display:block;text-align:center;color:#fff;font-size:13px;margin-top:8px">Terms and refund policy</a></div>';
       document.body.appendChild(o);
+      /* welcome screen first: the waving bot, "Welcome to learnOVA", then the sign up page (tap to skip) */
+      var seen=false;try{seen=sessionStorage.getItem('ln_splash')==='1'}catch(e){}
+      if(!seen&&typeof window.bot3d==='function'){
+        var sp=document.createElement('div');sp.setAttribute('role','dialog');sp.setAttribute('aria-label','Welcome to learnOVA');sp.tabIndex=0;
+        sp.style.cssText='position:fixed;inset:0;z-index:100;background:radial-gradient(120% 80% at 50% 38%,#0b2a63 0%,#041b45 55%,#020f2b 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:Lexend,system-ui,sans-serif;color:#fff;cursor:pointer;opacity:1;transition:opacity .5s ease;padding:20px;text-align:center';
+        sp.innerHTML='<div id="spbot" aria-hidden="true" style="pointer-events:none;margin-bottom:10px;filter:drop-shadow(0 18px 30px #0a78cc66)">'+window.bot3d('',2.1)+'</div>'+
+          '<div style="font-weight:700;font-size:clamp(30px,9vw,42px);color:#2a9bff;letter-spacing:-.01em">Welcome to</div>'+
+          '<div style="font:800 clamp(52px,17vw,76px)/1 Lexend,system-ui,sans-serif;letter-spacing:-.045em;color:#fff">learn<span style="color:#ffa51c">OVA</span></div>'+
+          '<div style="font-weight:700;font-size:12px;letter-spacing:.2em;color:#8aa3c7;margin-top:6px">LEARN SKILLS. PRACTICE. EARN.</div>'+
+          '<div style="position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));font-size:13px;color:#8aa3c7">Tap to continue</div>';
+        document.body.appendChild(sp);
+        /* the bot flies in from a distance to the front, then waves hello */
+        var sb=sp.querySelector('#spbot'),ova=sb.querySelector('.ova'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function hello(){if(ova)ova.classList.add('wave')}
+        if(calm||!sb.animate)hello();
+        else{
+          sb.animate([{transform:'translateY(-70px) scale(.28)',opacity:0,filter:'blur(5px)'},{opacity:1,filter:'blur(0)',offset:.35},{transform:'translateY(14px) scale(1.06)',offset:.8},{transform:'translateY(0) scale(1)',opacity:1,filter:'blur(0)'}],{duration:1500,easing:'cubic-bezier(.22,.8,.3,1)',fill:'both'}).onfinish=hello;
+          Array.prototype.forEach.call(sp.children,function(c){if(c!==sb)c.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:600,delay:1100,easing:'ease-out',fill:'backwards'})});
+        }
+        var gone=false,leave=function(){if(gone)return;gone=true;try{sessionStorage.setItem('ln_splash','1')}catch(e){}sp.style.opacity='0';setTimeout(function(){sp.remove();var f=o.querySelector('#le');if(f&&matchMedia('(hover:hover)').matches)f.focus()},500)};
+        sp.onclick=leave;sp.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();leave()}});
+        setTimeout(leave,4800);
+      }
       var $=function(i){return o.querySelector('#'+i)};
+var EYE='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+          EYEOFF='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.3-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+      function eye(show){$('lp').type=show?'text':'password';$('leye').innerHTML=show?EYEOFF:EYE;$('leye').setAttribute('aria-pressed',show?'true':'false');$('leye').setAttribute('aria-label',show?'Hide password':'Show password')}
+      $('leye').onclick=function(){eye($('lp').type==='password');$('lp').focus()};
+      eye(false);
       function paint(){
         var up=mode==='up';
         $('tin').style.cssText=tab+(up?'background:none;color:#fff':'background:#fff;color:#0a78cc');
@@ -60,7 +90,7 @@
       $('lf').onclick=function(){
         var c=document.createElement('input');resetting=true;
         c.id='lrc';c.placeholder='Reset code from the merchant';c.setAttribute('aria-label','Reset code');c.style.cssText=$('le').style.cssText;
-        $('lp').placeholder='New password (6+ characters)';$('lp').before(c);$('lgo').textContent='Reset password';this.style.display='none';
+        $('lp').placeholder='New password (6+ characters)';$('lw').before(c);$('lgo').textContent='Reset password';this.style.display='none';
       };
       $('lc').value=qref;
       paint();

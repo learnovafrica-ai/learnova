@@ -112,5 +112,5 @@ function doc(opt){
   };
   return d;
 }
-window.LNPDF={doc:doc,clean:clean};
+window.LNPDF={doc:doc,clean:clean,hex:hex};
 })();
