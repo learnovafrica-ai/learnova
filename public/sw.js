@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v104';
+var VERSION = 'learnova-v115';
 var SHELL = [
   '/',
   '/index.html',
@@ -9,7 +9,7 @@ var SHELL = [
   '/bot-ova.css',
   '/bot-talk.js',
   '/bot-ai.js',
-  '/bot-show.js','/bot-topic.js','/community-media.js','/home-photo.js','/home-photo.css','/community-media.css',
+  '/bot-show.js','/bot-topic.js','/community-media.js','/group-call.js','/home-photo.js','/home-photo.css','/community-media.css',
   '/bot-show.css',
   '/back-nav.js',
   '/bot-talk.css',

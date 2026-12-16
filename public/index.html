@@ -379,7 +379,7 @@ h1,h2,h3{letter-spacing:-.02em}
 
 <!-- HOME -->
 <section class="view on" id="home">
-  <div class="top"><button class="av" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu" style="cursor:pointer;color:inherit;font-family:inherit;font-size:16px;font-weight:800">K<span class="abadge" id="abadge" aria-hidden="true"></span></button><span class="ig-word" role="img" aria-label="learnOVA">learnOVA</span><button class="wpill" id="walbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Learning wallet menu"><span>Learning wallet</span><b id="bal">$0.00</b></button></div>
+  <div class="top"><button class="av" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu" style="cursor:pointer;color:inherit;font-family:inherit;font-size:16px;font-weight:800">K<span class="abadge" id="abadge" aria-hidden="true"></span></button><span class="ig-word" role="img" aria-label="learnOVA">learnOVA</span><button id="lovebtn" data-go="mylearn" aria-label="My learning" title="My learning" style="background:var(--card);border:0;border-radius:50%;width:44px;height:44px;padding:10px;cursor:pointer;color:#e0245e;flex:none"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 21C6 16.500 2 13 2 8.500A5 5 0 0 1 12 6a5 5 0 0 1 10 2.500C22 13 18 16.500 12 21z"/></svg></button></div>
   <div class="hh" id="hhero">
     <div class="hh-pic" id="hpic"><img id="hpimg" alt="" width="900" height="1200" decoding="async"><div class="hh-cap"><h2 id="hgreet">Welcome back</h2><div class="hh-date" id="hdate"></div></div></div>
     <div class="pcard" id="learn"></div>
@@ -468,6 +468,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <div id="popbg" style="position:fixed;inset:0;z-index:20;display:none"></div>
 <div class="pop" id="pop" role="menu" aria-label="Account">
   <button role="menuitem" data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
+  <button role="menuitem" id="walbtn" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 7l13-3v3M16 13h2"/></svg>Learning wallet <b id="bal" style="margin-left:auto">$0.00</b></button>
   <button role="menuitem" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg> Settings</button>
   <button role="menuitem" data-go="certs"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>Certification</button>
   <button role="menuitem" data-go="refer"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/></svg>Refers</button>
@@ -478,7 +479,7 @@ h1,h2,h3{letter-spacing:-.02em}
   <button role="menuitem" data-go="mine"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg>Cart<span class="cn" id="cartn"></span></button>
   <button role="menuitem" class="out" data-so="1"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Sign out</button>
 </div>
-<div class="pop r" id="wpop" role="menu" aria-label="Wallet">
+<div class="pop" id="wpop" role="menu" aria-label="Wallet">
   <button role="menuitem" data-go="deposit"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Deposit</button>
   <button role="menuitem" data-go="refer"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/></svg> Invite</button>
   <button role="menuitem" data-go="cash"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg> Cash out</button>
@@ -487,6 +488,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <section class="view" id="daily"></section>
 <div id="intro" class="ovl" role="dialog" aria-modal="true" aria-label="Choose your interests" style="display:none"></div>
 <section class="view" id="settings"></section>
+<section class="view" id="mylearn"></section>
 <section class="view" id="profile"></section>
 <section class="view" id="certs"></section>
 <section class="view" id="comm"></section>
@@ -562,7 +564,19 @@ var courses=[
 var cats=["All","Design","Code","Business","Office","Finance","AI","Betting","Security","Languages"],cat="All",cart=[],bal=0;
 function $(id){return document.getElementById(id)}
 function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";setTimeout(function(){t.className="toast"},1800)}
+/* the heart page: books read, free courses, bought courses and classes */
+function drawMyLearn(){
+  var sv={};try{sv=(JSON.parse(localStorage.getItem('ln_lib')||'{}').p)||{}}catch(e){}
+  var books=((window.LIB||{}).items||[]).filter(function(i){return sv[i.id]}).map(function(i){return [i.t,sv[i.id].done?'Finished':'Reading']});
+  var free=FREE.filter(function(c){return (FP[c.id]||[]).length}).map(function(c){return [c.t,(FP[c.id]||[]).length+' of '+c.topics.length+' topics']});
+  var paid=owned.map(function(i){return [cn(i),(prog[i]||0)+' of 4 levels passed']});
+  function card(title,rows,none){return '<div class="lesson"><b>'+title+' ('+rows.length+')</b>'+(rows.length?rows.map(function(r){return '<div class="row"><span>'+esc2(r[0])+'</span><span class="mute">'+esc2(r[1])+'</span></div>'}).join(''):'<div class="mute">'+none+'</div>')+'</div>'}
+  function paint(classes){$('mylearn').innerHTML='<button class="chip" data-go="home">Back</button><h2>My learning</h2>'+card('Books and stories',books,'Nothing read yet. Visit the Library.')+card('Free courses',free,'No free course started yet.')+card('Courses bought',paid,'No courses bought yet.')+(classes?card('My classes',classes,'You are not in a class yet.'):'<div class="lesson"><b>My classes</b><div class="mute">Loading...</div></div>')}
+  paint();
+  wapi('/api/class/mine').then(function(d){paint(d.classes.map(function(c){return [c.name,c.role==='teacher'?'You teach':c.teacher]}))}).catch(function(){paint([]);toast('Could not load your classes')});
+}
 function go(v){if(v!=='comm')stopPoll();
+  if(v==="mylearn"){drawMyLearn()}
   document.querySelectorAll(".view").forEach(function(e){e.classList.toggle("on",e.id===v)});
   document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.go===v)});
   window.scrollTo(0,0);
@@ -871,7 +885,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest('#curtog')){CUR=CUR==='GHS'?'USD':'GHS';try{localStorage.setItem('ln_cur',CUR)}catch(x){}showBal();popw(false);return}
   if(e.target.closest('#pop')||e.target.closest('#wpop')||e.target.closest('#popbg')){pop(false);popw(false)}
 });
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('pop').classList.contains('on')){pop(false);$('avbtn').focus()}if($('wpop').classList.contains('on')){popw(false);$('walbtn').focus()}}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('pop').classList.contains('on')){pop(false);$('avbtn').focus()}if($('wpop').classList.contains('on')){popw(false);$('avbtn').focus()}}});
 var EARN;
 /* Wallet currency: dollars (default) or a direct cedi conversion at one market rate. Update GHS_RATE when the rate moves (mid-market USD to GHS, 14 Dec 2026: 11.18). */
 var GHS_RATE=11.18,CUR='USD';try{CUR=localStorage.getItem('ln_cur')==='GHS'?'GHS':'USD'}catch(e){}
@@ -1177,6 +1191,7 @@ function paintClass(){
     });
     if(!t)h+="<div style='height:14px'></div><button class='btn dark' data-kleave='1'>Leave this class</button>";
   }else if(CKT==='chat'){
+    if(!d.closed)h+="<button class='chip' data-kcall='1' style='margin:8px 0'>Join voice call</button>";
     h+="<div id='kmsgs' class='rbox' aria-live='polite'></div>"+(d.closed?"<div class='mute' style='margin-top:8px'>This class is closed, so chat is paused.</div>":"<div class='cin2'><textarea id='kin' class='fld' rows='1' maxlength='400' placeholder='Message the class' aria-label='Message'></textarea><button class='mini cm-mic' data-vmic='1' aria-label='Record a voice note' title='Record a voice note'>&#127908;</button><button class='mini' data-ksend='1'>Send</button></div>");
   }else{
     h+=(d.members.length?d.members.map(function(m){return "<div class='row'>"+avh(m.av,m.name)+"<div style='min-width:0'><b>"+esc2(m.name)+"</b></div><button class='rp' data-krm='"+at2(m.id)+"' data-nm='"+at2(m.name)+"'>Remove</button></div>"}).join(''):"<div class='row'><span>No students yet. Share your code so they can join.</span></div>")+"<div class='lesson' style='margin-top:12px'><b>Class settings</b><div style='height:8px'></div><button class='btn dark' data-kclose='"+(d.closed?'0':'1')+"'>"+(d.closed?'Reopen class':'Close class to new students')+"</button><div style='height:8px'></div><button class='btn dark' data-knewcode='1'>Make a new code</button><div style='height:8px'></div><button class='btn dark' data-kdel='1' style='background:#8c2f2a'>Delete class</button></div>";
@@ -1214,10 +1229,31 @@ function drawComm(){
   $('comm').innerHTML=(inChat?'':banner('mentor','Community','Find people, then chat in your groups','c')+`<div class='chips'>${[['people','People'],['groups','Groups'],['classes','Classes'],['live','Live']].map(function(x){return `<button class='chip${CT===x[0]?' on':''}' data-ct='${x[0]}'>${x[1]}</button>`}).join('')}</div>`)+`<div id='cb2'><div class='mute'>Loading...</div></div>`;
   cload();
 }
-function msgHtml(m){return `<div class='bub${m.mine?' me':''}'>${m.mine?'':`<div class='who'>${avh(m.av,m.name,{size:20,cls:'avs'})}${esc2(m.name)}</div>`}${esc2(m.text)}<div class='tm'>${ago(m.at)}${m.mine?'':` <button class='rp' data-rm='${m.at}'>Report</button>`}</div></div>`}
+function msgHtml(m){return `<div class='bub${m.mine?' me':''}'>${m.mine?'':`<div class='who'>${avh(m.av,m.name,{size:20,cls:'avs'})}${esc2(m.name)}</div>`}${m.mine&&m.tag?`<div class='who'>${esc2(m.name)}</div>`:''}${m.tag?`<div class='gtag'>${esc2(m.tag)}</div>`:''}${esc2(m.text)}<div class='tm'>${ago(m.at)}${m.mine?'':` <button class='rp' data-rm='${m.at}'>Report</button>`}</div></div>`}
 function paint(boxId,html,first){var box=$(boxId);if(!box)return;if(box._h===html&&!first)return;box._h=html;var low=first||box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=html;if(low)box.scrollTop=box.scrollHeight;if(window.cmAfterPaint)cmAfterPaint(boxId)}
+/* ---- group picture, member profiles and position tags ---- */
+document.head.insertAdjacentHTML('beforeend','<style>.gtag{display:table;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--chip);color:var(--text);margin:2px 0 4px}</style>');
+function gpic(pic,name,size){return pic?avh(pic,name,{size:size}):`<div class='av' style='flex:none'>${esc2(String(name||'?').charAt(0).toUpperCase())}</div>`}
+function openMembers(){
+  stopPoll();var id=CG;
+  wapi('/api/c/grp/info',{id:id}).then(function(d){
+    if(CG!==id||CT!=='groups')return;if(GI[id])GI[id].pic=d.pic;
+    $('cb2').innerHTML=`<div style='display:flex;align-items:center;gap:8px'><button class='chip' data-gback='1'>Back</button><h3 style='margin:0'>Members (${d.members.length})</h3></div><div class='lesson' style='text-align:center'><div style='display:flex;justify-content:center'>${gpic(d.pic,d.name,84)}</div><b>${esc2(d.name)}</b><div class='meta'>${esc2(d.about||'')}</div>${d.owner?`<div style='margin-top:8px'><button class='mini' data-gpick='1'>${d.pic?'Change':'Add'} group picture</button>${d.pic?` <button class='chip' data-gpclear='1'>Remove</button>`:''}<input type='file' id='gfile' accept='image/*' hidden></div>`:''}</div>`+d.members.map(function(p){
+      var cs=p.courses.map(cn).slice(0,3).map(esc2).join(', ');
+      return `<div class='course'><div class='cb'><div style='display:flex;gap:10px;align-items:flex-start'>${avh(p.av,p.name,{size:44})}<div style='min-width:0;flex:1'><b>${esc2(p.name)}${p.me?' (you)':''}</b>${p.tag?`<div class='gtag'>${esc2(p.tag)}</div>`:''}<div class='meta'>${p.maker?'Group creator - ':''}${p.levels} levels passed</div>${p.goal?`<div class='meta'>Goal: ${esc2(p.goal)}</div>`:''}${cs?`<div class='meta'>Courses: ${cs}</div>`:''}${d.owner?`<button class='chip' data-gtagm='${at2(p.id)}' data-tag='${at2(p.tag)}'>${p.tag?'Edit':'Add'} position</button>`:''}</div></div></div></div>`}).join('');
+    var f=$('gfile');if(f)f.onchange=function(){if(f.files[0])setGroupPic(id,f.files[0])};
+  }).catch(cerr);
+}
+/* shrink the chosen photo to a small square before sending it */
+function setGroupPic(id,file){
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){var c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=320;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,320,320);URL.revokeObjectURL(url);
+    wapi('/api/c/grp/pic',{id:id,data:c.toDataURL('image/jpeg',.82)}).then(function(){toast('Group picture saved');openMembers()}).catch(function(e){toast(e.message)})};
+  img.onerror=function(){URL.revokeObjectURL(url);toast('That picture could not be read')};
+  img.src=url;
+}
 function openRoom(){
-  $('cb2').innerHTML=`<div style='display:flex;align-items:center;gap:8px'><button class='chip' data-cback='1'>Back</button><h3 style='margin:0;flex:1;min-width:0'>${esc2(roomName(CG))}</h3>${GI[CG]?(GI[CG].owner?`<button class='chip' data-gshare='1'>Invite</button><button class='chip' data-gdel='1'>Delete</button>`:`<button class='chip' data-gleave='1'>Leave</button>`):''}</div><div id='rmsgs' class='rbox' aria-live='polite'></div><div class='cin2'><textarea id='rmin' class='fld' rows='1' maxlength='400' placeholder='Message the group' aria-label='Message'></textarea><button class='mini' data-rsend='1'>Send</button></div>`;
+  $('cb2').innerHTML=`<div style='display:flex;align-items:center;gap:8px'><button class='chip' data-cback='1'>Back</button>${GI[CG]?gpic(GI[CG].pic,roomName(CG),32):''}<h3 style='margin:0;flex:1;min-width:0'>${esc2(roomName(CG))}</h3>${GI[CG]?`<button class='chip' data-ginfo='1'>Members</button>`:''}${GI[CG]?(GI[CG].owner?`<button class='chip' data-gshare='1'>Invite</button><button class='chip' data-gdel='1'>Delete</button>`:`<button class='chip' data-gleave='1'>Leave</button>`):''}</div><button class='chip' data-gcall='1' style='margin:8px 0'>Join voice call</button><div id='rmsgs' class='rbox' aria-live='polite'></div><div class='cin2'><textarea id='rmin' class='fld' rows='1' maxlength='400' placeholder='Message the group' aria-label='Message'></textarea><button class='mini' data-rsend='1'>Send</button></div>`;
   pollRoom(true);CPoll=setInterval(function(){pollRoom(false)},5000);
 }
 function pollRoom(first){wapi('/api/c/room',{group:CG}).then(function(d){paint('rmsgs',d.msgs.length?d.msgs.map(msgHtml).join(''):`<div class='mute' style='text-align:center;padding:20px'>No messages yet. Say hello!</div>`,first)}).catch(function(e){if(first)cerr(e)})}
@@ -1243,7 +1279,7 @@ function cload(){
       var q=(GI._q||'');wapi('/api/c/grp/find',{q:q}).then(function(d){var el=$('gres');if(!el)return;el.innerHTML=d.groups.length?d.groups.map(function(x){return `<div class='row' style='width:100%;gap:10px'><div class='av' style='flex:none'>${esc2(x.name.charAt(0).toUpperCase())}</div><div style='min-width:0;flex:1'><b>${esc2(x.name)}</b><span class='pv'>${esc2(x.about||'By '+x.by)}</span><span class='pv'>${x.members} member${x.members===1?'':'s'}</span></div><button class='mini' data-gjoin='${x.id}'>Join</button></div>`}).join(''):`<div class='mute' style='padding:12px 4px'>No groups to join yet. Be the first and create one!</div>`}).catch(cerr);return}
     wapi('/api/c/rooms').then(function(d){
       d.rooms.forEach(function(r){if(r.custom){GN[r.group]=r.name;GI[r.group]=r}});
-      b.innerHTML=`<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'><button class='btn' style='width:auto;padding:10px 16px' data-gv='create'>+ Create a group</button><button class='chip' data-gv='find'>Find groups</button></div>`+(d.rooms.length?d.rooms.map(function(r){var nm=roomName(r.group);return `<button class='row' style='width:100%;border:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer' data-cg='${r.group}'><div class='av' style='flex:none'>${esc2(nm.charAt(0).toUpperCase())}</div><div style='min-width:0;flex:1;overflow:hidden'><b>${esc2(nm)}</b><span class='pv'>${r.last?esc2(r.lastBy+': '+r.last).slice(0,60):'No messages yet. Say hello!'}</span></div><span class='lp' style='margin-left:auto;background:var(--c2);flex:none'>${r.custom&&r.vis==='private'?'Private - ':''}${r.members} members</span></button>`}).join(''):`<div class='lesson'><b>No groups yet</b><p class='mute' style='margin:6px 0 0'>Create a group for your friends or study partners, or find one to join.</p></div>`)+`<p class='mute' style='margin:12px 4px'>Every course you buy adds its own group chat. You can also make your own.</p>`;
+      b.innerHTML=`<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'><button class='btn' style='width:auto;padding:10px 16px' data-gv='create'>+ Create a group</button><button class='chip' data-gv='find'>Find groups</button></div>`+(d.rooms.length?d.rooms.map(function(r){var nm=roomName(r.group);return `<button class='row' style='width:100%;border:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer' data-cg='${r.group}'>${gpic(r.pic,nm,40)}<div style='min-width:0;flex:1;overflow:hidden'><b>${esc2(nm)}</b><span class='pv'>${r.last?esc2(r.lastBy+': '+r.last).slice(0,60):'No messages yet. Say hello!'}</span></div><span class='lp' style='margin-left:auto;background:var(--c2);flex:none'>${r.custom&&r.vis==='private'?'Private - ':''}${r.members} members</span></button>`}).join(''):`<div class='lesson'><b>No groups yet</b><p class='mute' style='margin:6px 0 0'>Create a group for your friends or study partners, or find one to join.</p></div>`)+`<p class='mute' style='margin:12px 4px'>Every course you buy adds its own group chat. You can also make your own.</p>`;
     }).catch(cerr);return;
   }
   if(CT==='people'){
@@ -1268,11 +1304,18 @@ $('comm').addEventListener('click',function(e){
   function run(p,body,msg){wapi(p,body).then(function(){if(msg)toast(msg);cload()}).catch(function(x){toast(x.message)})}
   function rep(ty,id){wapi('/api/c/report',{type:ty,id:id}).then(function(){toast('Reported. The team will review it.')}).catch(function(x){toast(x.message)})}
   function dm(id,nm,ty,dr){CT='people';CM={id:id,nm:nm,type:ty,draft:dr};drawComm()}
+  if(d.kcall){LNCall.join('k:'+CK);return}
   if(classClick(d))return;
   if(d.gv){CGV=d.gv;GI._q='';cload();return}
   if(d.gmk){var nmv=$('gname').value.trim();if(nmv.length<3){toast('Give the group a name');return}wapi('/api/c/grp/create',{name:nmv,about:$('gabout').value,vis:$('gvis').value}).then(function(r){GN[r.group]=nmv;CGV='list';CG=r.group;toast('Group created. Invite code '+r.code);wapi('/api/c/rooms').then(function(x){x.rooms.forEach(function(q){if(q.custom){GN[q.group]=q.name;GI[q.group]=q}});drawComm()}).catch(function(){drawComm()})}).catch(function(x){toast(x.message)});return}
   if(d.gsr){GI._q=$('gq').value.trim();cload();return}
   if(d.gjoin||d.gjc){var body=d.gjc?{code:$('gcode').value}:{id:+d.gjoin};wapi('/api/c/grp/join',body).then(function(r){CGV='list';toast('You joined the group');CG=r.group;wapi('/api/c/rooms').then(function(x){x.rooms.forEach(function(q){if(q.custom){GN[q.group]=q.name;GI[q.group]=q}});drawComm()}).catch(function(){drawComm()})}).catch(function(x){toast(x.message)});return}
+  if(d.gcall){LNCall.join(CG);return}
+  if(d.ginfo){openMembers();return}
+  if(d.gback){drawComm();return}
+  if(d.gpick){$('gfile').click();return}
+  if(d.gpclear){wapi('/api/c/grp/pic',{id:CG,clear:1}).then(openMembers).catch(function(x){toast(x.message)});return}
+  if(d.gtagm){var tg=prompt('Position to show under this name (leave empty to remove)',d.tag||'');if(tg!==null)wapi('/api/c/grp/tag',{id:CG,member:d.gtagm,tag:tg}).then(openMembers).catch(function(x){toast(x.message)});return}
   if(d.gshare){var g=GI[CG]||{},tx2='Join my group "'+g.name+'" on learnOVA. Open Community, then Groups, then Find groups, and enter the code '+g.code+'.';if(navigator.share)navigator.share({title:'Join my group',text:tx2}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(tx2).then(function(){toast('Invite copied')},function(){toast(tx2)});else toast(tx2);return}
   if(d.gdel){if(confirm('Delete this group and its messages for everyone?'))wapi('/api/c/grp/delete',{id:CG}).then(function(){delete GI[CG];CG=null;toast('Group deleted');drawComm()}).catch(function(x){toast(x.message)});return}
   if(d.gleave){if(confirm('Leave this group?'))wapi('/api/c/grp/leave',{id:CG}).then(function(){delete GI[CG];CG=null;toast('You left the group');drawComm()}).catch(function(x){toast(x.message)});return}
@@ -1565,15 +1608,21 @@ function openC(id){cur={id:id,lv:Math.min(prog[id]||0,3),m:(prog[id]||0)>3?'c':'
 function shuf(a){return a.sort(function(){return Math.random()-.5})}
 function drawP(){
   var c=courses.filter(function(x){return x.id===cur.id})[0],p=prog[c.id]||0,L=D[c.id][cur.lv].filter(function(s){return s.indexOf('|')<0}),h=cover(c,' rnd')+'<h1>'+c.e+' '+c.t+'</h1><button class="chip" data-pb="1">Back to courses</button><div class="steps2" style="margin-top:14px">';
-  LV.forEach(function(n,i){h+='<button class="lvl'+(i===cur.lv?' on':(i<p?' done':''))+'" data-pl="'+i+'"'+(i>p?' disabled':'')+'>'+n+(i>p?' (locked)':(i<p?' (passed)':''))+'</button>'});
+  LV.forEach(function(n,i){h+='<button class="lvl'+(i===cur.lv?' on':(i<p?' done':''))+'" data-pl="'+i+'"'+(i>p?' disabled':'')+'>'+'Day '+(i+1)+': '+n+(i>p?' (locked)':(i<p?' (passed)':''))+'</button>'});
   h+='</div>';
-  if(cur.m==='o'){h+=outline(c,L,p)+vids(c)}else if(cur.m==='l'){h+='<div class="lesson"><b>Level '+(cur.lv+1)+': '+LV[cur.lv]+'</b> · Topic '+((cur.li||0)+1)+' of '+L.length+'<br>'+L[cur.li||0].replace(/^@/,'')+'</div>'+extra(L[cur.li||0])+rvb(cur.id+':'+cur.lv+':'+(cur.li||0))+(L[cur.li||0][0]==='@'?'<textarea id="pr" rows="5" aria-label="Your practical report" placeholder="Describe what you did and what you found (at least 30 characters)" style="width:100%;border:0;border-radius:16px;background:var(--card);color:var(--text);font-size:15px;font-family:inherit;padding:14px;margin-bottom:12px">'+(PRA[cur.id+':'+cur.lv+':'+(cur.li||0)]||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea>':'')+'<button class="btn" data-pc="1">'+(L[cur.li||0][0]==='@'?'Submit practical':'Complete topic')+'</button><div style="height:10px"></div><button class="btn dark" data-po2="1">Back to outline</button>'}
+  if(cur.m==='o'){h+=dayCard(L,p)+outline(c,L,p)+vids(c)}else if(cur.m==='l'){h+='<div class="lesson"><b>Level '+(cur.lv+1)+': '+LV[cur.lv]+'</b> · Topic '+((cur.li||0)+1)+' of '+L.length+'<br>'+L[cur.li||0].replace(/^@/,'')+'</div>'+extra(L[cur.li||0])+rvb(cur.id+':'+cur.lv+':'+(cur.li||0))+(L[cur.li||0][0]==='@'?'<textarea id="pr" rows="5" aria-label="Your practical report" placeholder="Describe what you did and what you found (at least 30 characters)" style="width:100%;border:0;border-radius:16px;background:var(--card);color:var(--text);font-size:15px;font-family:inherit;padding:14px;margin-bottom:12px">'+(PRA[cur.id+':'+cur.lv+':'+(cur.li||0)]||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea>':'')+'<button class="btn" data-pc="1">'+(L[cur.li||0][0]==='@'?'Submit practical':'Complete topic')+'</button><div style="height:10px"></div><button class="btn dark" data-po2="1">Back to outline</button>'}
   else if(cur.m==='t'){h+=cur.q.map(function(q,qi){return '<div class="q">'+(qi+1)+'. '+q.t+'</div>'+q.o.map(function(o,oi){return '<button class="opt'+(cur.sel[qi]===oi?' on':'')+'" data-po="'+qi+':'+oi+'">'+o+'</button>'}).join('')}).join('')+'<div style="height:12px"></div><button class="btn" data-ps="1">Submit answers</button>'}
   else if(cur.m==='c'){h+=cert(c)}else if(cur.ok){h+='<div class="lesson"><b>Test passed ('+cur.sc+'/'+cur.q.length+')</b><br>'+(cur.lv<3?LV[cur.lv+1]+' is now unlocked.':'You finished '+c.t+'. Your certificate is ready.')+'</div>'+(cur.lv<3?'<button class="btn" data-pn="1">Start '+LV[cur.lv+1]+'</button>':'<button class="btn" data-pcert="1">View your certificate</button>')}
   else{h+='<div class="lesson"><b>Not yet ('+cur.sc+'/'+cur.q.length+')</b><br>Every answer must be right to unlock the next level. Review the lesson and try again.</div><button class="btn" data-pl="'+cur.lv+'">Review lesson</button><div style="height:10px"></div><button class="btn dark" data-pt="1">Retake test</button>'}
   if(c.c==='Betting')h+='<p class="mute" style="font-size:12px;line-height:1.5;margin:14px 2px 0">Betting involves risk and no course can guarantee wins. Only for ages 18+. Never bet money you can\'t afford to lose.</p>';
+  if(cur.m==='l'){dayPos(cur.id+':'+cur.lv,cur.li||0)}
   $('player').innerHTML=h;
 }
+/* one level = one study day. Remembers the last topic opened so the next visit carries on from there */
+function dayPos(k,v){try{var o=JSON.parse(localStorage.getItem('lnday')||'{}');if(v===undefined)return o[k]||0;o[k]=v;localStorage.setItem('lnday',JSON.stringify(o))}catch(e){return 0}}
+function dayCard(L,p){
+  var words=L.join(' ').replace(/<[^>]*>/g,' ').split(/\s+/).length,min=Math.max(15,Math.round((words/150+L.length*2)/5)*5),at=Math.min(dayPos(cur.id+':'+cur.lv),L.length-1);
+  return '<div class="lesson"><b>Day '+(cur.lv+1)+' of 4: '+LV[cur.lv]+'</b><br>'+L.length+' topics, about '+min+' minutes plus the video. '+(p>cur.lv?(cur.lv<3?'Done. Carry on with Day '+(cur.lv+2)+' tomorrow, or now if you like.':'Done. You finished the course.'):'Finish the topics and the test today, then continue with the next day tomorrow.')+'</div>'+(at&&p<=cur.lv?'<button class="btn" data-pn2="'+at+'">Continue at topic '+(at+1)+'</button><div style="height:12px"></div>':'')}
 $('player').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var d=b.dataset,keepY=window.pageYOffset;
   if(d.vid){openVid(d.vid,d.vt);return}
@@ -1583,7 +1632,7 @@ $('player').addEventListener('click',function(e){
   else if(d.po){var a=d.po.split(':');cur.sel[+a[0]]=+a[1]}
   else if(d.ps){if(cur.sel.filter(function(x){return x!==undefined}).length<cur.q.length){toast('Answer every question');return}
     cur.sc=cur.q.filter(function(q,i){return q.o[cur.sel[i]]===q.a}).length;cur.ok=cur.sc===cur.q.length;
-    if(cur.ok&&(prog[cur.id]||0)===cur.lv){prog[cur.id]=cur.lv+1;saveP()}robo(cur.ok?'cheer':'hmm',cur.ok?'Level passed! Great work.':'Not yet. Review the lesson and try again.');if(cur.ok)celebrate({level:true,title:'Level complete!',msg:'You passed '+LV[cur.lv]+'. '+(cur.lv<3?'Your next level is unlocked.':'Your certificate is ready.')});cur.m='r'}
+    if(cur.ok&&(prog[cur.id]||0)===cur.lv){prog[cur.id]=cur.lv+1;saveP()}robo(cur.ok?'cheer':'hmm',cur.ok?'Level passed! Great work.':'Not yet. Review the lesson and try again.');if(cur.ok)celebrate({level:true,title:'Level complete!',msg:'You passed '+LV[cur.lv]+'. '+(cur.lv<3?'That is today done. Continue with the next day tomorrow.':'Your certificate is ready.')});cur.m='r'}
   else if(d.pn){cur.lv=Math.min(3,cur.lv+1);cur.m='o';cur.li=0}
   else if(d.pn2!==undefined){cur.li=+d.pn2;cur.m='l'}
   else if(d.po2){cur.m='o'}
@@ -1840,7 +1889,8 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="enhancements.js"></script>
 <script src="bot-talk.js"></script>
 <script src="bot-ai.js"></script>
-<script src="bot-show.js"></script><script src="bot-topic.js"></script><script src="community-media.js"></script><script src="home-photo.js"></script>
+<script src="bot-show.js"></script><script src="bot-topic.js"></script><script src="community-media.js"></script>
+<script src="group-call.js"></script><script src="home-photo.js"></script>
 <script src="back-nav.js"></script>
 <script src="library-data.js"></script>
 <script src="library-more.js"></script>

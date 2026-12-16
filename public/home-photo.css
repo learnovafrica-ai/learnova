@@ -1,7 +1,7 @@
 /* Home: daily picture card with the greeting on it; progress panel sits below */
 #home .hh{background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important;padding:0!important;display:block}
 #home .hh:before,#home .hh:after{display:none!important}
-.hh-pic{position:relative;overflow:hidden;border-radius:30px;aspect-ratio:3/4;max-height:72vh;background:#16324f;box-shadow:0 20px 40px #0a1a2c4d;isolation:isolate}
+.hh-pic{position:relative;overflow:hidden;border-radius:30px;aspect-ratio:1/1;max-height:56vh;background:#16324f;box-shadow:0 20px 40px #0a1a2c4d;isolation:isolate}
 .hh-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--hp,center 40%);opacity:0;transition:opacity .5s}
 .hh-pic img.ld{opacity:1}
 .hh-pic:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#0000 36%,#06101c99 66%,#06101cf0 100%)}
@@ -16,7 +16,7 @@
 .hh-body .hh-top{margin:0 0 14px}
 .hh-body .hh-top:after{display:none}
 @keyframes hgwave{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-10deg)}60%{transform:rotate(14deg)}80%{transform:rotate(-6deg)}}
-@media(min-width:960px){.hh-pic{max-width:440px;max-height:600px;margin:0 auto}.hh-body{max-width:440px;margin-left:auto;margin-right:auto}#hgreet .hg-n{font-size:52px}}
+@media(min-width:960px){.hh-pic{max-width:440px;max-height:440px;margin:0 auto}.hh-body{max-width:440px;margin-left:auto;margin-right:auto}#hgreet .hg-n{font-size:52px}}
 @media(max-width:340px){#hgreet .hg-n{font-size:38px}}
 @media(prefers-reduced-motion:reduce){.hh-pic img{transition:none}#hgreet .hg-w i{animation:none}}
 .rm .hh-pic img{transition:none}.rm #hgreet .hg-w i{animation:none}
