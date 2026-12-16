@@ -20,8 +20,24 @@ function login(msg){
 function load(){api('/api/merchant/queue').then(draw).catch(function(x){login(/Merchant only|Sign in/.test(x.message)?'Sign in with your merchant account. The admin must make your account a merchant first.':x.message)})}
 function chatBtn(x){var c=x.chat||{n:0},b=h('button',{type:'button',class:c.fromLearner?'pri':'',text:(c.fromLearner?'New message from '+x.learner:'Message '+x.learner)+(c.n?' ('+c.n+')':''),style:'margin-top:10px'});b.setAttribute('data-omsg',x.code);return h('div',{class:'row'},[b])}
 function cedi(n){return 'GH\u00a2'+(+n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function drawLessons(d){
+  app.appendChild(h('h2',{text:'Teacher lesson payments'}));
+  app.appendChild(h('p',{class:'mute',text:'Learners pay you $1 for an OVA Teacher lesson. This is separate from the wallet: confirm only when the money is in your account. The lesson is made after you confirm.'}));
+  var ls=d.lessons||[],wait=ls.filter(function(x){return x.status==='submitted'}).length;
+  if(wait)app.appendChild(h('div',{class:'card',style:'border:2px solid #33aefd'},[h('b',{text:wait+(wait===1?' lesson payment is':' lesson payments are')+' waiting for you'}),h('div',{class:'mute',text:'Check your account, then press I received the money.'})]));
+  var ltxt={awaiting:'Learner has not paid yet',submitted:'Learner says they paid. Check your account',confirmed:'Confirmed',taught:'Confirmed and taught',rejected:'Rejected'};
+  ls.sort(function(a,b){return (a.status==='submitted'?0:1)-(b.status==='submitted'?0:1)||b.at-a.at}).forEach(function(x){
+    function dec(st){api('/api/merchant/lesson',{code:x.code,status:st}).then(load).catch(function(e){alert(e.message)})}
+    var k=[h('b',{text:x.code+' - $'+x.amount}),h('div',{class:'mute',text:'From '+x.learner+' - '+new Date(x.at).toLocaleString()}),h('div',{text:'Topic: '+x.topic}),
+      x.ghs?h('div',{text:'Expect '+cedi(x.ghs)+' ($'+x.amount+' at '+cedi(x.rate)+' per $1)',style:'font-weight:700;margin:4px 0'}):h('span'),
+      h('div',{text:'Payment reference: '+(x.ref||'not sent yet')}),h('span',{class:'tag',text:ltxt[x.status]||x.status})];
+    if(x.status==='submitted')k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'I received the money',on:function(){if(confirm('Confirm you received '+(x.ghs?cedi(x.ghs):'$'+x.amount)+'?'))dec('confirmed')}}),h('button',{class:'no',text:'Not received',on:function(){dec('rejected')}})]));
+    k.push(chatBtn(x));app.appendChild(h('div',{class:'card'},k));
+  });
+}
 function draw(d){
   app.textContent='';
+  if((d.lessons||[]).length)drawLessons(d);
   var n=h('input',{placeholder:'Name learners will see, e.g. Kofi Cash','aria-label':'Merchant name'}),i=h('textarea',{rows:'2',placeholder:'How you pay and how fast, e.g. MTN MoMo or bank transfer, usually within an hour','aria-label':'How you pay'});
   var sl=h('input',{type:'number',step:'0.01',min:'0',inputmode:'decimal',placeholder:'e.g. 11.90','aria-label':'Selling rate in cedis per dollar'}),by=h('input',{type:'number',step:'0.01',min:'0',inputmode:'decimal',placeholder:'e.g. 11.60','aria-label':'Buying rate in cedis per dollar'});
   n.value=d.profile.name||'';i.value=d.profile.info||'';sl.value=d.profile.sell||'';by.value=d.profile.buy||'';
@@ -50,19 +66,7 @@ function draw(d){
       x.ghs?h('div',{text:'Expect '+cedi(x.ghs)+' ($'+x.amount+' at '+cedi(x.rate)+' per $1)',style:'font-weight:700;margin:4px 0'}):h('span'),
       h('div',{text:'Payment reference: '+(x.ref||'not sent yet')}),h('span',{class:'tag',text:dtxt[x.status]||x.status}),chatBtn(x)]));
   });
-  app.appendChild(h('h2',{text:'Teacher lesson payments'}));
-  app.appendChild(h('p',{class:'mute',text:'Learners pay you $1 for an OVA Teacher lesson. This is separate from the wallet: confirm only when the money is in your account. The lesson is made after you confirm.'}));
-  var ls=d.lessons||[];
-  if(!ls.length)app.appendChild(h('p',{class:'mute',text:'No lesson payments yet.'}));
-  var ltxt={awaiting:'Learner has not paid yet',submitted:'Learner says they paid. Check your account',confirmed:'Confirmed',taught:'Confirmed and taught',rejected:'Rejected'};
-  ls.sort(function(a,b){return (a.status==='submitted'?0:1)-(b.status==='submitted'?0:1)||b.at-a.at}).forEach(function(x){
-    function dec(st){api('/api/merchant/lesson',{code:x.code,status:st}).then(load).catch(function(e){alert(e.message)})}
-    var k=[h('b',{text:x.code+' - $'+x.amount}),h('div',{class:'mute',text:'From '+x.learner+' - '+new Date(x.at).toLocaleString()}),h('div',{text:'Topic: '+x.topic}),
-      x.ghs?h('div',{text:'Expect '+cedi(x.ghs)+' ($'+x.amount+' at '+cedi(x.rate)+' per $1)',style:'font-weight:700;margin:4px 0'}):h('span'),
-      h('div',{text:'Payment reference: '+(x.ref||'not sent yet')}),h('span',{class:'tag',text:ltxt[x.status]||x.status})];
-    if(x.status==='submitted')k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'I received the money',on:function(){if(confirm('Confirm you received '+(x.ghs?cedi(x.ghs):'$'+x.amount)+'?'))dec('confirmed')}}),h('button',{class:'no',text:'Not received',on:function(){dec('rejected')}})]));
-    k.push(chatBtn(x));app.appendChild(h('div',{class:'card'},k));
-  });
+  if(!(d.lessons||[]).length){app.appendChild(h('h2',{text:'Teacher lesson payments'}));app.appendChild(h('p',{class:'mute',text:'No lesson payments yet. Learners pay you $1 for an OVA Teacher lesson and they will appear at the top of this page.'}))}
   app.appendChild(h('h2',{text:'Account'}));
   app.appendChild(h('div',{class:'card'},[h('b',{text:'Sign out'}),
     h('div',{class:'mute',text:'Sign out of the merchant page on this device. This also signs you out of the learnOVA app here. Your profile, rates and requests stay saved.'}),

@@ -148,13 +148,17 @@
     '.tch-sp{border:0;background:#ffffff1f;color:#fff;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;margin-left:8px}' +
     '.tch-dots{display:flex;gap:6px;justify-content:center;margin:26px 0 8px}.tch-dots i{width:10px;height:10px;border-radius:50%;background:#33aefd;animation:tchb 1s infinite ease-in-out}.tch-dots i:nth-child(2){animation-delay:.15s}.tch-dots i:nth-child(3){animation-delay:.3s}@keyframes tchb{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}' +
     '.tch-b details{background:#16314b;border-radius:12px;padding:10px 14px;margin:8px 0}.tch-b summary{cursor:pointer;font-weight:700}' +
-    '.tch-hbtn{border:0;background:#ffffff26;color:inherit;border-radius:999px;font:inherit;font-weight:800;font-size:12.5px;padding:6px 11px;cursor:pointer;margin-left:6px}' +
+    '#chat .tch-bar{flex:none;display:flex;padding:8px max(14px,calc((100vw - 960px)/2)) 2px}#chat .tch-bar button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:linear-gradient(135deg,#0a78cc,#33aefd);color:#fff;font:inherit;font-weight:800;font-size:13.5px;padding:10px 14px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px #0a78cc40}#chat .tch-bar button:focus-visible{outline:3px solid var(--text)}#chat .tch-bar b{background:#fff;color:#08609f;border-radius:999px;padding:2px 9px;font-size:12.5px}' +
+        '#home .tcard{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:12px 0;padding:14px 16px;border:0;border-radius:24px;background:linear-gradient(135deg,#0a78cc,#33aefd);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 10px 24px #0a78cc40;overflow:hidden}'+
+    '#home .tbot{flex:none;width:84px;height:96px;display:block}#home .ttx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}#home .ttx b{font-size:17px;line-height:1.25}#home .ttx small{font-size:13px;opacity:.92}' +
+    '#home .tgo{align-self:flex-start;margin-top:6px;background:#fff;color:#08609f;font-weight:800;font-size:13.5px;border-radius:999px;padding:8px 14px}#home .tcard:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+    '@media(min-width:960px){#home .tcard{grid-column:1/-1}}' +
     '.tch-x:focus-visible,.tch-btn:focus-visible,.tch-in:focus-visible,.tch-card:focus-visible{outline:3px solid #fff}';
   document.head.appendChild(st);
 
   /* ---------- the teacher window ---------- */
   var box = null, body = null, poll = 0, prevFocus = null;
-  function close() { clearInterval(poll); poll = 0; if (box) { box.remove(); box = null; } try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) { } }
+  function close() { clearInterval(poll); poll = 0; clearInterval(mk); mk = 0; if (box) { box.remove(); box = null; } try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) { } }
   function openBox(title) {
     if (box) box.remove();
     prevFocus = document.activeElement;
@@ -244,12 +248,27 @@
       body.querySelector('#ts').onclick = function () { make(l); };
     } else make(l);
   }
+  var mk = 0;
   function make(l) {
-    put('<h2>' + esc(l.topic) + '</h2><p class="tch-mute">Writing your lesson and drawing the pictures. This can take up to a minute.</p><div class="tch-dots"><i></i><i></i><i></i></div>');
-    api('/api/teach/lesson', { code: l.code }).then(function (d) { show(d.topic, d.lesson); }).catch(function (e) {
-      put('<p>' + esc(e.message) + '</p><button class="tch-btn" id="tr2">Try again</button><button class="tch-btn alt" id="tb">Back</button>');
+    clearInterval(mk); mk = 0;
+    put('<h2>' + esc(l.topic) + '</h2><p class="tch-mute">Writing your lesson and drawing the pictures. This can take up to a minute. You can keep this window open.</p><div class="tch-dots"><i></i><i></i><i></i></div>');
+    var t0 = Date.now(), busy = false;
+    function failed(e) {
+      clearInterval(mk); mk = 0;
+      if (!box) return;
+      put('<p>' + esc(e && e.message || 'Something went wrong.') + '</p><button class="tch-btn" id="tr2">Try again</button><button class="tch-btn alt" id="tb">Back</button>');
       body.querySelector('#tb').onclick = function () { home(''); }; body.querySelector('#tr2').onclick = function () { make(l); };
-    });
+    }
+    function step(first) {
+      if (busy || !box) return; busy = true;
+      api('/api/teach/lesson', first ? { code: l.code, start: 1 } : { code: l.code }).then(function (d) {
+        busy = false;
+        if (d.lesson) { clearInterval(mk); mk = 0; if (box) show(d.topic, d.lesson); }
+        else if (Date.now() - t0 > 270000) failed(new Error('This is taking too long. Your payment is safe: tap Try again.'));
+      }).catch(function (e) { busy = false; var m = String(e && e.message || ''); if (/Failed to fetch|NetworkError|Load failed/i.test(m) && Date.now() - t0 < 270000) return; failed(e); });
+    }
+    step(true);
+    mk = setInterval(function () { step(false); }, 4000);
   }
   function paras(t) { return String(t || '').split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()) + '</p>'; }).join(''); }
   function show(topic, z) {
@@ -301,11 +320,20 @@
       return prevAsk(q);
     };
   }
-  /* a small Teacher button in the chat header */
+  /* a Teacher bar right under the chat header, clear of the voice and close buttons */
   function addBtn() {
-    var h = document.querySelector('#chat .chead'); if (!h || h.querySelector('.tch-hbtn')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'tch-hbtn'; b.textContent = '\uD83C\uDF93 Teacher $1'; b.onclick = function () { openTeacher(''); };
-    var anchor = h.querySelector('b'); anchor && anchor.nextSibling ? h.insertBefore(b, anchor.nextSibling) : h.appendChild(b);
+    var c = document.getElementById('chat'), h = c && c.querySelector('.chead'); if (!h || c.querySelector('.tch-bar')) return;
+    var old = h.querySelector('.tch-hbtn'); if (old) old.remove();
+    var bar = document.createElement('div'); bar.className = 'tch-bar';
+    var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '\uD83C\uDF93 <span>Teacher: a full lesson</span> <b>$1</b>'; b.setAttribute('aria-label', 'Teacher: a full lesson for one dollar');
+    b.onclick = function () { openTeacher(''); };
+    bar.appendChild(b); h.parentNode.insertBefore(bar, h.nextSibling);
   }
   addBtn(); setTimeout(addBtn, 1500);
+  function mountCard() {
+    var c = document.getElementById('tcard'), t = document.getElementById('tbot'); if (!c) return;
+    if (t && !t.firstChild && typeof window.bot3d === 'function') t.innerHTML = window.bot3d('', 1);
+    c.onclick = function () { openTeacher(''); };
+  }
+  mountCard();
 })();

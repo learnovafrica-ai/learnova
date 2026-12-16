@@ -145,7 +145,7 @@ function draw(){
     if(!LS.length)app.appendChild(h('p',{class:'mute',text:'No lesson payments yet.'}));
     LS.forEach(function(o){
       function dec(st){api('/api/admin/lesson',{code:o.code,status:st}).then(load).catch(function(e){alert(e.message)})}
-      var k=[h('b',{text:o.code+' - $'+o.amount+(o.ghs?' = GH\u00a2'+o.ghs.toFixed(2)+' at '+o.rate:'')}),h('div',{class:'mute',text:o.email+' - '+new Date(o.at).toLocaleString()}),h('div',{text:'Topic: '+o.topic}),h('div',{text:'Paid to merchant: '+(o.merchantName||'none')}),h('div',{text:'Payment reference: '+(o.ref||'not sent yet')}),h('span',{class:'tag',text:o.status}),o.note?h('div',{class:'mute',text:o.note}):h('span')];
+      var k=[h('b',{text:o.code+' - $'+o.amount+(o.ghs?' = GH\u00a2'+o.ghs.toFixed(2)+' at '+o.rate:'')}),h('div',{class:'mute',text:o.email+' - '+new Date(o.at).toLocaleString()}),h('div',{text:'Topic: '+o.topic}),h('div',{text:'Paid to merchant: '+(o.merchantName||'none')}),h('div',{text:'Payment reference: '+(o.ref||'not sent yet')}),h('span',{class:'tag',text:o.status}),o.note?h('div',{class:'mute',text:o.note}):h('span'),o.err?h('div',{class:'mute',style:'color:#e5484d',text:'Last lesson error: '+o.err}):h('span')];
       if(o.status==='submitted'||o.status==='awaiting')k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'Confirm payment',on:function(){if(confirm('Confirm the merchant received $'+o.amount+'?'))dec('confirmed')}}),h('button',{class:'no',text:'Reject',on:function(){dec('rejected')}})]));
       app.appendChild(h('div',{class:'card'},k));
     });
