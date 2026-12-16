@@ -293,29 +293,11 @@ function api(q,r,j){
   if(!id)return send(r,401,{error:'Sign in required'});
   if(Date.now()-lastSweep>1000){lastSweep=Date.now();sweep()}
   // ---- Homepage PDFs: the admin uploads PDFs only; every signed-in learner sees them on Home (second card) and reads them right there.
-  if(u==='/api/homepdf'){return send(r,200,{pdfs:pdfList().map(x=>({id:x.id,title:x.title,name:x.name,size:x.size,at:x.at,by:x.uid?nm(x.uid):'learnOVA',av:x.uid?avOf(x.uid):'',mine:x.uid===id,likes:(x.likes||[]).length,liked:(x.likes||[]).includes(id),comments:(x.comments||[]).slice(-60).map(c=>({id:c.id,by:nm(c.uid),av:avOf(c.uid),mine:c.uid===id,text:c.text,at:c.at})),ncomments:(x.comments||[]).length}))})}
-  if(u==='/api/homepdf/post'){   // any signed-in learner can post a PDF (PDF files only, up to 4 MB)
-    if(muted(id))return send(r,403,{error:'Your posting has been paused. Contact the admin.'});
-    if(limited('hp:'+id,5))return send(r,429,{error:'Slow down a little and try again in a minute'});
-    const e=addPdf(id,j);return typeof e==='string'?send(r,400,{error:e}):send(r,200,{ok:1,id:e.id});
-  }
-  if(u==='/api/homepdf/comment'){
-    const x=(db.docs['homepdfs']||[]).find(p=>p.id===String(j.id||'')),text=tx(j.text,300);
-    if(!x)return send(r,404,{error:'Post not found'});
-    if(muted(id))return send(r,403,{error:'Your posting has been paused. Contact the admin.'});
-    if(text.length<1)return send(r,400,{error:'Write a comment first'});
-    if(limited('hc:'+id,10))return send(r,429,{error:'Slow down a little and try again in a minute'});
-    x.comments=x.comments||[];x.comments.push({id:crypto.randomBytes(4).toString('hex'),uid:id,text,at:Date.now()});x.comments=x.comments.slice(-200);save();return send(r,200,{ok:1});
-  }
-  if(u==='/api/homepdf/comment/del'){   // the commenter or the owner of the post can remove a comment
-    const x=(db.docs['homepdfs']||[]).find(p=>p.id===String(j.id||'')),c=x&&(x.comments||[]).find(y=>y.id===String(j.cid||''));
-    if(!c||(c.uid!==id&&x.uid!==id))return send(r,404,{error:'Comment not found'});
-    x.comments=x.comments.filter(y=>y!==c);save();return send(r,200,{ok:1});
-  }
-  if(u==='/api/homepdf/like'){const x=(db.docs['homepdfs']||[]).find(p=>p.id===String(j.id||''));if(!x)return send(r,404,{error:'Post not found'});x.likes=x.likes||[];const i=x.likes.indexOf(id);i<0?x.likes.push(id):x.likes.splice(i,1);save();return send(r,200,{ok:1,likes:x.likes.length,liked:i<0})}
+  if(u==='/api/homepdf'){return send(r,200,{pdfs:pdfList().filter(x=>!x.uid).map(x=>({id:x.id,title:x.title,name:x.name,size:x.size,at:x.at,by:x.uid?nm(x.uid):'learnOVA',av:x.uid?avOf(x.uid):'',mine:x.uid===id,likes:(x.likes||[]).length,liked:(x.likes||[]).includes(id),comments:(x.comments||[]).slice(-60).map(c=>({id:c.id,by:nm(c.uid),av:avOf(c.uid),mine:c.uid===id,text:c.text,at:c.at})),ncomments:(x.comments||[]).length}))})}
+  if(u==='/api/homepdf/post')return send(r,403,{error:'Only the admin can post PDFs, in the Library'});
   if(u==='/api/homepdf/del'){const x=(db.docs['homepdfs']||[]).find(p=>p.id===String(j.id||''));if(!x||x.uid!==id)return send(r,404,{error:'Post not found'});dropPdf(x.id);save();return send(r,200,{ok:1})}
   if(u==='/api/homepdf/file'){
-    const x=pdfList().find(p=>p.id===String(j.id||''))||(!j.id?pdfList()[0]:null);
+    const lib=pdfList().filter(p=>!p.uid),x=lib.find(p=>p.id===String(j.id||''))||(!j.id?lib[0]:null);
     if(!x)return send(r,404,{error:'That PDF is no longer available'});
     fileLoad(x.f).then(b=>{
       if(!b)return send(r,404,{error:'That PDF is no longer available'});
