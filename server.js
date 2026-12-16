@@ -216,6 +216,7 @@ const merPub=m=>({id:m,name:merName(m),info:(db.docs['merchants/'+m]||{}).info||
 const isPro=u=>!!(db.users[u]&&db.users[u].pro);
 const omc=(c,learner)=>{const m=(db.docs['omsg/'+c]||{msgs:[]}).msgs,l=m[m.length-1];return {n:m.length,fromLearner:!!l&&l.from===learner}};
 const muted=u=>!!(db.users[u]&&db.users[u].muted);
+const CALLS=new Map();
 const nm=u=>{const n=nameOf(u);return n==='Learner'?'Student':n};
 const AVN=21;
 const avOf=u=>{const v=(db.docs['avatar/'+u]||{}).v||'';return /^e:\d{1,2}$/.test(v)&&+v.slice(2)<AVN||/^p:[a-f0-9]{24}$/.test(v)?v:''};
@@ -675,7 +676,7 @@ function api(q,r,j){
       const count=gr=>Object.keys(db.users).filter(x=>ownedOf(x).includes(gr)).length;
       const last=gr=>{const m=(db.docs['rooms/'+gr]||{msgs:[]}).msgs,l=m[m.length-1];return {last:l?l.text:'',lastBy:l?nm(l.uid):'',mine:!!l&&l.uid===me,at:l?l.at:0}};
       const mine=Object.keys(db.docs).filter(k=>k.startsWith('grp/')&&db.docs[k].members.includes(me)).map(k=>db.docs[k]);
-      return send(r,200,{rooms:[...ownedOf(me).map(gr=>({group:gr,...last(gr),members:count(gr)})),...mine.map(x=>({group:x.id,custom:true,name:x.name,about:x.about,vis:x.vis,owner:x.owner===me,code:x.owner===me?x.code:'',...last(x.id),members:x.members.length}))]});
+      return send(r,200,{rooms:[...ownedOf(me).map(gr=>({group:gr,...last(gr),members:count(gr)})),...mine.map(x=>({group:x.id,custom:true,name:x.name,about:x.about,vis:x.vis,owner:x.owner===me,code:x.owner===me?x.code:'',pic:x.pic||'',...last(x.id),members:x.members.length}))]});
     }
     // ---- Groups people make themselves (course groups stay as they are) ----
     if(u==='/api/c/grp/create'){
@@ -702,16 +703,47 @@ function api(q,r,j){
       if(x.members.length>=200)return send(r,400,{error:'This group is full'});
       x.members.push(me);save();return send(r,200,{ok:1,group:x.id,name:x.name});
     }
+    if(u==='/api/c/grp/info'||u==='/api/c/grp/pic'||u==='/api/c/grp/tag'){
+      const x=db.docs['grp/'+Number(j.id)];if(!x||!x.members.includes(me))return send(r,404,{error:'Group not found'});
+      if(u==='/api/c/grp/info')return send(r,200,{name:x.name,about:x.about,pic:x.pic||'',owner:x.owner===me,members:x.members.map(m=>{const n=db.docs['net/'+m]||{},show=!!n.visible||m===me;
+        return {id:m,name:nm(m),av:avOf(m),tag:(x.tags||{})[m]||'',maker:m===x.owner,me:m===me,levels:levelsOf(m),goal:show?n.goal||'':'',courses:show?ownedOf(m):[]}})});
+      if(x.owner!==me)return send(r,403,{error:'Only the person who made the group can change this'});
+      if(muted(me))return send(r,403,{error:'Your chat access has been paused. Contact the admin.'});
+      if(u==='/api/c/grp/tag'){const m=String(j.member||''),t=tx(j.tag,24);if(!x.members.includes(m))return send(r,404,{error:'That person is not in the group'});x.tags=x.tags||{};if(t)x.tags[m]=t;else delete x.tags[m];save();return send(r,200,{ok:1})}
+      if(limited('gp:'+me,6))return send(r,429,{error:'Too many tries. Wait a minute and try again.'});
+      let pic='';
+      if(!j.clear){const f=takeFile(j.data,250000,['image/jpeg','image/png','image/webp']);if(typeof f==='string')return send(r,400,{error:f.replace('file','picture')});pic='p:'+newFile(me,'avatar',f.mime,f.buf)}
+      if(x.pic)fileDrop(x.pic.slice(2));x.pic=pic;save();return send(r,200,{pic});
+    }
     if(u==='/api/c/grp/leave'||u==='/api/c/grp/delete'){
       const x=db.docs['grp/'+Number(j.id)];if(!x||!x.members.includes(me))return send(r,404,{error:'Group not found'});
-      if(u==='/api/c/grp/delete'){if(x.owner!==me)return send(r,403,{error:'Only the person who made the group can delete it'});delete db.docs['grp/'+x.id];delete db.docs['rooms/'+x.id];}
-      else{if(x.owner===me)return send(r,400,{error:'You made this group, so delete it instead of leaving'});x.members=x.members.filter(m=>m!==me)}
+      if(u==='/api/c/grp/delete'){if(x.owner!==me)return send(r,403,{error:'Only the person who made the group can delete it'});if(x.pic)fileDrop(x.pic.slice(2));delete db.docs['grp/'+x.id];delete db.docs['rooms/'+x.id];}
+      else{if(x.owner===me)return send(r,400,{error:'You made this group, so delete it instead of leaving'});x.members=x.members.filter(m=>m!==me);if(x.tags)delete x.tags[me]}
       save();return send(r,200,{ok:1});
+    }
+    if(u==='/api/c/call'){   // voice call set-up; kept in memory only, no audio passes through here
+      const cid=String(j.cls||'').replace(/[^a-f0-9]/g,'').slice(0,16),cl=cid?db.docs['classes/'+cid]:null,room=cid?'k:'+cid:g;
+      if(cid?!(cl&&!cl.closed&&(cl.teacher===me||cl.members.includes(me))):!canGroup(g))return send(r,403,{error:cid?'This class call is not available to you':'You are not in this group'});
+      const teach=!!cl&&cl.teacher===me;
+      if(muted(me))return send(r,403,{error:'Your chat access has been paused. Contact the admin.'});
+      const call=CALLS.get(room)||new Map(),now=Date.now(),sid=String(j.sid||'').slice(0,16);
+      for(const [k,p] of call)if(now-p.seen>12000)call.delete(k);
+      const others=()=>[...call.keys()].filter(k=>k!==me).map(k=>({id:k,name:nm(k)}));
+      if(j.action==='join'){if(!call.has(me)&&call.size>=6&&!teach)return send(r,400,{error:'The call is full (6 people)'});call.set(me,{sid,seen:now,inbox:[]});CALLS.set(room,call);
+        const ice=[{urls:'stun:stun.l.google.com:19302'}],e=process.env;if(e.TURN_URL)ice.push({urls:e.TURN_URL,username:e.TURN_USER||'',credential:e.TURN_PASS||''});
+        return send(r,200,{peers:others(),ice})}
+      const mine=call.get(me);
+      if(!mine||mine.sid!==sid)return send(r,409,{error:'The call ended on this device'});
+      if(j.action==='leave'){call.delete(me);if(!call.size)CALLS.delete(room);return send(r,200,{ok:1})}
+      mine.seen=now;
+      if(j.action==='signal'){const to=call.get(String(j.to||'')),data=j.data;if(to&&data&&JSON.stringify(data).length<20000&&to.inbox.length<200)to.inbox.push({from:me,data});return send(r,200,{ok:1})}
+      return send(r,200,{peers:others(),inbox:mine.inbox.splice(0)});
     }
     if(u==='/api/c/room'){
       if(!canGroup(g))return send(r,403,{error:'Buy this course to join its group chat'});
       const m=(db.docs['rooms/'+g]||{msgs:[]}).msgs.slice(-80);
-      return send(r,200,{msgs:m.map(x=>({name:nm(x.uid),av:avOf(x.uid),mine:x.uid===me,text:x.text,at:x.at}))});
+      const tags=(db.docs['grp/'+g]||{}).tags||{};
+      return send(r,200,{msgs:m.map(x=>({tag:tags[x.uid]||'',name:nm(x.uid),av:avOf(x.uid),mine:x.uid===me,text:x.text,at:x.at}))});
     }
     if(u==='/api/c/room/send'){
       const text=tx(j.text,400);
