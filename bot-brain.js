@@ -557,17 +557,27 @@ VISUAL TYPES (labels 1 to 4 words, notes under 12 words, "icon" is ONE emoji):
     if (topic.length < 2) { const e = new Error('Tell me which topic you want to learn.'); e.status = 400; throw e; }
     if (live >= MAX_LIVE) { const e = new Error('busy'); e.status = 503; throw e; }
     live++; const t0 = Date.now();
+    const COMPACT = '\n\nKeep it compact: exactly 6 sections of about 80 words each, 3 practice questions, 5 recap lines, notes of at most 8 words.';
     try {
-      let last = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      let last = null, transient = false;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const compact = attempt > 0 && !transient;   // after a bad or cut-off answer, ask for a shorter lesson and a smaller token budget
+        transient = false;
         let res;
-        try { res = await post(M.main, [{ type: 'text', text: TEACH_SYSTEM }], [{ role: 'user', content: 'Teach me this topic from head to toe: ' + topic }], TEACH_TOK, undefined, 150000); }
-        catch (e) { last = e; if (attempt === 0 && (e.status === 429 || e.status >= 500 || e.name === 'AbortError')) { await new Promise(r => setTimeout(r, 1500)); continue; } throw e; }
-        const raw = parseJson((res.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
+        try { res = await post(M.main, [{ type: 'text', text: TEACH_SYSTEM }], [{ role: 'user', content: 'Teach me this topic from head to toe: ' + topic + (compact ? COMPACT : '') }], compact ? Math.min(TEACH_TOK, 4096) : TEACH_TOK, undefined, 110000); }
+        catch (e) {
+          last = e;
+          if (e.status === 429 || e.status >= 500 || e.name === 'AbortError') { transient = true; if (attempt < 2) { await new Promise(r => setTimeout(r, 2500)); continue; } }
+          else if (e.status === 400 && attempt === 0) continue;   // often "max_tokens too large" for this model: retry smaller
+          throw e;
+        }
+        const text = (res.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+        const raw = parseJson(text);
         if (raw && raw.refuse) { const e = new Error(jstr(raw.refuse, 200)); e.refuse = true; e.status = 422; throw e; }
         const lesson = cleanLesson(raw, topic);
-        if (lesson) { log('Teacher lesson "' + topic + '" ' + (Date.now() - t0) + 'ms, ' + lesson.sections.length + ' sections, ' + lesson.sections.filter(x => x.visual).length + ' pictures'); return lesson; }
-        last = new Error('The lesson came back in the wrong shape'); last.status = 502;
+        if (lesson) { log('Teacher lesson "' + topic + '" ' + (Date.now() - t0) + 'ms, ' + lesson.sections.length + ' sections, ' + lesson.sections.filter(x => x.visual).length + ' pictures' + (compact ? ' (compact)' : '')); return lesson; }
+        last = new Error(!text.trim() ? 'The AI returned no text. A "thinking" model can use the whole answer budget on thinking: set BOT_MODEL to a non-thinking model.' : res.stop_reason === 'max_tokens' ? 'The lesson was cut off by the answer limit (max tokens).' : 'The AI answered, but not in the lesson format. Start of its answer: ' + text.trim().slice(0, 120));
+        last.status = 502;
       }
       throw last || new Error('lesson failed');
     } finally { live--; }

@@ -216,7 +216,7 @@ const merPub=m=>({id:m,name:merName(m),info:(db.docs['merchants/'+m]||{}).info||
 const TEACH_PRICE=Math.max(0.5,+process.env.TEACH_PRICE||1);
 const lessonsOf=u=>Object.keys(db.docs).filter(k=>k.startsWith('lessons/')&&db.docs[k].uid===u).map(k=>Object.assign({code:k.slice(8)},db.docs[k])).sort((a,b)=>b.at-a.at);
 const lessonPub=l=>({code:l.code,topic:l.topic,amount:l.amount,status:l.status,note:l.note||'',merchant:merName(l.merchant),rate:l.rate||0,ghs:l.ghs||0,info:(db.docs['merchants/'+l.merchant]||{}).info||'',at:l.at,taught:!!l.lesson});
-const teachBusy=new Set();
+const teachJobs=new Map();
 // ---- community helpers
 const isPro=u=>!!(db.users[u]&&db.users[u].pro);
 const omc=(c,learner)=>{const m=(db.docs['omsg/'+c]||{msgs:[]}).msgs,l=m[m.length-1];return {n:m.length,fromLearner:!!l&&l.from===learner}};
@@ -569,25 +569,32 @@ function api(q,r,j){
     notify('Lesson payment sent: $'+l.amount.toFixed(2),[['Code',j.code],['User',emailOf(id)],['Topic',l.topic],['Payment reference',ref],['Merchant',merName(l.merchant)]]);
     save();return send(r,200,{ok:1});
   }
-  // The lesson is made only after the merchant (or admin) confirms the money arrived. A failed attempt keeps the paid lesson, so the learner can try again.
+  // The lesson is made only after the merchant (or admin) confirms the money arrived. It is written in the background (it can take a minute), and the app asks again every few seconds: one long request would be cut off by phones and hosting proxies. A failed attempt keeps the paid lesson, so the learner can try again.
   if(u==='/api/teach/lesson'){
-    const l=db.docs['lessons/'+j.code];
+    const code=String(j.code||''),l=db.docs['lessons/'+code];
     if(!l||l.uid!==id)return send(r,404,{error:'Lesson not found'});
     if(l.lesson)return send(r,200,{ok:1,topic:l.topic,lesson:l.lesson});
     if(l.status==='rejected')return send(r,400,{error:l.note||'This lesson payment was not accepted.'});
     if(l.status!=='confirmed')return send(r,400,{error:'The merchant has not confirmed your payment yet.'});
-    if(teachBusy.has(j.code))return send(r,429,{error:'Your lesson is still being prepared. Give it a moment.'});
-    teachBusy.add(j.code);
+    let job=teachJobs.get(code);
+    if(job&&job.state==='running'&&Date.now()-job.at>240000)job=null;
+    if(job&&job.state==='running')return send(r,200,{pending:1});
+    if(job&&job.state==='error'&&!j.start){teachJobs.delete(code);return send(r,502,{error:job.msg})}
+    teachJobs.set(code,{state:'running',at:Date.now()});
     brain.teach({uid:id,topic:l.topic}).then(lesson=>{
-      teachBusy.delete(j.code);l.lesson=lesson;l.status='taught';l.taughtAt=Date.now();save();
-      send(r,200,{ok:1,topic:l.topic,lesson});
+      teachJobs.delete(code);delete l.err;l.lesson=lesson;l.status='taught';l.taughtAt=Date.now();save();
     }).catch(e=>{
-      teachBusy.delete(j.code);
-      if(e.refuse){l.status='rejected';l.note='The teacher cannot teach this topic: '+String(e.message||'').slice(0,160)+' Your merchant will return your payment.';save();return send(r,422,{error:l.note})}
-      console.error('teach:',e.message);
-      send(r,502,{error:'The lesson could not be made this time. Your payment is safe: tap Start lesson again in a minute.'});
+      const st=e.status||0,why=String(e.message||e).slice(0,300);
+      if(e.refuse){teachJobs.delete(code);l.status='rejected';l.note='The teacher cannot teach this topic: '+String(e.message||'').slice(0,160)+' Your merchant will return your payment.';save();return}
+      console.error('teach:',why);
+      l.err=why+' ('+new Date().toISOString()+')';save();
+      notify('Teacher lesson could not be made',[['Code',code],['User',emailOf(id)],['Topic',l.topic],['Reason',why],['Fix','Use Admin > Bot AI > Test the AI now. The learner has not lost their payment and can try again.']]);
+      const msg=st===401||st===403?'The teacher\'s AI connection is not set up correctly, and the admin has been told. Your payment is safe: try again later.'
+        :st===429?'The AI is very busy right now. Your payment is safe: wait a few minutes and tap Try again.'
+        :'The lesson could not be made this time. Your payment is safe: tap Try again in a minute.';
+      teachJobs.set(code,{state:'error',msg,at:Date.now()});
     });
-    return;
+    return send(r,200,{pending:1});
   }
   if(u==='/api/buy'){
     const k='data/users/'+id+'/profile',pr=db.docs[k]=db.docs[k]||{},have=pr.owned||[];
@@ -912,7 +919,7 @@ function api(q,r,j){
       for(const k in db.docs)if(/^refs\/[^/]+\/uses\/[^/]+$/.test(k))referrals++;
       const requests=Object.keys(db.docs).filter(k=>k.startsWith('requests/')).map(k=>Object.assign({id:k.slice(9)},db.docs[k],{email:(db.users[db.docs[k].uid]||{}).email}));
       const deposits=Object.keys(db.docs).filter(k=>k.startsWith('deposits/')).map(k=>Object.assign({code:k.slice(9),email:(db.users[db.docs[k].uid]||{}).email,merchantName:merName(db.docs[k].merchant)},db.docs[k]));
-      const lessons=Object.keys(db.docs).filter(k=>k.startsWith('lessons/')).map(k=>{const o=db.docs[k];return {code:k.slice(8),email:(db.users[o.uid]||{}).email,merchantName:merName(o.merchant),topic:o.topic,amount:o.amount,status:o.status,ref:o.ref||'',note:o.note||'',rate:o.rate||0,ghs:o.ghs||0,at:o.at}}).sort((a,b)=>b.at-a.at);
+      const lessons=Object.keys(db.docs).filter(k=>k.startsWith('lessons/')).map(k=>{const o=db.docs[k];return {code:k.slice(8),email:(db.users[o.uid]||{}).email,merchantName:merName(o.merchant),topic:o.topic,amount:o.amount,status:o.status,ref:o.ref||'',note:o.note||'',err:o.err||'',rate:o.rate||0,ghs:o.ghs||0,at:o.at}}).sort((a,b)=>b.at-a.at);
       const jobs=Object.keys(db.docs).filter(k=>k.startsWith('jobs/')).map(k=>Object.assign({code:k.slice(5),email:(db.users[db.docs[k].owner]||{}).email},db.docs[k]));
       const payouts=Object.keys(db.docs).filter(k=>k.startsWith('payouts/')).map(k=>Object.assign({code:k.slice(8),email:(db.users[db.docs[k].uid]||{}).email,merchantName:merName(db.docs[k].merchant)},db.docs[k]));
       const reports=Object.keys(db.docs).filter(k=>k.startsWith('reports/')).map(k=>{const x=db.docs[k];let text='',author='';

@@ -1,3 +1,9 @@
+# Teacher: lessons are made in the background, and failures show their real reason
+
+- Fixes "The lesson could not be made this time". The lesson is now written in the background and the phone checks every 4 seconds, so a slow AI no longer drops the connection. If the AI answer is cut off, empty or in the wrong format, the server retries once with a shorter lesson and a smaller token limit.
+- If it still fails, the learner keeps their paid lesson (Try again), the admin gets an email with the real reason, and `/admin.html` > Lessons shows "Last lesson error". Use **Bot AI > Test the AI now** to find the cause (wrong key, URL or model, free limit, or a "thinking" model that spends its whole budget thinking).
+- The Teacher button in the chat header no longer wraps onto two lines. Cache `learnova-v121`.
+
 # OVA Teacher: $1 lessons paid to a merchant (not through the wallet)
 
 - **What learners do.** Say "teach me <topic>" to the bot (or tap **Teacher $1** in the chat header). They pick a topic and a merchant, get a code (LSN-XXXXXX), pay the merchant, enter their payment reference and wait. After the merchant confirms, **Start my lesson** writes a full lesson: 7 to 9 sections from the basics to practice, an everyday analogy per section, a picture per section, key words, mistakes, 4 test-yourself questions and a recap. Finished lessons stay under **My lessons** and reopen free. Plain "explain X" questions stay free.
