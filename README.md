@@ -38,6 +38,9 @@ Courses cannot be paid for directly. Learners buy from a **wallet** that is topp
 3. The wallet is credited and the learner buys courses from the cart. The server checks the balance and unlocks the course, so nothing can be bought without funds.
 Wallet balance = approved deposits + referral earnings + sales - purchases - cash outs. The whole wallet can be cashed out. A fee is kept on each cash out (default 1%, change it with `CASHOUT_FEE_PCT`); the merchant pays the learner the amount after the fee. Set `MIN_DEPOSIT` (default 2) for the smallest deposit. Merchants are set up as described below. Course prices live in `PRICES` at the top of `server.js` and must match the app.
 
+## OVA Teacher ($1 lessons)
+Learners say "teach me <topic>" and pay `TEACH_PRICE` (default $1) straight to a merchant. The payment is a separate `lessons/` record that the wallet never counts. The merchant confirms it on `/merchant.html`, then the lesson (with drawn pictures) is made. The admin audits them on the **Lessons** tab. See UPGRADE-NOTES.md.
+
 ## Password reset
 On the Learners tab, press **Make password reset code** and send the 6 digit code to the learner. On the sign-in screen they tap **Forgot password** and enter email, code and a new password. Codes last 24 hours.
 

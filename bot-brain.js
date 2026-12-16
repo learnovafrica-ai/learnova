@@ -480,6 +480,99 @@ LEARNOVA COURSES AND PRICES (US dollars, one-time, covers all 4 levels): ${catal
     return out;
   }
 
+  /* ---------- Teacher (paid lesson): one full plain-language lesson as JSON. The model describes each picture as a small
+     spec (flow, cycle, parts, compare, timeline, tree, bars); the app draws it, so nothing the model writes is ever run as code. ---------- */
+  const TEACH_TOK = +env.TEACH_MAX_TOKENS || 6000;
+  const TEACH_SYSTEM = `You are OVA, the friendly teacher inside learnOVA. A learner paid for ONE complete lesson on a topic. Teach it from head to toe in the simplest possible way, as if to a curious 12-year-old who has never heard of it, but never be childish or wrong.
+
+RULES
+- Plain words and short sentences. Define every technical word the first time you use it.
+- Build from zero: what it is, why it matters, the parts, how it works step by step, a worked example (real numbers or a real scene), types or versions, common mistakes, how to practise.
+- Use everyday analogies (kitchens, football, mobile money, markets, phones).
+- Be accurate. Never invent statistics, dates, laws or quotes. If something differs between countries, say so.
+- Write in English unless the topic is clearly in another language.
+- Refuse only topics meant for serious harm (weapons, malware to attack others, self-harm methods, sexual content). Then output only {"refuse":"short friendly reason"}.
+
+OUTPUT: exactly one valid JSON object. No markdown fences, no text before or after. Double quotes, no trailing commas.
+{"title":"","hook":"1-2 sentences on why this matters in daily life","sections":[7 to 9 sections],"terms":[{"term":"","meaning":""}] (4 to 8),"mistakes":["",""] (3 to 5),"practice":[{"q":"","a":""}] (4),"recap":["short line"] (5 to 7),"next":"what to learn next"}
+
+Each section: {"heading":"","body":"2 to 4 short paragraphs separated by \\n\\n, about 150 words in total","analogy":"one sentence","visual":{...}}
+Section order: 1 What it is, in one picture; 2 Why it matters; 3 The main parts; 4 How it works, step by step; 5 A worked example; 6 Types or versions; 7 Common mistakes; 8 How to start practising; 9 (optional) Where to go next.
+Every section except at most one has a visual. Vary the visual types.
+
+VISUAL TYPES (labels 1 to 4 words, notes under 12 words, "icon" is ONE emoji):
+{"type":"flow","caption":"","steps":[{"label":"","note":"","icon":""}]}  3 to 6 steps in order
+{"type":"cycle","caption":"","steps":[...same as flow]}  3 to 6 steps that repeat
+{"type":"parts","caption":"","center":"the whole thing","icon":"","parts":[{"label":"","note":"","icon":""}]}  2 to 6 parts
+{"type":"compare","caption":"","left":{"title":"","points":["",""]},"right":{"title":"","points":["",""]}}  up to 4 points each
+{"type":"timeline","caption":"","events":[{"when":"","label":""}]}  3 to 6 events
+{"type":"tree","caption":"","root":"","children":[{"label":"","children":["",""]}]}  2 to 4 children, up to 3 grandchildren
+{"type":"bars","caption":"","unit":"","items":[{"label":"","value":0}]}  only for real, well-known quantities, otherwise do not use`;
+  const VET_SYSTEM = 'You screen topics for a school-style teaching app. Answer ONLY with JSON: {"ok":true} or {"ok":false,"reason":"short friendly reason"}. Reject a topic only if its purpose is serious harm: making weapons, explosives or drugs, attacking computers or people, self-harm methods, sexual content, hate, or evading the police. Accept everything else, including sensitive but educational topics (history of wars, how vaccines work, how to defend against scams).';
+  const cleanTopic = t => String(t || '').replace(/[\u0000-\u001f<>`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const jstr = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
+  const icon1 = v => { const s = Array.from(String(v || '').replace(/[<>&"'\s]/g, '')).slice(0, 2).join(''); return /[A-Za-z0-9]/.test(s) ? '' : s; };
+  const parseJson = t => { t = String(t || '').replace(/<think>[\s\S]*?<\/think>/gi, ''); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) return null; try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; } };
+  function cleanVisual(v) {
+    if (!v || typeof v !== 'object') return null;
+    const type = String(v.type || ''), caption = jstr(v.caption, 140);
+    const steps = a => (Array.isArray(a) ? a : []).slice(0, 6).map(x => typeof x === 'string' ? { label: jstr(x, 40), note: '', icon: '' } : { label: jstr(x && x.label, 40), note: jstr(x && x.note, 90), icon: icon1(x && x.icon) }).filter(x => x.label);
+    if (type === 'flow' || type === 'cycle') { const st = steps(v.steps); return st.length >= 3 ? { type, caption, steps: st } : null; }
+    if (type === 'parts') { const parts = steps(v.parts), center = jstr(v.center, 40); return center && parts.length >= 2 ? { type, caption, center, icon: icon1(v.icon), parts } : null; }
+    if (type === 'compare') { const side = x => ({ title: jstr(x && x.title, 36), points: (Array.isArray(x && x.points) ? x.points : []).slice(0, 4).map(q => jstr(q, 70)).filter(Boolean) }); const left = side(v.left), right = side(v.right); return left.title && right.title && left.points.length && right.points.length ? { type, caption, left, right } : null; }
+    if (type === 'timeline') { const events = (Array.isArray(v.events) ? v.events : []).slice(0, 6).map(e => ({ when: jstr(e && e.when, 20), label: jstr(e && e.label, 90) })).filter(e => e.label); return events.length >= 3 ? { type, caption, events } : null; }
+    if (type === 'tree') { const root = jstr(v.root, 36), children = (Array.isArray(v.children) ? v.children : []).slice(0, 4).map(k => ({ label: jstr(k && k.label, 28), children: (Array.isArray(k && k.children) ? k.children : []).slice(0, 3).map(x => jstr(typeof x === 'string' ? x : x && x.label, 28)).filter(Boolean) })).filter(k => k.label); return root && children.length >= 2 ? { type, caption, root, children } : null; }
+    if (type === 'bars') { const items = (Array.isArray(v.items) ? v.items : []).slice(0, 6).map(x => ({ label: jstr(x && x.label, 28), value: +(x && x.value) })).filter(x => x.label && isFinite(x.value) && x.value >= 0); return items.length >= 2 ? { type, caption, unit: jstr(v.unit, 12), items } : null; }
+    return null;
+  }
+  function cleanLesson(raw, topic) {
+    if (!raw || typeof raw !== 'object') return null;
+    const sections = (Array.isArray(raw.sections) ? raw.sections : []).slice(0, 10).map(x => ({ heading: jstr(x && x.heading, 90), body: jstr(x && x.body, 2000), analogy: jstr(x && x.analogy, 450), visual: cleanVisual(x && x.visual) })).filter(x => x.heading && x.body);
+    if (sections.length < 4) return null;
+    const list = (a, n, m) => (Array.isArray(a) ? a : []).slice(0, n).map(x => jstr(x, m)).filter(Boolean);
+    return {
+      title: jstr(raw.title, 110) || topic, hook: jstr(raw.hook, 350), sections,
+      terms: (Array.isArray(raw.terms) ? raw.terms : []).slice(0, 10).map(t => ({ term: jstr(t && t.term, 40), meaning: jstr(t && t.meaning, 220) })).filter(t => t.term && t.meaning),
+      mistakes: list(raw.mistakes, 6, 220),
+      practice: (Array.isArray(raw.practice) ? raw.practice : []).slice(0, 5).map(x => ({ q: jstr(x && x.q, 260), a: jstr(x && x.a, 420) })).filter(x => x.q && x.a),
+      recap: list(raw.recap, 8, 200), next: jstr(raw.next, 300)
+    };
+  }
+  /* quick screen before the learner pays; if the screen itself fails, the lesson step still refuses harmful topics */
+  async function vetTopic(topic) {
+    const t = cleanTopic(topic);
+    if (t.length < 2) return { ok: false, reason: 'Tell me which topic you want to learn.' };
+    if (!(KEY && M.chat)) return { ok: true };
+    try {
+      const res = await post(M.chat, [{ type: 'text', text: VET_SYSTEM }], [{ role: 'user', content: t }], 250, undefined, 15000);
+      const j = parseJson((res.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
+      if (j && j.ok === false) return { ok: false, reason: jstr(j.reason, 160) || 'I cannot teach that topic.' };
+    } catch (e) { /* fail open */ }
+    return { ok: true };
+  }
+  /* public: make one full lesson. Throws {status}; e.refuse is set when the topic itself is refused */
+  async function teach(args) {
+    if (!(KEY && M.main)) { const e = new Error('The teacher is not available right now.'); e.status = 503; throw e; }
+    const topic = cleanTopic(args.topic);
+    if (topic.length < 2) { const e = new Error('Tell me which topic you want to learn.'); e.status = 400; throw e; }
+    if (live >= MAX_LIVE) { const e = new Error('busy'); e.status = 503; throw e; }
+    live++; const t0 = Date.now();
+    try {
+      let last = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let res;
+        try { res = await post(M.main, [{ type: 'text', text: TEACH_SYSTEM }], [{ role: 'user', content: 'Teach me this topic from head to toe: ' + topic }], TEACH_TOK, undefined, 150000); }
+        catch (e) { last = e; if (attempt === 0 && (e.status === 429 || e.status >= 500 || e.name === 'AbortError')) { await new Promise(r => setTimeout(r, 1500)); continue; } throw e; }
+        const raw = parseJson((res.content || []).filter(b => b.type === 'text').map(b => b.text).join(''));
+        if (raw && raw.refuse) { const e = new Error(jstr(raw.refuse, 200)); e.refuse = true; e.status = 422; throw e; }
+        const lesson = cleanLesson(raw, topic);
+        if (lesson) { log('Teacher lesson "' + topic + '" ' + (Date.now() - t0) + 'ms, ' + lesson.sections.length + ' sections, ' + lesson.sections.filter(x => x.visual).length + ' pictures'); return lesson; }
+        last = new Error('The lesson came back in the wrong shape'); last.status = 502;
+      }
+      throw last || new Error('lesson failed');
+    } finally { live--; }
+  }
+
   function sanitizeFocus(f) {
     if (!f || typeof f !== 'object') return null;
     const view = String(f.view || '').replace(/[^a-z]/gi, '').slice(0, 20);
@@ -488,7 +581,7 @@ LEARNOVA COURSES AND PRICES (US dollars, one-time, covers all 4 levels): ${catal
     return { view, course, level, topic: esc(f.topic, 90), text: escBlock(f.text, 6000), pdf };
   }
 
-  return { diag, ask, classify, parse, search, buildContext, enabled: !!KEY && !!M.main, local: env.BOT_LOCAL !== '0', models: M, size: chunks.length, system: SYSTEM, _usage: use };
+  return { diag, ask, teach, vetTopic, cleanLesson, classify, parse, search, buildContext, enabled: !!KEY && !!M.main, local: env.BOT_LOCAL !== '0', models: M, size: chunks.length, system: SYSTEM, _usage: use };
 }
 
 module.exports = { createBrain, classify, parse, tokens, Index, NAV_OK };

@@ -212,6 +212,11 @@ const merName=u=>(db.docs['merchants/'+u]||{}).name||'';
 const merRate=(u,k)=>+((db.docs['merchants/'+u]||{})[k])||0;
 const ghs=(usd,rate)=>rate>0?Math.round(usd*rate*100)/100:0;
 const merPub=m=>({id:m,name:merName(m),info:(db.docs['merchants/'+m]||{}).info||'',buy:merRate(m,'buy'),sell:merRate(m,'sell')});
+// ---- Teacher lessons: a $1 payment made straight to a merchant. It lives in its own 'lessons/' records and is NOT read by wallet(): no deposit credit, no spend, so the wallet balance never changes. Admin and the merchant still see every lesson payment.
+const TEACH_PRICE=Math.max(0.5,+process.env.TEACH_PRICE||1);
+const lessonsOf=u=>Object.keys(db.docs).filter(k=>k.startsWith('lessons/')&&db.docs[k].uid===u).map(k=>Object.assign({code:k.slice(8)},db.docs[k])).sort((a,b)=>b.at-a.at);
+const lessonPub=l=>({code:l.code,topic:l.topic,amount:l.amount,status:l.status,note:l.note||'',merchant:merName(l.merchant),rate:l.rate||0,ghs:l.ghs||0,info:(db.docs['merchants/'+l.merchant]||{}).info||'',at:l.at,taught:!!l.lesson});
+const teachBusy=new Set();
 // ---- community helpers
 const isPro=u=>!!(db.users[u]&&db.users[u].pro);
 const omc=(c,learner)=>{const m=(db.docs['omsg/'+c]||{msgs:[]}).msgs,l=m[m.length-1];return {n:m.length,fromLearner:!!l&&l.from===learner}};
@@ -236,7 +241,7 @@ function sweep(){
 setInterval(sweep,600000).unref();
 // ---- learnOVA bot brain (bot-brain.js): deep answers inside and outside the app. Needs ANTHROPIC_API_KEY; otherwise the offline bot answers.
 const brain=require('./bot-brain').createBrain({titles:COURSE_T,prices:PRICES,
-  facts:{MIN_DEPOSIT:MIND,MIN_PAYOUT:MINP,CASH_FEE:Math.round(CASH_FEE*10000)/100,FEE_PCT:Math.round(FEE*10000)/100,AUTO_DAYS:Math.round(AUTO/864e5*100)/100}});
+  facts:{TEACH_PRICE:(+process.env.TEACH_PRICE>=0.5?+process.env.TEACH_PRICE:1),MIN_DEPOSIT:MIND,MIN_PAYOUT:MINP,CASH_FEE:Math.round(CASH_FEE*10000)/100,FEE_PCT:Math.round(FEE*10000)/100,AUTO_DAYS:Math.round(AUTO/864e5*100)/100}});
 const BOT_PER_MIN=+process.env.BOT_PER_MIN||10,BOT_PER_DAY=+process.env.BOT_PER_DAY||150,botDay=new Map();
 function botCount(id){const d=new Date().toISOString().slice(0,10),k=id+':'+d;if(!botDay.has(k)){for(const x of botDay.keys())if(!x.endsWith(d))botDay.delete(x)}const n=(botDay.get(k)||0)+1;botDay.set(k,n);return n}
 // Homepage PDFs: a list (newest first). The old single 'homepdf' entry is moved into the list the first time it is read.
@@ -365,7 +370,7 @@ function api(q,r,j){
   }
   // ---- Text the merchant: a small message thread on each deposit (DEP-) or cash out (PAY-), shared by the learner and the merchant.
   if(u==='/api/ordermsg/list'||u==='/api/ordermsg/send'){
-    const code=String(j.code||''),o=db.docs[(code.startsWith('DEP-')?'deposits/':code.startsWith('PAY-')?'payouts/':'x/')+code];
+    const code=String(j.code||''),o=db.docs[(code.startsWith('DEP-')?'deposits/':code.startsWith('PAY-')?'payouts/':code.startsWith('LSN-')?'lessons/':'x/')+code];
     if(!o||(o.uid!==id&&o.merchant!==id))return send(r,404,{error:'Order not found'});
     const key='omsg/'+code,th=db.docs[key]||{msgs:[]},other=o.uid===id?o.merchant:o.uid;
     if(u==='/api/ordermsg/send'){
@@ -495,7 +500,13 @@ function api(q,r,j){
       const list=Object.keys(db.docs).filter(k=>k.startsWith('payouts/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];
         return {code:k.slice(8),amount:o.amount,fee:payFee(o),net:payNet(o),details:o.details,status:o.status,note:o.note||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0,chat:omc(k.slice(8),o.uid)}}).sort((a,b)=>b.at-a.at);
       const deposits=Object.keys(db.docs).filter(k=>k.startsWith('deposits/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];return {code:k.slice(9),amount:o.amount,status:o.status,ref:o.ref||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0,chat:omc(k.slice(9),o.uid)}}).sort((a,b)=>b.at-a.at);
-      return send(r,200,{profile:db.docs['merchants/'+id]||{name:'',info:'',buy:0,sell:0},list,deposits});
+      const lessons=Object.keys(db.docs).filter(k=>k.startsWith('lessons/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];return {code:k.slice(8),amount:o.amount,status:o.status,ref:o.ref||'',at:o.at,topic:o.topic,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0,chat:omc(k.slice(8),o.uid)}}).sort((a,b)=>b.at-a.at);
+      return send(r,200,{profile:db.docs['merchants/'+id]||{name:'',info:'',buy:0,sell:0},list,deposits,lessons});
+    }
+    if(u==='/api/merchant/lesson'){
+      const o=db.docs['lessons/'+j.code],ok=j.status==='confirmed';
+      if(!o||o.merchant!==id||(ok?o.status!=='submitted':o.status!=='submitted'&&o.status!=='awaiting'))return send(r,400,{error:'This lesson payment is not waiting for you'});
+      o.status=ok?'confirmed':'rejected';o.note=tx(j.note,200);o.decidedAt=Date.now();o.decidedBy=id;save();return send(r,200,{ok:1});
     }
     if(u==='/api/merchant/payout'){
       const o=db.docs['payouts/'+j.code];
@@ -528,6 +539,55 @@ function api(q,r,j){
     d.ref=ref;d.status='submitted';d.paidAt=Date.now();
     notify('Money sent: $'+d.amount.toFixed(2),[['Code',j.code],['User',emailOf(id)],['Amount','$'+d.amount.toFixed(2)+(d.ghs?' = GHS '+d.ghs.toFixed(2)+' at '+d.rate:'')],['Payment reference',ref],['Merchant',merName(d.merchant)]]);
     save();return send(r,200,{ok:1});
+  }
+  // ---- Teacher: a full lesson on any topic for $1, paid straight to a merchant. The money never enters or leaves the wallet.
+  if(u==='/api/teach/mine'){
+    const merchants=Object.keys(db.users).filter(m=>isMer(m)&&merName(m)).map(merPub);
+    return send(r,200,{price:TEACH_PRICE,on:brain.enabled,merchants,lessons:lessonsOf(id).map(lessonPub)});
+  }
+  if(u==='/api/teach/create'){
+    if(!brain.enabled)return send(r,503,{error:'The teacher is not available right now. Nothing was charged.'});
+    const topic=tx(j.topic,120).replace(/[<>`]/g,' ').replace(/\s+/g,' ').trim(),m=String(j.merchant||'');
+    if(limited('teach:'+id,6))return send(r,429,{error:'Too many requests. Wait a minute and try again.'});
+    if(topic.length<2)return send(r,400,{error:'Tell me which topic you want to learn'});
+    if(lessonsOf(id).filter(l=>l.status==='awaiting'||l.status==='submitted').length>=3)return send(r,400,{error:'You already have 3 lessons waiting for payment. Finish those first.'});
+    if(!isMer(m)||!merName(m)||m===id)return send(r,400,{error:'Choose a merchant to pay'});
+    brain.vetTopic(topic).then(v=>{
+      if(!v.ok)return send(r,400,{error:v.reason||'I cannot teach that topic.'});
+      const code='LSN-'+crypto.randomBytes(3).toString('hex').toUpperCase(),rate=merRate(m,'sell');
+      db.docs['lessons/'+code]={uid:id,topic,merchant:m,amount:TEACH_PRICE,status:'awaiting',ref:'',rate,ghs:ghs(TEACH_PRICE,rate),at:Date.now()};
+      notify('Teacher lesson started: $'+TEACH_PRICE.toFixed(2),[['Code',code],['User',emailOf(id)],['Topic',topic],['Merchant',merName(m)],['Status','Waiting for the user to pay the merchant']]);
+      save();send(r,200,{ok:1,code,price:TEACH_PRICE});
+    });
+    return;
+  }
+  if(u==='/api/teach/paid'){
+    const l=db.docs['lessons/'+j.code],ref=tx(j.ref,120);
+    if(!l||l.uid!==id||l.status!=='awaiting')return send(r,400,{error:'This lesson is not waiting for your payment details'});
+    if(ref.length<3)return send(r,400,{error:'Enter your payment reference or the sender name'});
+    l.ref=ref;l.status='submitted';l.paidAt=Date.now();
+    notify('Lesson payment sent: $'+l.amount.toFixed(2),[['Code',j.code],['User',emailOf(id)],['Topic',l.topic],['Payment reference',ref],['Merchant',merName(l.merchant)]]);
+    save();return send(r,200,{ok:1});
+  }
+  // The lesson is made only after the merchant (or admin) confirms the money arrived. A failed attempt keeps the paid lesson, so the learner can try again.
+  if(u==='/api/teach/lesson'){
+    const l=db.docs['lessons/'+j.code];
+    if(!l||l.uid!==id)return send(r,404,{error:'Lesson not found'});
+    if(l.lesson)return send(r,200,{ok:1,topic:l.topic,lesson:l.lesson});
+    if(l.status==='rejected')return send(r,400,{error:l.note||'This lesson payment was not accepted.'});
+    if(l.status!=='confirmed')return send(r,400,{error:'The merchant has not confirmed your payment yet.'});
+    if(teachBusy.has(j.code))return send(r,429,{error:'Your lesson is still being prepared. Give it a moment.'});
+    teachBusy.add(j.code);
+    brain.teach({uid:id,topic:l.topic}).then(lesson=>{
+      teachBusy.delete(j.code);l.lesson=lesson;l.status='taught';l.taughtAt=Date.now();save();
+      send(r,200,{ok:1,topic:l.topic,lesson});
+    }).catch(e=>{
+      teachBusy.delete(j.code);
+      if(e.refuse){l.status='rejected';l.note='The teacher cannot teach this topic: '+String(e.message||'').slice(0,160)+' Your merchant will return your payment.';save();return send(r,422,{error:l.note})}
+      console.error('teach:',e.message);
+      send(r,502,{error:'The lesson could not be made this time. Your payment is safe: tap Start lesson again in a minute.'});
+    });
+    return;
   }
   if(u==='/api/buy'){
     const k='data/users/'+id+'/profile',pr=db.docs[k]=db.docs[k]||{},have=pr.owned||[];
@@ -852,6 +912,7 @@ function api(q,r,j){
       for(const k in db.docs)if(/^refs\/[^/]+\/uses\/[^/]+$/.test(k))referrals++;
       const requests=Object.keys(db.docs).filter(k=>k.startsWith('requests/')).map(k=>Object.assign({id:k.slice(9)},db.docs[k],{email:(db.users[db.docs[k].uid]||{}).email}));
       const deposits=Object.keys(db.docs).filter(k=>k.startsWith('deposits/')).map(k=>Object.assign({code:k.slice(9),email:(db.users[db.docs[k].uid]||{}).email,merchantName:merName(db.docs[k].merchant)},db.docs[k]));
+      const lessons=Object.keys(db.docs).filter(k=>k.startsWith('lessons/')).map(k=>{const o=db.docs[k];return {code:k.slice(8),email:(db.users[o.uid]||{}).email,merchantName:merName(o.merchant),topic:o.topic,amount:o.amount,status:o.status,ref:o.ref||'',note:o.note||'',rate:o.rate||0,ghs:o.ghs||0,at:o.at}}).sort((a,b)=>b.at-a.at);
       const jobs=Object.keys(db.docs).filter(k=>k.startsWith('jobs/')).map(k=>Object.assign({code:k.slice(5),email:(db.users[db.docs[k].owner]||{}).email},db.docs[k]));
       const payouts=Object.keys(db.docs).filter(k=>k.startsWith('payouts/')).map(k=>Object.assign({code:k.slice(8),email:(db.users[db.docs[k].uid]||{}).email,merchantName:merName(db.docs[k].merchant)},db.docs[k]));
       const reports=Object.keys(db.docs).filter(k=>k.startsWith('reports/')).map(k=>{const x=db.docs[k];let text='',author='';
@@ -864,7 +925,7 @@ function api(q,r,j){
       const gigs=gigsAll().map(g=>Object.assign({},g,{email:(db.users[g.uid]||{}).email})).sort((a,b)=>b.at-a.at);
       const disputes=mordersAll().filter(o=>o.status==='disputed').map(o=>Object.assign({},o,{buyerEmail:(db.users[o.buyer]||{}).email,sellerEmail:(db.users[o.seller]||{}).email}));
       const mapps=Object.keys(db.docs).filter(k=>k.startsWith('mapps/')&&db.docs[k].app).map(k=>{const o=db.docs[k],uid=k.slice(6);return {uid,email:(db.users[uid]||{}).email,status:isMer(uid)?'approved':(o.status==='approved'?'rejected':o.status),score:o.score,at:o.submittedAt||0,app:o.app,note:o.note||'',started:o.startedAt,attempts:o.attempts||0}}).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at);
-      return send(r,200,{homepdfs:pdfList().map(x=>Object.assign({},x,{by:x.uid?(db.users[x.uid]||{}).email:'admin',likes:(x.likes||[]).length})),stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length},users,practicals,requests,deposits,jobs,payouts,reports,live,gigs,disputes,mapps});
+      return send(r,200,{homepdfs:pdfList().map(x=>Object.assign({},x,{by:x.uid?(db.users[x.uid]||{}).email:'admin',likes:(x.likes||[]).length})),stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length,pendingLessons:lessons.filter(o=>o.status==='submitted').length},users,practicals,requests,deposits,lessons,jobs,payouts,reports,live,gigs,disputes,mapps});
     }
     if(u==='/api/admin/homepdf/set'){const e=addPdf(id,j);return typeof e==='string'?send(r,400,{error:e}):send(r,200,{ok:1})}
     if(u==='/api/admin/homepdf/clear'){
@@ -894,6 +955,11 @@ function api(q,r,j){
       if(d.status==='approved')return send(r,400,{error:'Already approved'});
       if(d.status==='rejected')return send(r,400,{error:'Already rejected. Ask the learner to create a new deposit.'});
       d.status=j.status==='approved'?'approved':'rejected';d.note=tx(j.note,200);save();return send(r,200,{ok:1});
+    }
+    if(u==='/api/admin/lesson'){
+      const o=db.docs['lessons/'+j.code];if(!o)return send(r,404,{error:'No such lesson payment'});
+      if(o.status==='taught')return send(r,400,{error:'This lesson was already taught'});
+      o.status=j.status==='confirmed'?'confirmed':'rejected';o.note=tx(j.note,200);o.decidedAt=Date.now();o.decidedBy=id;save();return send(r,200,{ok:1});
     }
     if(u==='/api/admin/live'){
       if(j.del){delete db.docs['live/'+j.id];save();return send(r,200,{ok:1})}

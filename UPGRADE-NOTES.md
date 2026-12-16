@@ -1,3 +1,15 @@
+# OVA Teacher: $1 lessons paid to a merchant (not through the wallet)
+
+- **What learners do.** Say "teach me <topic>" to the bot (or tap **Teacher $1** in the chat header). They pick a topic and a merchant, get a code (LSN-XXXXXX), pay the merchant, enter their payment reference and wait. After the merchant confirms, **Start my lesson** writes a full lesson: 7 to 9 sections from the basics to practice, an everyday analogy per section, a picture per section, key words, mistakes, 4 test-yourself questions and a recap. Finished lessons stay under **My lessons** and reopen free. Plain "explain X" questions stay free.
+- **Not in the wallet.** Lesson payments are stored as `lessons/LSN-...` records. `wallet()` never reads them, so they add nothing and take nothing: the balance is identical before and after (covered by `test-teacher.js`). They are not shown in wallet or deposit history.
+- **Still auditable.** The merchant sees each payment on `/merchant.html` (Teacher lesson payments) and presses **I received the money**. The admin sees every lesson payment on `/admin.html` > **Lessons** with totals collected per merchant, and can confirm or reject too. Learners can text the merchant about a lesson payment like a deposit.
+- **Safety for the learner's dollar.** The AI must be switched on or no payment is started. Harmful topics are screened before paying. The lesson is only made after confirmation; if the AI fails the lesson stays paid and can be retried; if the teacher refuses the topic at that point the record becomes "rejected" with a note and the merchant should refund (admin Lessons tab).
+- **Illustrations.** The AI returns picture specs (flow, cycle, parts, compare, timeline, tree, bars), validated on the server; `public/bot-teacher.js` draws them as SVG. Nothing the AI writes is run as code, and all text is escaped.
+- **Settings.** `TEACH_PRICE` (default 1, minimum 0.5), `TEACH_MAX_TOKENS` (default 6000). Needs the same AI key as the bot.
+- **Not handled by the app.** The $1 stays with the merchant. Settling it with you (the platform) is done outside the app; use the admin Lessons totals.
+- Files: `server.js`, `bot-brain.js` (`teach`, `vetTopic`), `bot-app-kb.js`, `public/bot-teacher.js` (new), `public/index.html`, `public/merchant.html`, `public/admin.html`, `public/sw.js` (cache v119), `test-teacher.js` (new, 28 checks; `npm test` runs it).
+- Known: `test.js` has one failing check ("everyone has the general room...") that fails on the original upload too.
+
 # Admin: "Bot AI" test tab
 
 - Admin page (`/admin.html`, signed in with ADMIN_EMAIL) has a new **Bot AI** tab with a "Test the AI now" button. It sends one tiny message to your AI provider and says in plain words whether it works, or what is wrong: missing key or model, URL not ending in `/chat/completions`, a refused key (401/403), a wrong model or address (404/400), the free limit (429), no answer text, or no network. The key is never shown in full.
