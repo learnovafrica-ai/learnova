@@ -33,7 +33,7 @@ function title(k){var a=k.split(':');return (N[a[0]]||'Course '+a[0])+' - '+(LV[
 function draw(){
   app.textContent='';var s=D.stats;
   app.appendChild(h('div',{class:'grid'},[['Learners',s.users],['Course purchases',s.purchases],['Referrals',s.referrals],['Booking requests',s.requests],['Practicals to review',s.pending],['Deposits to approve',s.pendingDeposits],['Merchant applications',(D.mapps||[]).filter(function(m){return m.status==='pending'}).length]].map(function(x){return h('div',{class:'stat'},[h('b',{text:x[1]}),h('span',{class:'mute',text:x[0]})])})));
-  app.appendChild(h('div',{class:'tabs'},['deposits','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Home PDF':t==='bot'?'Bot AI':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
+  app.appendChild(h('div',{class:'tabs'},['deposits','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Library':t==='bot'?'Bot AI':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
   if(tab==='merchants'){
     var M=(D.mapps||[]);
     if(!M.length)app.appendChild(h('p',{class:'mute',text:'No merchant applications yet.'}));
@@ -110,16 +110,16 @@ function draw(){
     }})]));
   }
   if(tab==='homepdf'){
-    var cur=D.homepdfs||[],pt=h('input',{placeholder:'Title shown on the homepage, e.g. December study guide','aria-label':'Title',maxlength:'80'}),pf=h('input',{type:'file',accept:'application/pdf,.pdf','aria-label':'PDF file'}),pm=h('div',{class:'mute',role:'alert',text:'PDF files only, up to 4 MB each. Every learner can also post PDFs from the homepage. All posts show, newest first, in the second card and are read right there.'});
-    app.appendChild(h('div',{class:'card'},[h('b',{text:'Post a PDF as admin'}),h('div',{class:'mute',text:'Posted PDFs from everyone are listed below. Remove any that should not be there.'}),pt,pf,pm,h('button',{class:'pri',text:'Add PDF',on:function(){
+    var cur=D.homepdfs||[],pt=h('input',{placeholder:'Title shown in the Library, e.g. December study guide','aria-label':'Title',maxlength:'80'}),pf=h('input',{type:'file',accept:'application/pdf,.pdf','aria-label':'PDF file'}),pm=h('div',{class:'mute',role:'alert',text:'PDF files only, up to 4 MB each. Only you can post. PDFs show first in the Library (Courses tab).'});
+    app.appendChild(h('div',{class:'card'},[h('b',{text:'Post a PDF to the Library'}),h('div',{class:'mute',text:'Your Library PDFs are listed below. Old learner posts are hidden from the app and can be removed here.'}),pt,pf,pm,h('button',{class:'pri',text:'Add PDF',on:function(){
       var f=pf.files&&pf.files[0];if(!f){pm.textContent='Choose a PDF first.';return}
       if(!(f.type==='application/pdf'||/\.pdf$/i.test(f.name))){pm.textContent='Only PDF files are allowed.';return}
       if(f.size>4000000){pm.textContent='That PDF is over 4 MB. Compress it and try again.';return}
       pm.textContent='Uploading...';var rd=new FileReader();
       rd.onload=function(){api('/api/admin/homepdf/set',{title:pt.value,name:f.name,data:rd.result}).then(load).catch(function(e){pm.textContent=e.message})};
       rd.onerror=function(){pm.textContent='That file could not be read.'};rd.readAsDataURL(f)}})]));
-    cur.forEach(function(x){app.appendChild(h('div',{class:'card'},[h('span',{class:'tag',text:'Live on homepage'}),h('div',{style:'margin-top:8px'},[h('b',{text:x.title})]),h('div',{class:'mute',text:'By '+(x.by||'admin')+' - '+x.likes+' likes - '+x.name+' - '+(x.size/1048576).toFixed(2)+' MB - posted '+new Date(x.at).toLocaleString()}),h('div',{class:'row'},[h('button',{class:'no',text:'Remove',on:function(){if(confirm('Remove this PDF from the homepage?'))api('/api/admin/homepdf/clear',{id:x.id}).then(load).catch(function(e){alert(e.message)})}})])]))});
-    if(!cur.length)app.appendChild(h('p',{class:'mute',text:'No PDFs on the homepage right now.'}));
+    cur.forEach(function(x){app.appendChild(h('div',{class:'card'},[h('span',{class:'tag',text:x.by==='admin'?'In the Library':'Old learner post (hidden)'}),h('div',{style:'margin-top:8px'},[h('b',{text:x.title})]),h('div',{class:'mute',text:'By '+(x.by||'admin')+' - '+x.likes+' likes - '+x.name+' - '+(x.size/1048576).toFixed(2)+' MB - posted '+new Date(x.at).toLocaleString()}),h('div',{class:'row'},[h('button',{class:'no',text:'Remove',on:function(){if(confirm('Remove this PDF?'))api('/api/admin/homepdf/clear',{id:x.id}).then(load).catch(function(e){alert(e.message)})}})])]))});
+    if(!cur.length)app.appendChild(h('p',{class:'mute',text:'No PDFs posted yet.'}));
   }
   if(tab==='live'){
     var t=h('input',{placeholder:'Title, e.g. Weekly Q and A: Web Design','aria-label':'Title'}),w=h('input',{type:'datetime-local','aria-label':'Date and time'}),ho=h('input',{placeholder:'Host, e.g. Kofi (instructor)','aria-label':'Host'}),l=h('input',{placeholder:'Join link (https://...)','aria-label':'Link'}),ds=h('textarea',{rows:'2',placeholder:'What will you discuss?','aria-label':'Description'});

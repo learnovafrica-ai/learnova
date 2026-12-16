@@ -411,8 +411,6 @@ h1,h2,h3{letter-spacing:-.02em}
     <button class="tile ph pht" data-go="courses"><span>Build tech skills<small>Code, web and security</small></span></button>
   </div>
   <div class="row refer-card" data-go="refer" style="cursor:pointer" role="button" tabindex="0"><div><b>Invite a friend, earn $1</b><span>You earn $1 when a friend signs up with your code and buys a course</span></div></div>
-  <div class="row" data-go="comm" style="cursor:pointer"><div><b>Join the community</b><span>Chat in groups, find study partners and mentors</span></div></div>
-  <div class="row" data-go="work" style="cursor:pointer"><div><b>Build your portfolio, find work</b><span>Show employers what you built and apply to jobs</span></div></div>
 </section>
 
 <!-- COURSES -->
@@ -468,7 +466,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <div id="popbg" style="position:fixed;inset:0;z-index:20;display:none"></div>
 <div class="pop" id="pop" role="menu" aria-label="Account">
   <button role="menuitem" data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
-  <button role="menuitem" id="walbtn" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 7l13-3v3M16 13h2"/></svg>Learning wallet <b id="bal" style="margin-left:auto">$0.00</b></button>
+  <button role="menuitem" id="walbtn" data-go="wallet"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 7l13-3v3M16 13h2"/></svg>Learning wallet</button>
   <button role="menuitem" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg> Settings</button>
   <button role="menuitem" data-go="certs"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>Certification</button>
   <button role="menuitem" data-go="refer"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/></svg>Refers</button>
@@ -483,7 +481,6 @@ h1,h2,h3{letter-spacing:-.02em}
   <button role="menuitem" data-go="deposit"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Deposit</button>
   <button role="menuitem" data-go="refer"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/></svg> Invite</button>
   <button role="menuitem" data-go="cash"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg> Cash out</button>
-  <button role="menuitem" id="curtog"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg> Show in cedis (GH¢)</button>
 </div>
 <section class="view" id="daily"></section>
 <div id="intro" class="ovl" role="dialog" aria-modal="true" aria-label="Choose your interests" style="display:none"></div>
@@ -492,6 +489,14 @@ h1,h2,h3{letter-spacing:-.02em}
 <section class="view" id="profile"></section>
 <section class="view" id="certs"></section>
 <section class="view" id="comm"></section>
+<section class="view" id="wallet">
+<button class="chip" data-go="home">Back</button>
+<h2>Learning wallet</h2>
+<div class="hero" style="text-align:center;margin-bottom:14px"><p style="margin:0">Your balance</p><div id="wbal" aria-live="polite" style="font-size:44px;font-weight:800">$0.00</div></div>
+<button class="btn" data-go="deposit">Deposit</button><div style="height:10px"></div>
+<button class="btn dark" data-go="cash">Withdraw</button><div style="height:16px"></div>
+<button class="chip" id="curtog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg> Show in cedis (GH¢)</button>
+</section>
 <section class="view" id="deposit"></section>
 <section class="view" id="cash"></section>
 <section class="view" id="work"></section>
@@ -582,6 +587,7 @@ function go(v){if(v!=='comm')stopPoll();
   window.scrollTo(0,0);
   if(v==="home"){drawHome()}
   if(v==="work"){drawWork()}
+  if(v==="wallet"){showBal();wapi('/api/wallet').then(function(w){EARN=w.balance;showBal()}).catch(function(){})}
   if(v==="cash"){drawCash()}
   if(v==="deposit"){drawDeposit()}
   if(v==="daily"){drawDaily()}
@@ -877,11 +883,11 @@ document.addEventListener('click',function(e){
   if(d.cd){certPng(courses.filter(function(c){return c.id===+d.cd})[0]);return}
   if(d.so!==undefined){try{localStorage.removeItem('ln_token');localStorage.removeItem('ln_uid')}catch(x){}if(window.LNAPI)location.reload();else toast('Sign out works in the deployed app')}
 });
-function pop(o){var p=$('pop'),a=$('avbtn');p.classList.toggle('on',o);$('wpop').classList.remove('on');$('walbtn').setAttribute('aria-expanded','false');$('popbg').style.display=o?'block':'none';a.setAttribute('aria-expanded',o?'true':'false');if(o){var f=p.querySelector('button');if(f)f.focus()}}
+function pop(o){var p=$('pop'),a=$('avbtn');p.classList.toggle('on',o);$('wpop').classList.remove('on');$('popbg').style.display=o?'block':'none';a.setAttribute('aria-expanded',o?'true':'false');if(o){var f=p.querySelector('button');if(f)f.focus()}}
 function popw(o){var p=$('wpop'),a=$('walbtn');p.classList.toggle('on',o);$('pop').classList.remove('on');$('avbtn').setAttribute('aria-expanded','false');$('popbg').style.display=o?'block':'none';a.setAttribute('aria-expanded',o?'true':'false');if(o){var f=p.querySelector('button');if(f)f.focus()}}
 document.addEventListener('click',function(e){
   if(e.target.closest('#avbtn')){pop(!$('pop').classList.contains('on'));return}
-  if(e.target.closest('#walbtn')){popw(!$('wpop').classList.contains('on'));return}
+  
   if(e.target.closest('#curtog')){CUR=CUR==='GHS'?'USD':'GHS';try{localStorage.setItem('ln_cur',CUR)}catch(x){}showBal();popw(false);return}
   if(e.target.closest('#pop')||e.target.closest('#wpop')||e.target.closest('#popbg')){pop(false);popw(false)}
 });
@@ -890,7 +896,7 @@ var EARN;
 /* Wallet currency: dollars (default) or a direct cedi conversion at one market rate. Update GHS_RATE when the rate moves (mid-market USD to GHS, 14 Dec 2026: 11.18). */
 var GHS_RATE=11.18,CUR='USD';try{CUR=localStorage.getItem('ln_cur')==='GHS'?'GHS':'USD'}catch(e){}
 function money(n){n=+n||0;return CUR==='GHS'?'GH\u00a2'+(n*GHS_RATE).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}):'$'+n.toFixed(2)}
-function showBal(){$('bal').textContent=money((typeof EARN==='number')?EARN:bal);var t=$('curtog');if(t)t.lastChild.textContent=CUR==='GHS'?' Show in dollars ($)':' Show in cedis (GH\u00a2)';var w=$('walbtn');if(w)w.setAttribute('title',CUR==='GHS'?'1 USD = GH\u00a2'+GHS_RATE:'')}
+function showBal(){$('wbal').textContent=money((typeof EARN==='number')?EARN:bal);var t=$('curtog');if(t)t.lastChild.textContent=CUR==='GHS'?' Show in dollars ($)':' Show in cedis (GH\u00a2)';var w=$('walbtn');if(w)w.setAttribute('title',CUR==='GHS'?'1 USD = GH\u00a2'+GHS_RATE:'')}
 var CFEE=1;
 function drawCash(){
   $('cash').innerHTML='<button class="chip" data-go="home">Back</button>'+banner('coins','Cash out','Withdraw from your wallet')+'<div id="cb"><div class="mute">Loading...</div></div>';
@@ -1253,7 +1259,7 @@ function setGroupPic(id,file){
   img.src=url;
 }
 function openRoom(){
-  $('cb2').innerHTML=`<div style='display:flex;align-items:center;gap:8px'><button class='chip' data-cback='1'>Back</button>${GI[CG]?gpic(GI[CG].pic,roomName(CG),32):''}<h3 style='margin:0;flex:1;min-width:0'>${esc2(roomName(CG))}</h3>${GI[CG]?`<button class='chip' data-ginfo='1'>Members</button>`:''}${GI[CG]?(GI[CG].owner?`<button class='chip' data-gshare='1'>Invite</button><button class='chip' data-gdel='1'>Delete</button>`:`<button class='chip' data-gleave='1'>Leave</button>`):''}</div><button class='chip' data-gcall='1' style='margin:8px 0'>Join voice call</button><div id='rmsgs' class='rbox' aria-live='polite'></div><div class='cin2'><textarea id='rmin' class='fld' rows='1' maxlength='400' placeholder='Message the group' aria-label='Message'></textarea><button class='mini' data-rsend='1'>Send</button></div>`;
+  $('cb2').innerHTML=`<div style='display:flex;align-items:center;gap:10px'><button class='chip' data-cback='1' style='flex:none'>Back</button>${GI[CG]?gpic(GI[CG].pic,roomName(CG),40):''}<h3 style='margin:0;flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere'>${esc2(roomName(CG))}</h3></div><div style='display:flex;flex-wrap:wrap;gap:8px;margin:10px 0'>${GI[CG]?`<button class='chip' data-ginfo='1'>Members</button>`:''}<button class='chip' data-gcall='1'>Voice call</button>${GI[CG]?(GI[CG].owner?`<button class='chip' data-gshare='1'>Invite</button><button class='chip' data-gdel='1'>Delete</button>`:`<button class='chip' data-gleave='1'>Leave</button>`):''}</div><div id='rmsgs' class='rbox' aria-live='polite'></div><div class='cin2'><textarea id='rmin' class='fld' rows='1' maxlength='400' placeholder='Message the group' aria-label='Message'></textarea><button class='mini' data-rsend='1'>Send</button></div>`;
   pollRoom(true);CPoll=setInterval(function(){pollRoom(false)},5000);
 }
 function pollRoom(first){wapi('/api/c/room',{group:CG}).then(function(d){paint('rmsgs',d.msgs.length?d.msgs.map(msgHtml).join(''):`<div class='mute' style='text-align:center;padding:20px'>No messages yet. Say hello!</div>`,first)}).catch(function(e){if(first)cerr(e)})}
@@ -1897,6 +1903,7 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="interactive-ui.js"></script>
 <script src="lib-pdf.js"></script>
 <script src="library.js"></script>
+<script src="home-learn.js"></script>
 <script src="speech-lang.js"></script>
 <script src="read-aloud.js"></script>
 <script src="promo.js"></script>
@@ -1911,6 +1918,5 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="topic-explainer.js"></script>
 <script src="merchant-apply.js"></script>
 <script src="order-chat.js"></script>
-<script src="home-pdf.js"></script>
 </body>
 </html>

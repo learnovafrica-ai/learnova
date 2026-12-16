@@ -7,7 +7,7 @@ try{var sv=JSON.parse(localStorage.getItem('ln_lib')||'{}');S.p=sv.p||{}}catch(e
 function save(){try{localStorage.setItem('ln_lib',JSON.stringify({p:S.p}))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function item(id){return LIB.items.filter(function(i){return i.id===id})[0]}
+function item(id){return ADM.concat(LIB.items).filter(function(i){return i.id===id})[0]}
 function stopRead(){try{window.stopReadAloud&&window.stopReadAloud()}catch(e){}}
 function toast(m){var t=$('toast');if(t){t.textContent=m;t.className='toast on';setTimeout(function(){t.className='toast'},1800)}}
 
@@ -40,12 +40,22 @@ function coverHtml(i){var p=window.LIBPDF.pal(i.cat);
   return '<span class="lbcov" aria-hidden="true" style="--c0:'+p[0]+';background:linear-gradient(165deg,'+p[1]+','+p[1]+' 55%,#000)"><i>'+(i.kind==='book'?'Book':'Story')+'</i><u></u><b>'+esc(i.t)+'</b></span>'}
 function total(i){var b=CACHE[i.id];return b?b.pages:0}
 function pct(i){var p=S.p[i.id]||{};if(p.done)return 100;return p.n?Math.round(((p.pg||1)/p.n)*100):0}
-function draw(){
+/* PDFs the admin posted: fetched from the server and listed first */
+var ADM=[];
+function tok(){return localStorage.getItem('ln_token')||''}
+function loadAdmin(){if(!window.LNAPI)return;window.LNAPI('/api/homepdf',{}).then(function(j){
+  ADM=((j&&j.pdfs)||[]).map(function(x){return {id:'adm-'+x.id,sid:x.id,adm:true,kind:'book',cat:'learnOVA',t:x.title,blurb:'Posted by learnOVA',chapters:[]}});
+  if(!S.open&&view.style.display!=='none')draw(true)}).catch(function(){})}
+function openAdmin(i){if(CACHE[i.id])return read(i.id);toast('Opening PDF...');
+  fetch('/api/homepdf/file',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok()},body:JSON.stringify({id:i.sid})})
+  .then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){CACHE[i.id]={blob:b,pages:1};read(i.id)}).catch(function(){toast('That PDF is not available right now.')})}
+function draw(cached){
+  if(!cached)loadAdmin();
   stopRead();S.open=null;killView();
-  var list=LIB.items.filter(function(i){return S.f==='all'||i.kind===S.f});
+  var list=ADM.concat(LIB.items).filter(function(i){return S.f==='all'||i.kind===S.f});
   var chips=[['all','All'],['story','Stories'],['book','Books']].map(function(c){return '<button class="chip'+(S.f===c[0]?' on':'')+'" data-lf="'+c[0]+'">'+c[1]+'</button>'}).join('');
   view.innerHTML='<p class="mute">Free stories and short books, each one a PDF. Swipe left and right to turn the pages. Your place is saved on this device.</p><div class="lbrow">'+chips+'</div>'+
-  list.map(function(i){var p=pct(i),st=i.kind==='book'?i.chapters.length+' chapters':'Story';
+  list.map(function(i){var p=pct(i),st=i.adm?'From learnOVA':i.kind==='book'?i.chapters.length+' chapters':'Story';
     return '<button class="lbcard" data-lo="'+i.id+'" aria-label="Read '+esc(i.t)+'">'+coverHtml(i)+'<span class="lbinfo"><span class="lbtag">'+(i.kind==='book'?'Book':'Story')+' · '+esc(i.cat)+'</span><h3>'+esc(i.t)+'</h3><p class="mute" style="margin:0">'+esc(i.blurb||'')+'</p><p class="mute" style="margin:6px 0 0;font-size:12px">PDF · '+st+' · '+(i.mins||'')+' min'+(p===100?' · Finished':p?' · '+p+'%':'')+'</p>'+(p&&p<100?'<span class="lbprog"><i style="width:'+p+'%"></i></span>':'')+'</span></button>'}).join('')+
   '<div class="lesson">More stories and books are added over time.</div>'}
 
@@ -69,16 +79,16 @@ function speechText(i){
 function read(id){
   var i=item(id);if(!i)return;stopRead();killView();S.open=i;
   var res=pdfOf(i),p=S.p[i.id]||(S.p[i.id]={});p.n=res.pages;
-  view.innerHTML='<button class="chip" data-lback="1">Back to Library</button><h1 style="margin:12px 0 4px">'+esc(i.t)+'</h1><p class="mute" style="margin:0 0 6px">'+(i.kind==='book'?esc(i.author||'learnOVA')+' · ':'')+esc(i.cat)+' · '+res.pages+' pages</p>'+
+  view.innerHTML='<button class="chip" data-lback="1">Back to Library</button><h1 style="margin:12px 0 4px">'+esc(i.t)+'</h1><p class="mute" style="margin:0 0 6px">'+(i.kind==='book'?esc(i.author||'learnOVA')+' · ':'')+esc(i.cat)+(i.adm?'':' · '+res.pages+' pages')+'</p>'+
     '<div class="lbhint"><span class="mute" id="lbpn">Page 1 of '+res.pages+'</span><span class="mute">Swipe left or right</span></div><div class="lbv" id="lbv" tabindex="0" role="document" aria-label="'+esc(i.t)+'"><div class="lbst"><div>Opening PDF...</div></div></div>'+
     '<div class="lbbar"><button class="chip" data-ldl="1">Save PDF</button><button class="chip" data-lbk="1">Back to cover</button></div>';
   window.scrollTo(0,0);
-  if(window.LNReadBox){var bar=view.querySelector('.lbbar');bar.parentNode.insertBefore(window.LNReadBox('lib',function(){return speechText(i)}),view.querySelector('.lbhint'))}
+  if(window.LNReadBox&&!i.adm){var bar=view.querySelector('.lbbar');bar.parentNode.insertBefore(window.LNReadBox('lib',function(){return speechText(i)}),view.querySelector('.lbhint'))}
   var box=$('lbv'),rv=RV={dead:false},url=URL.createObjectURL(res.blob);
   function frame(){if(rv.dead)return;box.innerHTML='';var f=document.createElement('iframe');f.title=i.t;f.src=url;box.appendChild(f)}
   loadLib().then(function(lib){
     return res.blob.arrayBuffer().then(function(buf){rv.task=lib.getDocument({data:new Uint8Array(buf)});return rv.task.promise}).then(function(doc){
-      if(rv.dead){try{rv.task.destroy()}catch(e){}return}rv.doc=doc;var n=doc.numPages,pgs=[];box.innerHTML='';
+      if(rv.dead){try{rv.task.destroy()}catch(e){}return}rv.doc=doc;var n=doc.numPages,pgs=[];p.n=res.pages=n;box.innerHTML='';
       function paint(k){var el=pgs[k];if(el._d)return;el._d=1;doc.getPage(k+1).then(function(pg){var v1=pg.getViewport({scale:1}),w=el.clientWidth||320,sc=(w/v1.width)*Math.min(window.devicePixelRatio||1,2),v=pg.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=Math.floor(v.width);cv.height=Math.floor(v.height);el.appendChild(cv);
         return pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise}).catch(function(){el._d=0})}
       for(var k=0;k<n;k++){var e=document.createElement('div');e.className='lbpg';e.setAttribute('data-i',k);box.appendChild(e);pgs.push(e)}
@@ -92,7 +102,7 @@ function read(id){
 view.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.lf){S.f=d.lf;draw()}
-  else if(d.lo)read(d.lo);
+  else if(d.lo){var it=item(d.lo);if(it&&it.adm)openAdmin(it);else read(d.lo)}
   else if(d.lback){draw();window.scrollTo(0,0)}
   else if(d.ldl&&S.open)download(S.open);
   else if(d.lbk){var bx=$('lbv');if(bx)bx.scrollTo({left:0,behavior:'smooth'})}
