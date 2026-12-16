@@ -50,6 +50,19 @@ function draw(d){
       x.ghs?h('div',{text:'Expect '+cedi(x.ghs)+' ($'+x.amount+' at '+cedi(x.rate)+' per $1)',style:'font-weight:700;margin:4px 0'}):h('span'),
       h('div',{text:'Payment reference: '+(x.ref||'not sent yet')}),h('span',{class:'tag',text:dtxt[x.status]||x.status}),chatBtn(x)]));
   });
+  app.appendChild(h('h2',{text:'Teacher lesson payments'}));
+  app.appendChild(h('p',{class:'mute',text:'Learners pay you $1 for an OVA Teacher lesson. This is separate from the wallet: confirm only when the money is in your account. The lesson is made after you confirm.'}));
+  var ls=d.lessons||[];
+  if(!ls.length)app.appendChild(h('p',{class:'mute',text:'No lesson payments yet.'}));
+  var ltxt={awaiting:'Learner has not paid yet',submitted:'Learner says they paid. Check your account',confirmed:'Confirmed',taught:'Confirmed and taught',rejected:'Rejected'};
+  ls.sort(function(a,b){return (a.status==='submitted'?0:1)-(b.status==='submitted'?0:1)||b.at-a.at}).forEach(function(x){
+    function dec(st){api('/api/merchant/lesson',{code:x.code,status:st}).then(load).catch(function(e){alert(e.message)})}
+    var k=[h('b',{text:x.code+' - $'+x.amount}),h('div',{class:'mute',text:'From '+x.learner+' - '+new Date(x.at).toLocaleString()}),h('div',{text:'Topic: '+x.topic}),
+      x.ghs?h('div',{text:'Expect '+cedi(x.ghs)+' ($'+x.amount+' at '+cedi(x.rate)+' per $1)',style:'font-weight:700;margin:4px 0'}):h('span'),
+      h('div',{text:'Payment reference: '+(x.ref||'not sent yet')}),h('span',{class:'tag',text:ltxt[x.status]||x.status})];
+    if(x.status==='submitted')k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'I received the money',on:function(){if(confirm('Confirm you received '+(x.ghs?cedi(x.ghs):'$'+x.amount)+'?'))dec('confirmed')}}),h('button',{class:'no',text:'Not received',on:function(){dec('rejected')}})]));
+    k.push(chatBtn(x));app.appendChild(h('div',{class:'card'},k));
+  });
   app.appendChild(h('h2',{text:'Account'}));
   app.appendChild(h('div',{class:'card'},[h('b',{text:'Sign out'}),
     h('div',{class:'mute',text:'Sign out of the merchant page on this device. This also signs you out of the learnOVA app here. Your profile, rates and requests stay saved.'}),

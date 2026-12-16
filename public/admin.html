@@ -33,7 +33,7 @@ function title(k){var a=k.split(':');return (N[a[0]]||'Course '+a[0])+' - '+(LV[
 function draw(){
   app.textContent='';var s=D.stats;
   app.appendChild(h('div',{class:'grid'},[['Learners',s.users],['Course purchases',s.purchases],['Referrals',s.referrals],['Booking requests',s.requests],['Practicals to review',s.pending],['Deposits to approve',s.pendingDeposits],['Merchant applications',(D.mapps||[]).filter(function(m){return m.status==='pending'}).length]].map(function(x){return h('div',{class:'stat'},[h('b',{text:x[1]}),h('span',{class:'mute',text:x[0]})])})));
-  app.appendChild(h('div',{class:'tabs'},['deposits','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Library':t==='bot'?'Bot AI':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
+  app.appendChild(h('div',{class:'tabs'},['deposits','lessons','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Library':t==='bot'?'Bot AI':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
   if(tab==='merchants'){
     var M=(D.mapps||[]);
     if(!M.length)app.appendChild(h('p',{class:'mute',text:'No merchant applications yet.'}));
@@ -134,6 +134,19 @@ function draw(){
       function dec(st){api('/api/admin/deposit',{code:o.code,status:st,note:n.value}).then(load).catch(function(e){alert(e.message)})}
       var k=[h('b',{text:o.code+' - $'+o.amount+(o.ghs?' = GH\u00a2'+o.ghs.toFixed(2)+' at '+o.rate:'')}),h('div',{class:'mute',text:o.email+' - '+new Date(o.at).toLocaleString()}),h('div',{text:'Sent to merchant: '+(o.merchantName||'none')}),h('div',{text:'Payment reference: '+(o.ref||'not sent yet')}),h('span',{class:'tag',text:o.status})];
       if(o.status==='submitted'||o.status==='awaiting'){k.push(n);k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'Approve and credit wallet',on:function(){if(confirm('Confirm the merchant received $'+o.amount+'?'))dec('approved')}}),h('button',{class:'no',text:'Reject',on:function(){dec('rejected')}})]))}
+      app.appendChild(h('div',{class:'card'},k));
+    });
+  }
+  if(tab==='lessons'){
+    var LS=(D.lessons||[]).slice().sort(function(a,b){return (a.status==='submitted'?0:1)-(b.status==='submitted'?0:1)||b.at-a.at});
+    app.appendChild(h('p',{class:'mute',text:'Teacher lessons ($1) are paid straight to a merchant and never touch any wallet. Merchants normally confirm them; you can too.'}));
+    var tot={};LS.forEach(function(o){if(o.status==='confirmed'||o.status==='taught'){tot[o.merchantName||'none']=(tot[o.merchantName||'none']||0)+o.amount}});
+    var tk=Object.keys(tot);if(tk.length)app.appendChild(h('div',{class:'card'},[h('b',{text:'Collected by merchants'})].concat(tk.map(function(m){return h('div',{text:m+': $'+tot[m].toFixed(2)})}))));
+    if(!LS.length)app.appendChild(h('p',{class:'mute',text:'No lesson payments yet.'}));
+    LS.forEach(function(o){
+      function dec(st){api('/api/admin/lesson',{code:o.code,status:st}).then(load).catch(function(e){alert(e.message)})}
+      var k=[h('b',{text:o.code+' - $'+o.amount+(o.ghs?' = GH\u00a2'+o.ghs.toFixed(2)+' at '+o.rate:'')}),h('div',{class:'mute',text:o.email+' - '+new Date(o.at).toLocaleString()}),h('div',{text:'Topic: '+o.topic}),h('div',{text:'Paid to merchant: '+(o.merchantName||'none')}),h('div',{text:'Payment reference: '+(o.ref||'not sent yet')}),h('span',{class:'tag',text:o.status}),o.note?h('div',{class:'mute',text:o.note}):h('span')];
+      if(o.status==='submitted'||o.status==='awaiting')k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'Confirm payment',on:function(){if(confirm('Confirm the merchant received $'+o.amount+'?'))dec('confirmed')}}),h('button',{class:'no',text:'Reject',on:function(){dec('rejected')}})]));
       app.appendChild(h('div',{class:'card'},k));
     });
   }
