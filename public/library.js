@@ -59,6 +59,13 @@ function loadLib(){
 function killView(){if(RV){RV.dead=true;try{RV.io&&RV.io.disconnect()}catch(e){}try{RV.task&&RV.task.destroy()}catch(e){}RV=null}}
 function fileName(i){return i.t.replace(/[^A-Za-z0-9 ]+/g,'').trim().replace(/\s+/g,'-')+'.pdf'}
 function download(i){var b=pdfOf(i).blob,a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fileName(i);document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
+/* the words of a story or book for the read-aloud bot; \u0001 marks a heading */
+function speechText(i){
+  var out=['\u0001'+i.t+'.',''];
+  function add(p){out.push(p,'')}
+  (i.body||[]).forEach(add);
+  (i.chapters||[]).forEach(function(c){out.push('\u0001'+c.t+'.','');(c.body||[]).forEach(add)});
+  return out.join('\n')}
 function read(id){
   var i=item(id);if(!i)return;stopRead();killView();S.open=i;
   var res=pdfOf(i),p=S.p[i.id]||(S.p[i.id]={});p.n=res.pages;
@@ -66,6 +73,7 @@ function read(id){
     '<div class="lbhint"><span class="mute" id="lbpn">Page 1 of '+res.pages+'</span><span class="mute">Swipe left or right</span></div><div class="lbv" id="lbv" tabindex="0" role="document" aria-label="'+esc(i.t)+'"><div class="lbst"><div>Opening PDF...</div></div></div>'+
     '<div class="lbbar"><button class="chip" data-ldl="1">Save PDF</button><button class="chip" data-lbk="1">Back to cover</button></div>';
   window.scrollTo(0,0);
+  if(window.LNReadBox){var bar=view.querySelector('.lbbar');bar.parentNode.insertBefore(window.LNReadBox('lib',function(){return speechText(i)}),view.querySelector('.lbhint'))}
   var box=$('lbv'),rv=RV={dead:false},url=URL.createObjectURL(res.blob);
   function frame(){if(rv.dead)return;box.innerHTML='';var f=document.createElement('iframe');f.title=i.t;f.src=url;box.appendChild(f)}
   loadLib().then(function(lib){

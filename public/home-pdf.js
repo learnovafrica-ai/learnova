@@ -158,6 +158,20 @@
       });
     });
   }
+  /* every page of a posted PDF as text for the read-aloud bot; wrapped lines are joined back into sentences */
+  function speechText(id) {
+    return Promise.all([getBytes(id), loadLib()]).then(function (r) {
+      var task = r[1].getDocument({ data: new Uint8Array(r[0].slice(0)) });
+      return task.promise.then(function (doc) {
+        var out = '', i = 1;
+        function next() {
+          if (i > doc.numPages) { try { task.destroy(); } catch (e) { } return out.replace(/[ \t\r\f]+/g, ' ').replace(/([^.!?:\n ]) ?\n ?(?=[a-z0-9(])/g, '$1 ').trim(); }
+          return doc.getPage(i++).then(function (pg) { return pg.getTextContent(); }).then(function (tc) { out += tc.items.map(function (t) { return t.str + (t.hasEOL ? '\n' : ''); }).join('') + '\n'; return next(); });
+        }
+        return next();
+      });
+    });
+  }
   function askOva(p, btn) {
     if (typeof window.toggleChat !== 'function' || typeof window.ask !== 'function') { toastMsg('Ova is not ready yet'); return; }
     var label = btn.querySelector('span'), was = label.textContent; btn.disabled = true; label.textContent = 'Reading...';
@@ -298,6 +312,7 @@
     d.setAttribute('data-id', p.id);
     d.querySelector('[data-a=share]').onclick = function () { share(p); };
     d.querySelector('[data-a=ova]').onclick = function () { askOva(p, this); };
+    if (window.LNReadBox) d.insertBefore(window.LNReadBox('pdf', function () { return speechText(p.id); }), d.querySelector('.pdx-ac'));
     var cm = d.querySelector('.pdx-cm'), cl = d.querySelector('.pdx-cl'), cb = d.querySelector('.cmb'), cf = d.querySelector('.pdx-cf'), ci = cf.querySelector('input'), cs = cf.querySelector('button');
     function drawComments() {
       cb.querySelector('span').textContent = p.ncomments || '';

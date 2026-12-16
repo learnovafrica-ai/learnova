@@ -130,14 +130,11 @@
     var box = $('cmsgs'); box.appendChild(d); box.scrollTop = Math.max(0, d.offsetTop - box.offsetTop - 6);
   };
 
-  /* what the bot says aloud: just the opening answer, never code or long lists */
+  /* what the bot says aloud: the whole answer (code blocks are left on screen) */
   function spoken(t) {
-    var s = String(t).replace(/```[\s\S]*?```/g, ' ').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1');
-    var paras = s.split(/\n\s*\n/).map(function (p) { return p.replace(/^\s*(?:[-*•]|\d{1,2}[.)])\s+/gm, '').replace(/\s*\n\s*/g, ' ').trim(); }).filter(Boolean);
-    var out = paras[0] || '';
-    if (out.length < 90 && paras[1]) out += ' ' + paras[1];
-    if (out.length > 330) { var cut = out.slice(0, 330), k = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! ')); out = k > 120 ? cut.slice(0, k + 1) : cut.replace(/\s+\S*$/, '') + '.'; }
-    return out;
+    return String(t).replace(/```[\s\S]*?(```|$)/g, '\nThe code is on the screen.\n').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1')
+      .split('\n').map(function (l) { return l.replace(/^\s*(?:[-*•]|\d{1,2}[.)])\s+/, '').trim(); }).filter(Boolean)
+      .map(function (l) { return /[.!?:;,]$/.test(l) ? l : l + '.'; }).join(' ');
   }
 
   /* ---- no AI? search the learner's own lessons before giving up ---- */
@@ -250,6 +247,10 @@
   var think = [];
   function stopThink() { think.forEach(clearTimeout); think = []; }
 
+  /* accreditation: one fixed, accurate answer, given only when the learner asks */
+  var ACCQ = /\baccredit\w*|\bg[- ]?tech?\b|\b(certificates?|certification|courses?|programs?|learnova)\b.*\brecogni[sz]ed\b|\brecogni[sz]ed\b.*\b(certificates?|certification|courses?|programs?|learnova)\b/i;
+  var ACCA = 'learnOVA courses and certificates are not accredited yet. We plan to work with Gtech on accreditation soon.';
+
   ask = function (q) {
     q = String(q || '').trim(); if (!q) return;
     var t = q.toLowerCase();
@@ -257,6 +258,10 @@
     if (pending) { var w0 = words(t); if (w0 <= 6 && YES.test(t)) { clearChips(); return checkAnswer(true, q); } if (w0 <= 6 && NO.test(t)) { clearChips(); return checkAnswer(false, q); } pending = null; }
     var mine = ++seq; lastQ = q; stopThink(); clearChips();
     var wc = words(t), pdfQ = !!pdfCtx() && /\b(pdf|document|summar\w*|this file|this post|main points?|key points?)\b/.test(t);   // about the PDF the learner asked Ova to read
+    if (!pdfQ && ACCQ.test(t)) {
+      say('me', q);
+      return setTimeout(function () { if (mine !== seq) return; say('bot', ACCA); speak(ACCA); HIST.push({ role: 'user', content: q }, { role: 'assistant', content: ACCA }); HIST = HIST.slice(-12); }, 450);
+    }
     if (pdfQ) {   // PDFs are always read by the built-in helper: instant, free, and it never depends on the AI being reachable
       say('me', q);
       return setTimeout(function () {

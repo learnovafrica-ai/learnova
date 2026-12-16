@@ -162,6 +162,7 @@ function stop(msg,finished){
 
 function speakNext(tok){
   if(!R||R.token!==tok)return;
+  if(!document.body.contains(R.box)){stop();return}
   if(R.i>=R.chunks.length){var fin=R;stop('',true);try{document.dispatchEvent(new CustomEvent('ln:read-done',{detail:{kind:fin.box&&fin.box.getAttribute('data-kind'),text:fin.text||''}}))}catch(e){}return}
   talk(true);arms(true);
   /* split the sentence into language runs so French, Spanish and Chinese words get a voice for that language */
@@ -210,6 +211,17 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.ra-box [data-ra]');if(!b)return;
   e.stopPropagation();e.preventDefault();
   var boxEl=b.closest('.ra-box'),kind=boxEl.getAttribute('data-kind'),host=boxEl.parentNode,act=b.getAttribute('data-ra');
+  if(boxEl.lnSource&&(act==='start'||act==='restart')){
+    if(act==='start'&&R&&R.box===boxEl){stop();return}
+    if(boxEl.lnBusy)return;boxEl.lnBusy=true;stop();
+    /* phones only allow speech that begins during a tap, so wake the voice before the PDF is opened */
+    try{if(CAN)SYNTH.speak(new SpeechSynthesisUtterance(' '))}catch(x){}
+    Promise.resolve().then(boxEl.lnSource).then(function(t){
+      boxEl.lnBusy=false;if(!document.body.contains(boxEl)||!boxEl.offsetParent)return;
+      if(!t){if(window.toast)toast('This PDF has no text to read. It may be scanned pictures.');return}
+      start(boxEl,t,act==='restart')
+    }).catch(function(){boxEl.lnBusy=false;if(window.toast)toast('I could not read that PDF right now')});
+    return}
   if(act==='start'){
     if(R&&R.box===boxEl){stop();return}
     start(boxEl,textFrom(host,kind))}
@@ -225,6 +237,13 @@ document.addEventListener('click',function(e){
     if(R.paused){R.paused=false;var t2=Date.now()+Math.random();R.token=t2;ui(boxEl,'playing');talk(true);arms(true);setTimeout(function(){speakNext(t2)},150)}
     else{R.paused=true;R.token=Date.now()+Math.random();if(R.timer)clearTimeout(R.timer);try{SYNTH.cancel()}catch(e){}try{if(window.LNSpeech)LNSpeech.stopOnline()}catch(e){}ui(boxEl,'paused');talk(false);arms(false)}}
 },true);
+
+/* a reading box for text that is not on the page (PDFs). source() returns the text, or a promise of it */
+window.LNReadBox=function(kind,source){
+  var b=box();b.setAttribute('data-kind',kind);b.lnSource=source;
+  b.querySelector('.ra-sub').textContent='Optional. The bot will read this PDF aloud.';
+  var q=b.querySelector('[data-ra="ask"]');if(q)q.remove();
+  return b};
 
 /* put the box at the top of each topic */
 function inject(host,kind){
