@@ -126,7 +126,36 @@
     if (v.type === 'cycle') legend = '<ol class="tch-leg">' + v.steps.map(function (s) { return '<li><b>' + esc(s.label) + '</b>' + (s.note ? ' \u2013 ' + esc(s.note) : '') + '</li>'; }).join('') + '</ol>';
     try { return '<figure class="tch-fig"><div class="tch-art">' + R[v.type](v) + '</div>' + (v.caption ? '<figcaption>' + esc(v.caption) + '</figcaption>' : '') + legend + '</figure>'; } catch (e) { return ''; }
   }
-  window.TeachRender = { figure: figure };
+  /* the whole lesson as text for the optional read-aloud box ("\u0001" marks a heading, which the reader pauses on) */
+  function lessonText(z) {
+    var H = '\u0001', o = [];
+    function end(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t && !/[.!?]["')\]]*$/.test(t) ? t + '.' : t; }
+    function vis(v) {
+      if (!v) return [];
+      var r = [], c = v.caption ? end('In the picture: ' + v.caption) : '';
+      if (c) r.push(c);
+      if (v.type === 'flow' || v.type === 'cycle') v.steps.forEach(function (x, i) { r.push(end('Step ' + (i + 1) + ': ' + x.label + (x.note ? '. ' + x.note : ''))); });
+      else if (v.type === 'parts') { r.push(end('The ' + v.center + ' has these parts')); v.parts.forEach(function (x) { r.push(end(x.label + (x.note ? ': ' + x.note : ''))); }); }
+      else if (v.type === 'compare') { r.push(end(v.left.title + ': ' + v.left.points.join('. '))); r.push(end(v.right.title + ': ' + v.right.points.join('. '))); }
+      else if (v.type === 'timeline') v.events.forEach(function (e) { r.push(end((e.when ? e.when + ': ' : '') + e.label)); });
+      else if (v.type === 'tree') { r.push(end(v.root + ' splits into ' + v.children.map(function (k) { return k.label; }).join(', '))); }
+      else if (v.type === 'bars') v.items.forEach(function (x) { r.push(end(x.label + ': ' + x.value + (v.unit ? ' ' + v.unit : ''))); });
+      return r;
+    }
+    o.push(H + end(z.title)); if (z.hook) o.push(end(z.hook), '');
+    z.sections.forEach(function (s, i) {
+      o.push(H + 'Part ' + (i + 1) + '. ' + end(s.heading));
+      String(s.body || '').split(/\n\s*\n/).forEach(function (p) { if (p.trim()) o.push(end(p), ''); });
+      if (s.analogy) o.push(end('Think of it like this. ' + s.analogy), '');
+      vis(s.visual).forEach(function (l) { o.push(l); }); if (s.visual) o.push('');
+    });
+    if (z.terms.length) { o.push(H + 'Words to know.'); z.terms.forEach(function (t) { o.push(end(t.term + ': ' + t.meaning)); }); o.push(''); }
+    if (z.mistakes.length) { o.push(H + 'Mistakes to avoid.'); z.mistakes.forEach(function (m) { o.push(end(m)); }); o.push(''); }
+    if (z.recap.length) { o.push(H + 'Quick recap.'); z.recap.forEach(function (m) { o.push(end(m)); }); o.push(''); }
+    if (z.next) o.push(end('Next: ' + z.next));
+    return o.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  window.TeachRender = { figure: figure, lessonText: lessonText };
 
   /* ---------- styles ---------- */
   var st = document.createElement('style');
@@ -153,18 +182,20 @@
     '#home .tbot{flex:none;width:84px;height:96px;display:block}#home .ttx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}#home .ttx b{font-size:17px;line-height:1.25}#home .ttx small{font-size:13px;opacity:.92}' +
     '#home .tgo{align-self:flex-start;margin-top:6px;background:#fff;color:#08609f;font-weight:800;font-size:13.5px;border-radius:999px;padding:8px 14px}#home .tcard:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
     '@media(min-width:960px){#home .tcard{grid-column:1/-1}}' +
+    'body.tch-open .botwrap{z-index:2200}body.tch-open #robot{top:calc(100% - 190px)!important}' +
+    '.tch .ra-box{background:#16314b;color:#f1f7ff;border-left-color:#33aefd;margin:12px 0 6px}.tch .ra-box .ra-sub{color:#9db4cc}.tch .ra-box .chip{background:#ffffff1f;color:#fff;border:0}.tch .ra-box .chip.on{background:#0a78cc;color:#fff}' +
     '.tch-x:focus-visible,.tch-btn:focus-visible,.tch-in:focus-visible,.tch-card:focus-visible{outline:3px solid #fff}';
   document.head.appendChild(st);
 
   /* ---------- the teacher window ---------- */
   var box = null, body = null, poll = 0, prevFocus = null;
-  function close() { clearInterval(poll); poll = 0; clearInterval(mk); mk = 0; if (box) { box.remove(); box = null; } try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) { } }
+  function close() { clearInterval(poll); poll = 0; clearInterval(mk); mk = 0; document.body.classList.remove('tch-open'); try { window.stopReadAloud && window.stopReadAloud(); } catch (e) { } if (box) { box.remove(); box = null; } try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) { } }
   function openBox(title) {
     if (box) box.remove();
     prevFocus = document.activeElement;
     box = document.createElement('div'); box.className = 'tch'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'OVA Teacher');
     box.innerHTML = '<div class="tch-box"><div class="tch-h"><span style="font-size:22px">\uD83C\uDF93</span><b>' + esc(title || 'OVA Teacher') + '</b><button class="tch-x" aria-label="Close">\u00d7</button></div><div class="tch-b"></div></div>';
-    document.body.appendChild(box); body = box.querySelector('.tch-b');
+    document.body.appendChild(box); document.body.classList.add('tch-open'); body = box.querySelector('.tch-b');
     box.querySelector('.tch-x').onclick = close;
     box.addEventListener('click', function (e) { if (e.target === box) close(); });
     document.addEventListener('keydown', function esc1(e) { if (!box) { document.removeEventListener('keydown', esc1); return; } if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc1); } });
@@ -177,7 +208,7 @@
   var STX = { awaiting: 'Waiting for your payment', submitted: 'Merchant is checking', confirmed: 'Paid. Ready to teach', taught: 'Taught', rejected: 'Not accepted' };
 
   function home(topic) {
-    clearInterval(poll); poll = 0;
+    clearInterval(poll); poll = 0; try { window.stopReadAloud && window.stopReadAloud(); } catch (e) { }
     put('<div class="tch-dots"><i></i><i></i><i></i></div>');
     api('/api/teach/mine').then(function (d) {
       if (!d.on) return put('<p>The teacher is resting right now. Please try again later. You have not been charged.</p>');
@@ -272,7 +303,7 @@
   }
   function paras(t) { return String(t || '').split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()) + '</p>'; }).join(''); }
   function show(topic, z) {
-    var h = '<h2>' + esc(z.title) + '</h2>' + (z.hook ? '<p class="tch-mute">' + esc(z.hook) + '</p>' : '');
+    var h = '<h2>' + esc(z.title) + '</h2>' + (z.hook ? '<p class="tch-mute">' + esc(z.hook) + '</p>' : '') + '<div id="tch-ra"></div>';
     z.sections.forEach(function (s, i) {
       h += '<h3>' + (i + 1) + '. ' + esc(s.heading) + (typeof window.speak === 'function' ? '<button class="tch-sp" data-sp="' + i + '" aria-label="Read this part aloud">\uD83D\uDD0A</button>' : '') + '</h3>' + paras(s.body);
       if (s.visual) h += figure(s.visual);
@@ -285,8 +316,10 @@
     if (z.next) h += '<div class="tch-note"><b>Next:</b> ' + esc(z.next) + '</div>';
     h += '<p class="tch-mute">This lesson is saved under My lessons. You can open it again any time at no extra cost.</p><button class="tch-btn alt" id="tb">Back to my lessons</button>';
     put(h);
+    var ra = body.querySelector('#tch-ra');   /* the same optional reading box as the courses: Start, Pause, Back a sentence, Start over */
+    if (ra && typeof window.LNReadBox === 'function') { var rb = window.LNReadBox('teach', function () { return lessonText(z); }); var sub = rb.querySelector('.ra-sub'); if (sub) sub.textContent = 'Optional. The bot will read this whole lesson aloud while you follow along.'; ra.appendChild(rb); }
     body.querySelector('#tb').onclick = function () { home(''); };
-    body.querySelectorAll('[data-sp]').forEach(function (b) { b.onclick = function () { try { window.speak(z.sections[+b.getAttribute('data-sp')].body.replace(/\n+/g, ' ')); } catch (e) { } }; });
+    body.querySelectorAll('[data-sp]').forEach(function (b) { b.onclick = function () { try { if (window.stopReadAloud) window.stopReadAloud(); window.speak(z.sections[+b.getAttribute('data-sp')].body.replace(/\n+/g, ' ')); } catch (e) { } }; });
   }
   function openTeacher(topic) { openBox('OVA Teacher'); home(topic || ''); }
   window.ovaTeacher = openTeacher;

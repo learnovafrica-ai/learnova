@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v124';
+var VERSION = 'learnova-v126';
 var SHELL = [
   '/',
   '/index.html','/home-learn.js',
@@ -97,4 +97,19 @@ self.addEventListener('fetch', function (e) {
       return cached || net;
     })
   );
+});
+
+// Study reminders sent by the server (Web Push). Shown even when the app is closed.
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { }
+  e.waitUntil(self.registration.showNotification(d.title || 'learnOVA', { body: d.body || 'Time to learn something new.', icon: '/img/icon.png', badge: '/img/icon.png', tag: d.tag || 'learnova-study', data: { url: d.url || '/' } }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) return cs[i].focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

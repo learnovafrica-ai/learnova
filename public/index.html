@@ -1440,7 +1440,7 @@ function drawDaily(){
   (n>=DQ?`<div class='lesson'><b>Questions done for today!</b><br>You got ${right} of ${DQ} right. Finish the practical tasks below, then come back tomorrow for new ones.</div>`:'')+
   pk.pr.map(function(t,i){var v=d.p[i]||'';return `<div class='course'><div class='cb'><span class='lp' style='background:#2f6f5e;color:#fff'>Practical task ${i+1} of ${DP}</span><h3 style='margin-top:8px'>${esc2(cn(t.c))}</h3><div style='line-height:1.5;margin-bottom:10px'>${esc2(t.t)}</div><textarea id='dp${i}' class='fld' rows='4' placeholder='Write what you did and what you found (at least 30 characters)' aria-label='Your answer to practical task ${i+1}'>${esc2(v)}</textarea><button class='btn' data-dps='${i}'>${v?'Update my answer':'Save my answer'}</button></div></div>`}).join('');
 }
-var NDEF={nOn:false,nDaily:true,nTime:'18:00',nLive:true,nMoney:true,nMsg:true};
+var NDEF={nOn:false,nStudy:true,nDaily:true,nTime:'18:00',nLive:true,nMoney:true,nMsg:true};
 var ST=Object.assign({theme:'light',size:'m',motion:'auto',robo:true,roam:true,voice:true,vgender:'auto',vspeed:'normal',vcaps:false,welcome:true},NDEF);
 try{var _s=JSON.parse(localStorage.getItem('ln_settings')||'null');if(_s)ST=Object.assign(ST,_s)}catch(e){}
 function applySettings(){
@@ -1468,15 +1468,15 @@ function drawSettings(){
 }
 $('settings').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.setpg!==undefined){SETPG=d.setpg;drawSettings();window.scrollTo(0,0);return}
-  if(d.ntest!==undefined){notify('Test notification','This is how learnOVA reminders will look.','n-test',true);return}
+  if(d.ntest!==undefined){notify('Test notification','This is how learnOVA reminders will look.','n-test',true);if(PUSHON&&window.LNAPI)LNAPI('/api/push/test',{}).then(function(r){if(r&&r.sent)toast('A real reminder was also sent to this device')}).catch(function(){});return}
   if(d.vtest!==undefined){VPICK=null;if(!VOICE){VOICE=true}speak('Hello, I am learn Ova. This is how I will sound when I read to you.');return}
   if(d.set){var p=d.set.split(':');ST[p[0]]=p[1];if(p[0]==='vgender'||p[0]==='vspeed'){VPICK=null}applySettings();saveSettings();drawSettings();if(p[0]==='vspeed'){var _o2=VOICE;VOICE=true;speak('This is my '+p[1]+' speaking speed.');VOICE=_o2&&ST.voice!==false}if(p[0]==='vgender'){var _old=VOICE;VOICE=true;speak(p[1]==='male'?'Hi, I am your male learn Ova voice.':p[1]==='female'?'Hi, I am your female learn Ova voice.':'Hi, I am your learn Ova voice.');VOICE=_old&&ST.voice!==false}return}
   if(d.setreset!==undefined){ST=Object.assign({theme:'dark',size:'m',motion:'auto',robo:true,roam:true,voice:true,vgender:'auto',vspeed:'normal',vcaps:false,welcome:true},NDEF);applySettings();saveSettings();drawSettings()}});
 $('settings').addEventListener('change',function(e){var t=e.target,k=t.dataset&&t.dataset.tog;
   if(t.dataset&&t.dataset.ntime!==undefined){ST.nTime=t.value||'18:00';saveSettings();return}
   if(!k)return;
-  if(k==='nOn'&&t.checked){askNotif(function(ok){ST.nOn=ok;saveSettings();drawSettings();if(ok){notify('Notifications are on','You will get reminders from learnOVA.','n-on',true);ntick()}});return}
-  ST[k]=t.checked;applySettings();saveSettings();if(k==='nOn')drawSettings();else if(t.checked)ntick()});
+  if(k==='nOn'&&t.checked){askNotif(function(ok){ST.nOn=ok;saveSettings();drawSettings();if(ok){notify('Notifications are on','You will get reminders from learnOVA.','n-on',true);ntick();pushSync()}});return}
+  ST[k]=t.checked;applySettings();saveSettings();if(k==='nOn')drawSettings();else if(t.checked)ntick();if(k==='nOn'||k==='nStudy')pushSync()});
 /* Notifications: reminders and updates shown while the app is open or installed and running. */
 function notifHtml(tog){
   var sup='Notification' in window,perm=sup?Notification.permission:'unsupported',note='';
@@ -1484,7 +1484,7 @@ function notifHtml(tog){
   else if(perm==='denied')note='Notifications are blocked for this site. Allow them in your browser site settings, then come back here.';
   var h='<h3>Notifications</h3>'+tog('nOn','Allow notifications','Reminders and updates from learnOVA')+(note?"<div class='mute' style='margin:8px 4px;line-height:1.5'>"+note+'</div>':'');
   if(ST.nOn&&sup&&perm==='granted'){
-    h+=tog('nDaily','Daily practice reminder','A nudge to keep your streak going')+"<label class='row' style='margin-top:8px'><div><b>Reminder time</b><span>When to remind you each day</span></div><input type='time' class='fld' data-ntime='1' value='"+(ST.nTime||'18:00')+"' aria-label='Reminder time' style='width:auto;margin:0 0 0 auto'></label>"
+    h+=tog('nStudy','Study reminders every 6 hours','Asks if you have learnt something, or to continue your lesson')+tog('nDaily','Daily practice reminder','A nudge to keep your streak going')+"<label class='row' style='margin-top:8px'><div><b>Reminder time</b><span>When to remind you each day</span></div><input type='time' class='fld' data-ntime='1' value='"+(ST.nTime||'18:00')+"' aria-label='Reminder time' style='width:auto;margin:0 0 0 auto'></label>"
       +tog('nLive','Live sessions','Tell me 10 minutes before a live session starts')+tog('nMoney','Wallet updates','When a deposit is approved or a cash out is paid')+tog('nMsg','New messages','Group and private messages')
       +"<button class='btn' data-ntest='1' style='margin-top:12px'>Send a test notification</button>";
   }
@@ -1506,8 +1506,30 @@ function notify(t,b,tag,force){
 }
 var NS={};try{NS=JSON.parse(localStorage.getItem('ln_ns')||'{}')||{}}catch(e){}
 function nsave(){try{localStorage.setItem('ln_ns',JSON.stringify(NS))}catch(e){}}
+var PUSHON=false;
+function u8(b){b=String(b).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var r=atob(b),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+/* Study reminders from the server (about every 6 hours, even with the app closed). Falls back to in-app reminders where push is not available. */
+function pushSync(){
+  if(!window.LNAPI||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+  var want=ST.nOn&&ST.nStudy!==false&&Notification.permission==='granted',tz=new Date().getTimezoneOffset();
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){
+    if(!want){PUSHON=false;if(sub){LNAPI('/api/push/unsubscribe',{endpoint:sub.endpoint}).catch(function(){});sub.unsubscribe()}return}
+    if(sub)return LNAPI('/api/push/subscribe',{sub:sub.toJSON(),tz:tz}).then(function(){PUSHON=true});
+    return LNAPI('/api/push/key',{}).then(function(k){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k.key)})}).then(function(s){return LNAPI('/api/push/subscribe',{sub:s.toJSON(),tz:tz})}).then(function(){PUSHON=true});
+  })}).catch(function(){});
+}
+function studyNudge(){
+  if(!ST.nOn||ST.nStudy===false||PUSHON||Notification.permission!=='granted')return;
+  var n=new Date(),hr=n.getHours();if(hr<7||hr>=22)return;
+  if(!NS.study){NS.study=Date.now();nsave();return}
+  if(Date.now()-NS.study<6*3600e3)return;
+  NS.study=Date.now();nsave();
+  var cur=owned.filter(function(c){return (+prog[c]||0)<4})[0];
+  notify(cur!==undefined?'Continue your lesson':'Have you learnt something today?',cur!==undefined?'Pick up where you stopped. Even 10 minutes counts.':'Start a free lesson, or ask OVA to teach you anything.','n-study');
+}
 function ntick(){
   if(!ST.nOn||!window.LNAPI||!('Notification' in window)||Notification.permission!=='granted')return;
+  studyNudge();
   var now=new Date(),hm=(ST.nTime||'18:00').split(':'),at=new Date();at.setHours(+hm[0]||0,+hm[1]||0,0,0);
   if(ST.nDaily&&now>=at&&now-at<6*3600e3&&NS.day!==localKey()&&DLY.ln!==dayNum()){NS.day=localKey();nsave();notify('Time to practice','Your 7 questions and 3 practical tasks are ready. Keep your streak going.','n-daily')}
   if(ST.nLive)LNAPI('/api/c/live',{}).then(function(d){(d.sessions||[]).forEach(function(x){var dt=x.when-Date.now();NS.live=NS.live||{};if(dt>0&&dt<=600000&&!NS.live[x.id]){NS.live[x.id]=1;nsave();notify('Live session starting soon',x.title+' starts in '+Math.max(1,Math.round(dt/60000))+' min','n-live-'+x.id)}})}).catch(function(){});
@@ -1524,7 +1546,7 @@ function ntick(){
     var old=NS.msg;NS.msg=cur;nsave();if(!old)return;
     Object.keys(cur).forEach(function(k){if(who[k]&&cur[k]>(old[k]||0))notify('New message',String(who[k]).slice(0,100),'n-'+k)})}).catch(function(){});
 }
-setInterval(ntick,60000);setTimeout(ntick,6000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')ntick()});
+setInterval(ntick,60000);setTimeout(ntick,6000);setTimeout(pushSync,4000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')ntick()});
 function rvb(k){var r=RV[k];if(!r)return '';return '<div class="lesson"><b>Review: '+(r.status==='approved'?'Approved':'Needs revision')+'</b><br>'+String(r.feedback||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>'}
 function cert(c){var d=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}),n=CN.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   setTimeout(function(){certShow(c)},0);return '<img id="certimg" alt="Certificate of completion for '+c.t.replace(/"/g,'')+'" style="display:block;width:100%;height:auto;aspect-ratio:1200/850;border-radius:14px;background:#0a78cc;margin-bottom:12px"><input id="cn" value="'+n+'" placeholder="Type your full name" aria-label="Full name" style="width:100%;border:0;border-radius:16px;background:var(--card);color:var(--text);font-size:16px;font-family:inherit;padding:14px;margin-bottom:12px"><button class="btn" data-pname="1">Update name on certificate</button><div style="height:10px"></div><button class="btn dark" data-cdl="1">Download certificate (PNG)</button>'}
