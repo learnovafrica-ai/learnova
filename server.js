@@ -12,7 +12,7 @@ const IG_URL=(function(v){
   const m=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?$/);
   return m?'https://www.instagram.com/'+m[1]+'/':'';
 })(process.env.INSTAGRAM_URL);
-const PRICES={"1":24,"2":18,"3":17,"4":20,"5":18,"6":35,"7":12,"8":35,"9":15,"10":15,"11":24,"12":18,"13":18,"14":15,"15":17,"17":15,"18":15,"19":15,"20":15,"16":17,"21":27,"22":29,"23":23,"24":23,"25":23,"26":43,"27":27,"28":27,"29":27,"30":45,"31":30,"32":43,"33":45,"34":23,"35":23,"36":35};
+const PRICES={"1":24,"2":18,"3":17,"4":20,"5":18,"6":35,"7":12,"8":35,"9":15,"10":15,"11":24,"12":18,"13":18,"14":15,"15":17,"17":15,"18":15,"19":15,"20":15,"16":17,"21":27,"22":29,"23":23,"24":23,"25":23,"26":43,"27":27,"28":27,"29":27,"30":45,"31":30,"32":43,"33":45,"34":23,"35":23,"36":35,"37":23,"38":27,"39":27,"40":35,"41":35};
 fs.mkdirSync(path.dirname(DATA),{recursive:true});
 let db={users:{},sessions:{},docs:{}};
 try{db=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch(e){}
@@ -852,7 +852,8 @@ function api(q,r,j){
     }
     if(u==='/api/c/call'){   // voice call set-up; kept in memory only, no audio passes through here
       const cid=String(j.cls||'').replace(/[^a-f0-9]/g,'').slice(0,16),cl=cid?db.docs['classes/'+cid]:null,room=cid?'k:'+cid:g;
-      if(cid?!(cl&&!cl.closed&&(cl.teacher===me||cl.members.includes(me))):!canGroup(g))return send(r,403,{error:cid?'This class call is not available to you':'You are not in this group'});
+      if(!cid)return send(r,403,{error:'Voice calls are not available in groups'});
+      if(!(cl&&!cl.closed&&(cl.teacher===me||cl.members.includes(me))))return send(r,403,{error:'This class call is not available to you'});
       const teach=!!cl&&cl.teacher===me;
       if(muted(me))return send(r,403,{error:'Your chat access has been paused. Contact the admin.'});
       const call=CALLS.get(room)||new Map(),now=Date.now(),sid=String(j.sid||'').slice(0,16);
