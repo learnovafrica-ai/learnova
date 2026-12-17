@@ -226,6 +226,35 @@ const nm=u=>{const n=nameOf(u);return n==='Learner'?'Student':n};
 const AVN=21;
 const avOf=u=>{const v=(db.docs['avatar/'+u]||{}).v||'';return /^e:\d{1,2}$/.test(v)&&+v.slice(2)<AVN||/^p:[a-f0-9]{24}$/.test(v)?v:''};
 const ownedOf=u=>((db.docs['data/users/'+u+'/profile']||{}).owned||[]).map(Number);
+// ---- Study reminders (Web Push): a nudge about every 6 hours, sent even when the app is closed. Skipped at night (22:00 to 07:00 on the learner's own clock) and while the learner is already in the app.
+const push=require('./push').createPush(()=>db,()=>save(),'mailto:'+(process.env.ADMIN_EMAIL||'admin@learnova.app'));
+const SEEN=new Map(),PUSH_GAP=+process.env.PUSH_GAP_MS||6*3600e3,SEEN_MS=process.env.PUSH_SEEN_MS!==undefined?+process.env.PUSH_SEEN_MS:3*3600e3;
+function studyMsg(uid,n){
+  const pf=db.docs['data/users/'+uid+'/profile']||{},prog=pf.prog||{},owned=ownedOf(uid);
+  const name=String(pf.name||'').trim().split(/\s+/)[0],hi=name?name+', ':'';
+  const ready=lessonsOf(uid).find(l=>l.status==='confirmed'&&!l.lesson);
+  if(ready)return {title:'Your lesson is ready',body:hi+'tap to start your paid lesson on "'+ready.topic+'".',tag:'learnova-study',url:'/'};
+  const cur=owned.find(c=>(+prog[c]||0)<4&&COURSE_T[c]);
+  if(cur){const t=COURSE_T[cur],lv=Math.min(4,(+prog[cur]||0)+1);
+    return n%2?{title:'Have you learnt something today?',body:hi+'even 10 minutes counts. '+t+' is waiting for you.',tag:'learnova-study',url:'/'}
+      :{title:'Continue your lesson',body:hi+'pick up '+t+' at Level '+lv+' of 4 where you stopped.',tag:'learnova-study',url:'/'}}
+  return {title:'Have you learnt something today?',body:hi+'start a free lesson, or ask OVA to teach you anything.',tag:'learnova-study',url:'/'};
+}
+async function pushTick(){
+  const now=Date.now();let dirty=false;
+  for(const k of Object.keys(db.docs)){
+    if(!k.startsWith('push/')||k==='push/vapid')continue;
+    const uid=k.slice(5),st=db.docs[k];
+    if(!st||!st.subs||!st.subs.length||now-(st.last||0)<PUSH_GAP)continue;
+    const hr=new Date(now-(st.tz||0)*60000).getUTCHours();
+    if(hr>=22||hr<7)continue;
+    if(now-(SEEN.get(uid)||0)<SEEN_MS)continue;
+    const m=studyMsg(uid,st.n||0);st.last=now;st.n=(st.n||0)+1;dirty=true;
+    for(const sub of st.subs.slice()){const c=await push.send(sub,JSON.stringify(m));if(c===404||c===410)st.subs=st.subs.filter(x=>x!==sub)}
+  }
+  if(dirty)save();
+}
+setInterval(()=>{pushTick().catch(e=>console.error('push:',e.message))},+process.env.PUSH_TICK_MS||600000).unref();
 const levelsOf=u=>Object.values((db.docs['data/users/'+u+'/profile']||{}).prog||{}).reduce((a,v)=>a+Math.min(4,+v||0),0);
 const KINDS=['update','question','achievement','idea'];
 const rl={};function limited(u,max=15){const n=Date.now(),a=(rl[u]=(rl[u]||[]).filter(t=>n-t<60000));if(a.length>=max)return true;a.push(n);return false}
@@ -297,6 +326,7 @@ function api(q,r,j){
   const id=db.sessions[(q.headers.authorization||'').replace('Bearer ','')];
   if(!id)return send(r,401,{error:'Sign in required'});
   if(Date.now()-lastSweep>1000){lastSweep=Date.now();sweep()}
+  SEEN.set(id,Date.now());
   // ---- Homepage PDFs: the admin uploads PDFs only; every signed-in learner sees them on Home (second card) and reads them right there.
   if(u==='/api/homepdf'){return send(r,200,{pdfs:pdfList().filter(x=>!x.uid).map(x=>({id:x.id,title:x.title,name:x.name,size:x.size,at:x.at,by:x.uid?nm(x.uid):'learnOVA',av:x.uid?avOf(x.uid):'',mine:x.uid===id,likes:(x.likes||[]).length,liked:(x.likes||[]).includes(id),comments:(x.comments||[]).slice(-60).map(c=>({id:c.id,by:nm(c.uid),av:avOf(c.uid),mine:c.uid===id,text:c.text,at:c.at})),ncomments:(x.comments||[]).length}))})}
   if(u==='/api/homepdf/post')return send(r,403,{error:'Only the admin can post PDFs, in the Library'});
@@ -539,6 +569,26 @@ function api(q,r,j){
     d.ref=ref;d.status='submitted';d.paidAt=Date.now();
     notify('Money sent: $'+d.amount.toFixed(2),[['Code',j.code],['User',emailOf(id)],['Amount','$'+d.amount.toFixed(2)+(d.ghs?' = GHS '+d.ghs.toFixed(2)+' at '+d.rate:'')],['Payment reference',ref],['Merchant',merName(d.merchant)]]);
     save();return send(r,200,{ok:1});
+  }
+  // ---- Study reminders: this device asks to be reminded about every 6 hours
+  if(u==='/api/push/key')return send(r,200,{key:push.publicKey()});
+  if(u==='/api/push/subscribe'){
+    const sb=j.sub||{},ep=String(sb.endpoint||''),k=sb.keys||{};
+    if(!push.okEndpoint(ep)||typeof k.p256dh!=='string'||typeof k.auth!=='string'||k.p256dh.length>200||k.auth.length>100)return send(r,400,{error:'This device cannot receive reminders'});
+    for(const o of Object.keys(db.docs))if(o.startsWith('push/')&&o!=='push/vapid'&&o!=='push/'+id&&db.docs[o].subs)db.docs[o].subs=db.docs[o].subs.filter(x=>x.endpoint!==ep);
+    const st=db.docs['push/'+id]=db.docs['push/'+id]||{subs:[],last:Date.now(),n:0};
+    st.subs=st.subs.filter(x=>x.endpoint!==ep);st.subs.push({endpoint:ep,keys:{p256dh:k.p256dh,auth:k.auth}});st.subs=st.subs.slice(-5);
+    st.tz=Math.max(-840,Math.min(840,Math.round(+j.tz||0)));save();return send(r,200,{ok:1});
+  }
+  if(u==='/api/push/test'){
+    const st=db.docs['push/'+id];if(!st||!st.subs||!st.subs.length)return send(r,200,{sent:0});
+    const m=JSON.stringify(studyMsg(id,st.n||0));
+    Promise.all(st.subs.slice().map(sb=>push.send(sb,m))).then(cs=>{st.subs=st.subs.filter((x,i)=>cs[i]!==404&&cs[i]!==410);save();send(r,200,{sent:cs.filter(c=>c>=200&&c<300).length})});
+    return;
+  }
+  if(u==='/api/push/unsubscribe'){
+    const st=db.docs['push/'+id];if(st&&st.subs){st.subs=j.endpoint?st.subs.filter(x=>x.endpoint!==j.endpoint):[];save()}
+    return send(r,200,{ok:1});
   }
   // ---- Teacher: a full lesson on any topic for $1, paid straight to a merchant. The money never enters or leaves the wallet.
   if(u==='/api/teach/mine'){

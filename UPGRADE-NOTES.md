@@ -1,3 +1,20 @@
+# Teacher lessons can be read aloud (optional, like courses)
+
+- Every Teacher lesson now starts with the same box as the courses: **Let learnOVA read this to you** with Start reading, Pause, Back a sentence and Start over. It never starts by itself.
+- The bot reads the whole lesson: each part, the everyday analogy, the steps of each picture, words to know, mistakes and the recap. It does not read the Test yourself answers, so the test stays a test. Reading pauses on headings, remembers where the learner stopped and continues later.
+- While the Teacher window is open the bot is shown above it (bottom right) so the learner sees it read. Closing the window or going Back stops the reading. The small speaker next to each part still reads just that part.
+- Uses the course reader (`read-aloud.js`, `LNReadBox`) and the voice and speed chosen in Settings. Cache `learnova-v126`.
+
+# Study reminders about every 6 hours (real push, works with the app closed)
+
+- New setting **Settings > Notifications > Study reminders every 6 hours** (on by default once notifications are allowed). It asks "Have you learnt something today?" or "Continue your lesson" (it names the course and level the learner stopped at), and says "Your lesson is ready" when a paid Teacher lesson is confirmed but not started.
+- Sent by the server with Web Push, built with Node's own crypto (`push.js`, no packages, VAPID keys are made once and kept in the data file). The reminder arrives even if the app is closed. No reminder is sent at night (22:00 to 07:00 on the learner's own clock) or within 3 hours of the learner using the app.
+- Only real browser push services (Google, Mozilla, Apple, Microsoft) are ever contacted, never an address a user could type in. Dead devices are dropped automatically. One phone belongs to one account at a time.
+- The Send a test notification button also sends a real push when this device is subscribed.
+- Where push is not available (for example iPhone Safari outside the Home Screen app), the app shows the same reminder every 6 hours while it is running.
+- Needs the site on HTTPS (already true on your host). Service worker cache `learnova-v125`.
+- Tests: `test-push.js` (subscribes like a phone, decrypts the message, checks the signature, quiet hours, the 6-hour gap and cleanup). `npm test` runs it. Tuning for tests only: `PUSH_GAP_MS`, `PUSH_TICK_MS`, `PUSH_SEEN_MS`.
+
 # Teacher: lessons are made in the background, and failures show their real reason
 
 - Fixes "The lesson could not be made this time". The lesson is now written in the background and the phone checks every 4 seconds, so a slow AI no longer drops the connection. If the AI answer is cut off, empty or in the wrong format, the server retries once with a shorter lesson and a smaller token limit.
