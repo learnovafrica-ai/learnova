@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v127';
+var VERSION = 'learnova-v103';
 var SHELL = [
   '/',
   '/index.html','/home-learn.js',
@@ -20,6 +20,8 @@ var SHELL = [
   '/library.js',
   '/speech-lang.js',
   '/read-aloud.js',
+  '/quiet-check.js',
+  '/call-ring.js',
   '/promo.js',
   '/pdf-lite.js','/vendor/pdfjs/pdf.min.mjs','/vendor/pdfjs/pdf.worker.min.mjs',
   '/home-hero.css',
@@ -103,13 +105,20 @@ self.addEventListener('fetch', function (e) {
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { }
-  e.waitUntil(self.registration.showNotification(d.title || 'learnOVA', { body: d.body || 'Time to learn something new.', icon: '/img/icon.png', badge: '/img/icon.png', tag: d.tag || 'learnova-study', data: { url: d.url || '/' } }));
+  var call = d.kind === 'call';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    /* a call rings inside the app when it is open on screen, so no second alert */
+    if (call && cs.some(function (c) { return c.visibilityState === 'visible'; })) { cs.forEach(function (c) { c.postMessage({ ln: 'ring' }); }); return; }
+    var o = { body: d.body || 'Time to learn something new.', icon: '/img/icon.png', badge: '/img/icon.png', tag: d.tag || 'learnova-study', data: { url: d.url || '/', call: call } };
+    if (call) { o.vibrate = [400, 200, 400, 200, 400, 200, 400]; o.requireInteraction = true; o.renotify = true; o.actions = [{ action: 'join', title: 'Join call' }]; }
+    return self.registration.showNotification(d.title || 'learnOVA', o);
+  }));
 });
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
-  var url = (e.notification.data && e.notification.data.url) || '/';
+  var url = (e.notification.data && e.notification.data.url) || '/', call = !!(e.notification.data && e.notification.data.call);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
-    for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) return cs[i].focus(); }
+    for (var i = 0; i < cs.length; i++) { if ('focus' in cs[i]) { if (call) cs[i].postMessage({ ln: 'ring' }); return cs[i].focus(); } }
     return self.clients.openWindow(url);
   }));
 });
