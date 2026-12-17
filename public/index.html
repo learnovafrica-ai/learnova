@@ -1088,7 +1088,7 @@ var SPQ=[],SPID=0;
 function speak(t,onfail){
   try{if(window.ST&&ST.vcaps&&VOICE&&!chatOpen){var ct=String(t);bubble(ct.length>160?ct.slice(0,157)+'...':ct,Math.min(12000,2500+ct.length*60))}}catch(e){}
   if(!VOICE||!SYN||!window.SpeechSynthesisUtterance){visualTalk(t);return}
-  try{SYN.cancel();var id=++SPID,st=false,parts=speechParts(plainSpeech(t));
+  try{try{SYN.resume()}catch(x){}SYN.cancel();var id=++SPID,st=false,parts=speechParts(plainSpeech(t));
     SPQ=parts.map(function(p,i){var u=new SpeechSynthesisUtterance(p);applyVoice(u);
       u.onstart=function(){st=true;if(id===SPID)talking(true)};
       u.onend=function(){if(id===SPID&&i===parts.length-1)talking(false)};
@@ -1096,8 +1096,11 @@ function speak(t,onfail){
       return u});
     SPQ.forEach(function(u){SYN.speak(u)});
     if(onfail)setTimeout(function(){if(!st&&id===SPID){try{SYN.cancel()}catch(x){}onfail()}},900);
+    /* Android browsers can leave the speech engine stuck and silent after the app was in the background: reset it and say the line again, once */
+    else setTimeout(function(){if(!st&&id===SPID&&!speak.again){speak.again=1;try{SYN.cancel();SYN.resume()}catch(x){}speak(t);setTimeout(function(){speak.again=0},4000)}},1400);
   }catch(e){visualTalk(t)}
 }
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&SYN)try{SYN.cancel();SYN.resume()}catch(e){}});
 $('cvoice').onclick=function(){VOICE=!VOICE;ST.voice=VOICE;saveSettings();this.setAttribute('aria-pressed',VOICE?'true':'false');this.setAttribute('aria-label',VOICE?'Turn learnOVA voice off':'Turn learnOVA voice on');this.style.opacity=VOICE?1:.5;if(!VOICE)stopSpeak();else speak('Voice is on.')};
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 $('cmic').onclick=function(){
