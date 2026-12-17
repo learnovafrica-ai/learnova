@@ -245,7 +245,7 @@ async function pushTick(){
   for(const k of Object.keys(db.docs)){
     if(!k.startsWith('push/')||k==='push/vapid')continue;
     const uid=k.slice(5),st=db.docs[k];
-    if(!st||!st.subs||!st.subs.length||now-(st.last||0)<PUSH_GAP)continue;
+    if(!st||!st.subs||!st.subs.length||st.study===false||now-(st.last||0)<PUSH_GAP)continue;
     const hr=new Date(now-(st.tz||0)*60000).getUTCHours();
     if(hr>=22||hr<7)continue;
     if(now-(SEEN.get(uid)||0)<SEEN_MS)continue;
@@ -255,6 +255,25 @@ async function pushTick(){
   if(dirty)save();
 }
 setInterval(()=>{pushTick().catch(e=>console.error('push:',e.message))},+process.env.PUSH_TICK_MS||600000).unref();
+// ---- Group calls: ring the other members. Phones get a push (even when the app is closed) and the app shows an incoming-call banner.
+function roomInfo(room){   // who belongs to a call room, or null (the everyone room never rings)
+  const t=String(room);
+  if(t.startsWith('k:')){const cl=db.docs['classes/'+t.slice(2)];return cl&&!cl.closed?{name:cl.name||'Class',members:[cl.teacher].concat(cl.members||[])}:null}
+  const g=Number(t);if(!g)return null;
+  const x=db.docs['grp/'+g];if(x)return {name:x.name,members:x.members};
+  if(COURSE_T[g])return {name:COURSE_T[g]+' group',members:Object.keys(db.users).filter(u=>ownedOf(u).includes(g))};
+  return null;
+}
+const RINGS=new Map();
+function ringRoom(room,starter){
+  const info=roomInfo(room);if(!info)return;
+  const now=Date.now(),key=String(room);if(now-(RINGS.get(key)||0)<45000)return;RINGS.set(key,now);
+  const msg=JSON.stringify({title:nm(starter)+' started a voice call',body:'In '+info.name+'. Tap to join.',tag:'learnova-call',url:'/?incall=1',kind:'call',room});
+  info.members.filter(u=>u!==starter).slice(0,100).forEach(u=>{
+    const st=db.docs['push/'+u];if(!st||!st.subs||!st.subs.length||st.calls===false)return;
+    st.subs.slice().forEach(sb=>push.send(sb,msg,{ttl:60,urgency:'high'}).then(c=>{if(c===404||c===410){st.subs=st.subs.filter(x=>x!==sb);save()}}).catch(()=>{}));
+  });
+}
 const levelsOf=u=>Object.values((db.docs['data/users/'+u+'/profile']||{}).prog||{}).reduce((a,v)=>a+Math.min(4,+v||0),0);
 const KINDS=['update','question','achievement','idea'];
 const rl={};function limited(u,max=15){const n=Date.now(),a=(rl[u]=(rl[u]||[]).filter(t=>n-t<60000));if(a.length>=max)return true;a.push(n);return false}
@@ -578,7 +597,7 @@ function api(q,r,j){
     for(const o of Object.keys(db.docs))if(o.startsWith('push/')&&o!=='push/vapid'&&o!=='push/'+id&&db.docs[o].subs)db.docs[o].subs=db.docs[o].subs.filter(x=>x.endpoint!==ep);
     const st=db.docs['push/'+id]=db.docs['push/'+id]||{subs:[],last:Date.now(),n:0};
     st.subs=st.subs.filter(x=>x.endpoint!==ep);st.subs.push({endpoint:ep,keys:{p256dh:k.p256dh,auth:k.auth}});st.subs=st.subs.slice(-5);
-    st.tz=Math.max(-840,Math.min(840,Math.round(+j.tz||0)));save();return send(r,200,{ok:1});
+    st.tz=Math.max(-840,Math.min(840,Math.round(+j.tz||0)));st.study=j.study!==false;st.calls=j.calls!==false;save();return send(r,200,{ok:1});
   }
   if(u==='/api/push/test'){
     const st=db.docs['push/'+id];if(!st||!st.subs||!st.subs.length)return send(r,200,{sent:0});
@@ -820,6 +839,17 @@ function api(q,r,j){
       else{if(x.owner===me)return send(r,400,{error:'You made this group, so delete it instead of leaving'});x.members=x.members.filter(m=>m!==me);if(x.tags)delete x.tags[me]}
       save();return send(r,200,{ok:1});
     }
+    if(u==='/api/c/ringing'){   // calls going on in my groups that I have not joined
+      const now=Date.now(),out=[];
+      for(const [room,call] of CALLS){
+        for(const [k,p] of call)if(now-p.seen>12000)call.delete(k);
+        if(!call.size||call.has(me))continue;
+        const info=roomInfo(room);if(!info||!info.members.includes(me))continue;
+        const first=call.has(call.starter)?call.starter:[...call.keys()][0];
+        out.push({room,id:call.started||0,name:info.name,from:nm(first),count:call.size,age:now-(call.started||now)});
+      }
+      return send(r,200,{calls:out.slice(0,3)});
+    }
     if(u==='/api/c/call'){   // voice call set-up; kept in memory only, no audio passes through here
       const cid=String(j.cls||'').replace(/[^a-f0-9]/g,'').slice(0,16),cl=cid?db.docs['classes/'+cid]:null,room=cid?'k:'+cid:g;
       if(cid?!(cl&&!cl.closed&&(cl.teacher===me||cl.members.includes(me))):!canGroup(g))return send(r,403,{error:cid?'This class call is not available to you':'You are not in this group'});
@@ -828,7 +858,7 @@ function api(q,r,j){
       const call=CALLS.get(room)||new Map(),now=Date.now(),sid=String(j.sid||'').slice(0,16);
       for(const [k,p] of call)if(now-p.seen>12000)call.delete(k);
       const others=()=>[...call.keys()].filter(k=>k!==me).map(k=>({id:k,name:nm(k)}));
-      if(j.action==='join'){if(!call.has(me)&&call.size>=6&&!teach)return send(r,400,{error:'The call is full (6 people)'});call.set(me,{sid,seen:now,inbox:[]});CALLS.set(room,call);
+      if(j.action==='join'){if(!call.has(me)&&call.size>=6&&!teach)return send(r,400,{error:'The call is full (6 people)'});if(!call.size){call.started=now;call.starter=me;ringRoom(room,me)}call.set(me,{sid,seen:now,inbox:[]});CALLS.set(room,call);
         const ice=[{urls:'stun:stun.l.google.com:19302'}],e=process.env;if(e.TURN_URL)ice.push({urls:e.TURN_URL,username:e.TURN_USER||'',credential:e.TURN_PASS||''});
         return send(r,200,{peers:others(),ice})}
       const mine=call.get(me);

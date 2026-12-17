@@ -41,11 +41,12 @@ function createPush(getDb, save, subject) {
     return data + '.' + b64u(crypto.sign('sha256', Buffer.from(data), { key, dsaEncoding: 'ieee-p1363' }));
   }
   /* resolves the HTTP status (201 = queued; 404 or 410 = the device is gone) */
-  async function send(sub, payload) {
+  async function send(sub, payload, opt) {
+    opt = opt || {};
     if (!sub || !okEndpoint(sub.endpoint) || !sub.keys) return 400;
     const body = encrypt(payload, unb64u(sub.keys.p256dh), unb64u(sub.keys.auth)), ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000);
     try {
-      const res = await fetch(sub.endpoint, { method: 'POST', signal: ac.signal, body, headers: { Authorization: 'vapid t=' + jwt(new URL(sub.endpoint).origin) + ', k=' + vapid().pub, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '43200', Urgency: 'normal' } });
+      const res = await fetch(sub.endpoint, { method: 'POST', signal: ac.signal, body, headers: { Authorization: 'vapid t=' + jwt(new URL(sub.endpoint).origin) + ', k=' + vapid().pub, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(opt.ttl || 43200), Urgency: opt.urgency || 'normal' } });
       return res.status;
     } catch (e) { return 0; } finally { clearTimeout(t); }
   }

@@ -1,3 +1,29 @@
+# Group voice calls now ring the other members
+
+- Problem: starting a call only added you to a call room. Nobody else was told, so no phone rang and nobody saw a call coming.
+- Now, when the first person joins a group or class call, the server rings everyone else in that group: (1) a push notification that vibrates and stays on screen with a Join call button, even when the app is closed (`push.js`, short life and high urgency so it rings now); (2) an **incoming call banner** inside the app on any screen, with a ring tone, vibration, Join and Decline (`public/call-ring.js`, checks `/api/c/ringing` every 5 seconds). When the app is open on screen the banner is used and no second notification is shown.
+- It rings once per call (not again if the caller hangs up and calls straight back within 45 seconds), never rings the caller or people outside the group, and the everyone room never rings. People already in the call stop seeing the banner.
+- **Settings > Notifications > Group call alerts** (on by default). The first time someone starts a call the app also offers to turn notifications on so friends can ring them when the app is closed; the banner offers it too. Phones that never allow notifications still get the in-app banner while the app is open.
+- Class calls ring the teacher and class members in the same way.
+- Tests: `test-push.js` now also covers the group call flow. Cache `learnova-v130`.
+
+# Food and Nutrition cover
+
+- The course cover is now the balanced-plate photo (`public/img/photos/food-course.jpg`, set in `CIM` in `public/index.html`) instead of the drawn `c-food.svg`. Cache `learnova-v129`.
+
+# Noise check while reading
+
+- Before the bot reads a course topic, library text or Teacher lesson aloud, it listens to the room for about 2 seconds. If the place is noisy it does not start and says: "Guess you are busy or the place is too noisy. Learning works best in a quiet place. I will be here anytime." (bubble and voice). Tapping Start reading again within 2 minutes reads anyway.
+- While it reads, about every 2.5 minutes it pauses for under 2 seconds, listens, and carries on if it is quiet. If it is noisy it stays paused and says the same message; tap Resume when ready.
+- Privacy: the microphone is on only for those short moments, only loudness is measured on the device, nothing is recorded, stored or sent. The browser asks permission first; if the learner says no the bot never asks again and just reads. Turn it off in Settings > learnOVA > Noise check while reading.
+- Rule: noisy means louder than -45 dB for 60% of the listening time (`NOISY_DB`, `NOISY_SHARE` at the top of `public/quiet-check.js`), so one cough or a short bang does not count. Phone microphones differ, so adjust these two numbers if it is too eager or too relaxed.
+- Files: `public/quiet-check.js` (new), `public/index.html`, `public/sw.js` (cache v128), `test-quiet.js` (new; fake microphone).
+
+# Bot voice: reset a stuck speech engine
+
+- Reports said the bot stayed silent when greeting and when replying. None of the Teacher, reminder or card changes touch the voice code (checked file by file against the original upload), so this hardens the voice instead: `speak()` now wakes the engine before talking, and if a line has not started within 1.4 seconds it resets the engine and says it once more. The engine is also reset every time the app comes back to the screen, which is when Android browsers most often leave it stuck. Cache `learnova-v127`.
+- If it is still silent: check the speaker button in the chat header is on (it looks dimmed when off), Settings > Voice > test voice, and that the phone's media volume is up and the phone is not on mute.
+
 # Teacher lessons can be read aloud (optional, like courses)
 
 - Every Teacher lesson now starts with the same box as the courses: **Let learnOVA read this to you** with Start reading, Pause, Back a sentence and Start over. It never starts by itself.
