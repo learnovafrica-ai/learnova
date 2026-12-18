@@ -12,7 +12,7 @@ const IG_URL=(function(v){
   const m=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?$/);
   return m?'https://www.instagram.com/'+m[1]+'/':'';
 })(process.env.INSTAGRAM_URL);
-const PRICES={"1":24,"2":18,"3":17,"4":20,"5":18,"6":35,"7":12,"8":35,"9":15,"10":15,"11":24,"12":18,"13":18,"14":15,"15":17,"17":15,"18":15,"19":15,"20":15,"16":17,"21":27,"22":29,"23":23,"24":23,"25":23,"26":43,"27":27,"28":27,"29":27,"30":45,"31":30,"32":43,"33":45,"34":23,"35":23,"36":35,"37":23,"38":27,"39":27,"40":35,"41":35};
+const PRICES={"1":24,"2":18,"3":17,"4":20,"5":18,"6":35,"7":12,"8":35,"9":15,"10":15,"11":24,"12":18,"13":18,"14":15,"15":17,"17":15,"18":15,"19":15,"20":15,"16":17,"21":27,"22":29,"23":23,"24":23,"25":23,"26":43,"27":27,"28":27,"29":27,"30":45,"31":30,"32":43,"33":45,"34":23,"35":23,"36":35,"37":23,"38":27,"39":27,"40":35,"41":35,"42":27};
 fs.mkdirSync(path.dirname(DATA),{recursive:true});
 let db={users:{},sessions:{},docs:{}};
 try{db=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch(e){}
@@ -1155,4 +1155,4 @@ const server=http.createServer((q,r)=>{
     r.writeHead(200,h);r.end(d);
   });
 });
-initStore().then(()=>server.listen(PORT,process.env.HOST||'127.0.0.1',()=>console.log('learnOVA running on port '+PORT))).catch(()=>process.exit(1));
+initStore().then(()=>server.listen(PORT,process.env.HOST||(process.env.PORT&&process.env.NODE_ENV!=='test'?'0.0.0.0':'127.0.0.1'),()=>console.log('learnOVA running on port '+PORT))).catch(()=>process.exit(1));
