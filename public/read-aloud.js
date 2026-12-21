@@ -12,7 +12,7 @@ var R=null; /* current reading: {btn, chunks, i, paused, token} */
 var ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 
 var css=document.createElement('style');
-css.textContent='.ra-box{margin:0 0 14px;padding:14px 16px;border-radius:20px;background:var(--card);border-left:4px solid var(--orange,#9f4c08)}'+
+css.textContent='.ra-box{margin:0 0 14px;padding:14px 16px;border-radius:20px;background:var(--card);border-left:4px solid var(--orange,#cd5a17)}'+
 '.ra-box b{display:block;font-size:15px}.ra-box .ra-sub{display:block;font-size:13px;margin:2px 0 10px;color:var(--mute)}'+
 '.ra-row{display:flex;gap:8px;flex-wrap:wrap}.ra-box .chip{background:var(--chip);border:0}.ra-box .chip.on{background:var(--btn);color:var(--btn-ink)}';
 css.textContent+='@keyframes readL{0%,100%{transform:rotate(10deg)}25%{transform:rotate(80deg)}50%{transform:rotate(30deg)}75%{transform:rotate(95deg)}}@keyframes readR{0%,100%{transform:rotate(-10deg)}25%{transform:rotate(-30deg)}50%{transform:rotate(-85deg)}75%{transform:rotate(-40deg)}}'+

@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portfolio - learnOVA</title>
-<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#22160b;color:#fff8f1;font-family:system-ui,sans-serif;line-height:1.55}
-.w{max-width:680px;margin:0 auto;padding:22px 18px 60px}h1{font-size:30px;margin:6px 0 2px;letter-spacing:-.5px}.m{color:#bfa58e}
-.c{background:#372413;border-radius:20px;padding:16px;margin:12px 0}.t{display:inline-block;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;background:#63340c;color:#fd8d33;margin:3px 4px 3px 0}
-.ok{background:#1f4a33;color:#6ee09a}a{color:#fd8d33}h2{font-size:18px;margin:26px 0 8px}</style></head><body><div class="w" id="app"><p class="m">Loading...</p></div>
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#161616;color:#f8f8f8;font-family:system-ui,sans-serif;line-height:1.55}
+.w{max-width:680px;margin:0 auto;padding:22px 18px 60px}h1{font-size:30px;margin:6px 0 2px;letter-spacing:-.5px}.m{color:#a6a6a6}
+.c{background:#252525;border-radius:20px;padding:16px;margin:12px 0}.t{display:inline-block;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;background:#9b4411;color:#e97022;margin:3px 4px 3px 0}
+.ok{background:#1f4a33;color:#6ee09a}a{color:#e97022}h2{font-size:18px;margin:26px 0 8px}</style></head><body><div class="w" id="app"><p class="m">Loading...</p></div>
 <script>
 var N={'1': 'Web Design Basics', '2': 'Python for Beginners', '3': 'Digital Marketing', '4': 'Freelancing 101', '5': 'Trading for Beginners', '6': 'AI Tools Essentials', '7': 'Smarter Bet Slips: Managing Risk', '11': 'Business Administration', '12': 'Cyber Security', '13': 'Excel for Work', '14': 'Graphic Design with Canva', '15': 'Selling Online', '16': 'Financial Literacy', '21': 'Master French', '22': 'Master Chinese', '23': 'Health & Wellbeing', '24': 'Electrical Fundamentals', '25': 'Plumbing Fundamentals', '27': 'Master Spanish', '8': 'Prompt Engineering', '9': 'Network Marketing', '10': 'Health and Safety', '17': 'Crypto for Beginners', '18': 'Content Creation', '19': 'Bug Fixing', '20': 'Affiliate Marketing', '26': 'Health & Pharmaceutical Science', '28': 'Psychology', '29': 'Political Science', '30': 'Data Science', '31': 'Agricultural Science', '32': 'Agribusiness', '33': 'Civil Engineering'};
 var app=document.getElementById('app');
@@ -14,8 +14,8 @@ fetch('/api/portfolio/public',{method:'POST',headers:{'Content-Type':'applicatio
   var AE=["\ud83e\udd8a","\ud83d\udc3c","\ud83e\udd81","\ud83d\udc2f","\ud83d\udc38","\ud83d\udc19","\ud83e\udd84","\ud83d\udc27","\ud83e\udd16","\ud83d\udc7e","\ud83d\ude80","\ud83c\udf1f","\ud83c\udfa8","\ud83c\udfa7","\ud83d\udcda","\u26bd"];
   var av=String(p.av||''),ad=null,mm;
   if(/^p:[a-f0-9]{24}$/.test(av)){ad=h('img',{src:'/f/'+av.slice(2),alt:'',style:'width:84px;height:84px;border-radius:50%;object-fit:cover;display:block'})}
-  else if((mm=/^e:(\d{1,2})$/.exec(av))&&+mm[1]>=16&&+mm[1]<21){ad=h('img',{src:'img/avatars/a'+(+mm[1]-15)+'-'+['curly','fade','afro','long','puffs'][+mm[1]-16]+'.svg',alt:'',style:'width:84px;height:84px;border-radius:50%;background:#372413;display:block'})}
-  else if((mm=/^e:(\d{1,2})$/.exec(av))&&AE[+mm[1]]){ad=h('div',{text:AE[+mm[1]],style:'width:84px;height:84px;border-radius:50%;background:#63340c;display:grid;place-items:center;font-size:42px'})}
+  else if((mm=/^e:(\d{1,2})$/.exec(av))&&+mm[1]>=16&&+mm[1]<21){ad=h('img',{src:'img/avatars/a'+(+mm[1]-15)+'-'+['curly','fade','afro','long','puffs'][+mm[1]-16]+'.svg',alt:'',style:'width:84px;height:84px;border-radius:50%;background:#252525;display:block'})}
+  else if((mm=/^e:(\d{1,2})$/.exec(av))&&AE[+mm[1]]){ad=h('div',{text:AE[+mm[1]],style:'width:84px;height:84px;border-radius:50%;background:#9b4411;display:grid;place-items:center;font-size:42px'})}
   if(ad)app.appendChild(ad);
   app.appendChild(h('h1',{text:p.name}));
   if(p.headline)app.appendChild(h('div',{class:'m',text:p.headline}));

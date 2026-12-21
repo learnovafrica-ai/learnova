@@ -11,7 +11,7 @@
   function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 
   /* ---------- tiny SVG toolkit, drawn in the style of a revision-guide figure ---------- */
-  var INK='#1d1d1d',GREY='#9a9a9a',TAGBG='#f3f3f3',CY='#fadfcd',CYS='#bdbdbd',GR='#8fd3a0',GRS='#4a9a62',YE='#fff44f',YES='#9a9a9a',RD='#d7192d',BL='#e67529';
+  var INK='#1d1d1d',GREY='#9a9a9a',TAGBG='#f3f3f3',CY='#e6e6e6',CYS='#bdbdbd',GR='#8fd3a0',GRS='#4a9a62',YE='#fff44f',YES='#9a9a9a',RD='#d7192d',BL='#d65e19';
   var FONT='font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif"';
   function lines(x,y,arr,o){
     o=o||{};var fs=o.fs||10,lh=o.lh||fs+3,a=o.a||'middle',c=o.c||INK,w=o.w||700;
@@ -41,7 +41,7 @@
   }
   function svg(w,h,body,label){
     var mk=function(id,c){return '<marker id="'+id+'" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+c+'"/></marker>'};
-    return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(label||'Diagram')+'" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto"><defs>'+mk('mg','#5fbf84')+mk('mr',RD)+mk('mb','#d66a1f')+mk('my','#e3b800')+mk('mk','#555')+'</defs><rect width="'+w+'" height="'+h+'" fill="#fff"/>'+body+'</svg>';
+    return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(label||'Diagram')+'" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto"><defs>'+mk('mg','#5fbf84')+mk('mr',RD)+mk('mb','#bc571b')+mk('my','#e3b800')+mk('mk','#555')+'</defs><rect width="'+w+'" height="'+h+'" fill="#fff"/>'+body+'</svg>';
   }
   window.TXK={lines:lines,box:box,circ:circ,burst:burst,tag:tag,arrow:arrow,stage:stage,svg:svg,C:{INK:INK,CY:CY,CYS:CYS,GR:GR,GRS:GRS,YE:YE,YES:YES,RD:RD,BL:BL,TAGBG:TAGBG}};
 
@@ -57,7 +57,7 @@
     b+=lines(266,118,['YOUR 4 QUICK CHECKS'],{fs:9.4});
     ['1  WHO SENT IT?','2  WHERE DOES THE LINK GO?','3  IS IT URGENT OR SCARY?','4  CAN I ASK ANOTHER WAY?'].forEach(function(t,i){b+=box(198,128+i*20,136,17,null,'#e9fbee','#6fb286',{rx:8})+lines(266,136.5+i*20,[t],{fs:7.7,w:700})});
     b+=arrow('M142 178 L186 168',"#5fbf84",{m:'g',w:5});
-    b+=box(196,252,92,38,['DELETE AND','REPORT IT'],'#fcd7bd',BL,{fs:8.8});
+    b+=box(196,252,92,38,['DELETE AND','REPORT IT'],'#dfdfdf',BL,{fs:8.8});
     b+=arrow('M266 218 L250 248','#5fbf84',{m:'g',w:5});
     b+=circ(318,262,26,['DETAILS','STOLEN'],RD,'#8c0f1c',{c:'#fff',fs:8.2});
     b+=arrow('M128 204 C130 334, 240 336, 296 285',RD,{m:'r',w:3.4,dash:'7 5'});
@@ -79,7 +79,7 @@
     b+=arrow('M110 262 L74 292','#5fbf84',{m:'g',w:4});
     b+=arrow('M180 262 L180 292',GREY,{m:'k',w:4});
     b+=arrow('M250 262 L286 292',RD,{m:'r',w:4});
-    b+=box(18,294,106,44,['POSITIVE','SAVE THE REST'],'#fcd7bd',BL,{fs:8.8});
+    b+=box(18,294,106,44,['POSITIVE','SAVE THE REST'],'#dfdfdf',BL,{fs:8.8});
     b+=box(132,294,96,44,['ZERO','BREAK EVEN'],'#eee',GREY,{fs:8.8});
     b+=box(236,294,106,44,['NEGATIVE','DEBT RISK'],'#ffd9d9',RD,{fs:8.8});
     return svg(360,350,b,'Cash flow: money in, money out, and the three possible results');
@@ -94,7 +94,7 @@
       b+=box(14,top+r*rh,26,rh,[String(r+1)],'#e5e5e5','#999',{fs:8.6,rx:0,sw:.8});
       for(var c=0;c<4;c++){
         var t=data[r][c],fill='#fff',txt=t?[t]:null;
-        if(r===0)fill='#fbf1ea';
+        if(r===0)fill='#f2f2f2';
         if(c===3&&r>0){fill=r===1?YE:'#d4f5e0';txt=['=B'+(r+1)+'*C'+(r+1)]}
         b+=box(cols[c],top+r*rh,cw,rh,txt,fill,r===1&&c===3?'#444':'#aaa',{fs:r===0?8.6:9,rx:0,sw:r===1&&c===3?2:.8,w:r===0?800:600});
       }
@@ -103,16 +103,16 @@
     b+=arrow('M'+(cols[3]+cw-1)+' '+(top+rh+6)+' L'+(cols[3]+cw-1)+' '+(top+5*rh-2),'#5fbf84',{m:'g',w:4});
     b+=tag(40,238,104,['FORMULA CELL'],[cols[3]+8,top+rh+rh/2],{from:[144,246]});
     b+=tag(224,238,118,['FILL HANDLE:','DRAG IT DOWN'],[cols[3]+cw-1,top+rh+4],{from:[283,238]});
-    b+=lines(180,292,['EACH COPY SHIFTS ONE ROW'],{fs:8.6,c:'#cc620a'});
-    ['B2*C2','B3*C3','B4*C4','B5*C5'].forEach(function(t,i){b+=box(16+i*86,304,68,24,[t],'#fcd7bd',BL,{fs:8.6})+(i<3?arrow('M'+(86+i*86)+' 316 L'+(100+i*86)+' 316','#d66a1f',{m:'b',w:3}):'')});
+    b+=lines(180,292,['EACH COPY SHIFTS ONE ROW'],{fs:8.6,c:'#ab4e11'});
+    ['B2*C2','B3*C3','B4*C4','B5*C5'].forEach(function(t,i){b+=box(16+i*86,304,68,24,[t],'#dfdfdf',BL,{fs:8.6})+(i<3?arrow('M'+(86+i*86)+' 316 L'+(100+i*86)+' 316','#bc571b',{m:'b',w:3}):'')});
     b+=tag(60,342,240,['TO STOP A REFERENCE MOVING, LOCK IT: $B$2'],null,{fill:'#ffe3e3',stroke:RD});
     return svg(360,372,b,'Copying a formula down a column: relative references shift one row each time');
   };
 
   /* ---------- the guide text under the figure ---------- */
   var CSS='.tx{margin:0 0 12px}.tx-fig{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff}.tx-cap{font-size:12px;color:var(--mute);margin:6px 4px 10px}'
-   +'.tx-card{background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 10px;border-left:4px solid #cc620a}.tx-card h4{margin:0 0 8px;font-size:15px}'
-   +'.tx-row{margin:0 0 9px;font-size:14px;line-height:1.5}.tx-row:last-child{margin-bottom:0}.tx-k{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#cc620a;border-radius:999px;padding:2px 9px;margin-bottom:3px}'
+   +'.tx-card{background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 10px;border-left:4px solid #ab4e11}.tx-card h4{margin:0 0 8px;font-size:15px}'
+   +'.tx-row{margin:0 0 9px;font-size:14px;line-height:1.5}.tx-row:last-child{margin-bottom:0}.tx-k{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#ab4e11;border-radius:999px;padding:2px 9px;margin-bottom:3px}'
    +'.tx-row ul,.tx-row ol{margin:3px 0 0;padding-left:20px}.tx-row li{margin:2px 0}'
    +'.tx-ex{display:flex;gap:10px;margin:0 0 10px;font-size:14px;line-height:1.45}.tx-ex:last-child{margin-bottom:0}.tx-n{flex:none;width:24px;height:24px;border-radius:50%;background:#f59e0b;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;margin-top:1px}.tx-ex b{display:block}'
    +'.tx-in{margin:10px 0 8px;padding-top:10px;border-top:1px solid var(--line)}.tx-in>b{display:block;margin-bottom:6px}.tx-in .tx-ex{font-size:13.5px;margin-bottom:8px}.tx-in .tx-n{width:22px;height:22px;font-size:12px}.tx-risk .tx-k{background:#d7192d}.tx-use .tx-k{background:#17a34a}.tx-ex-card{border-left-color:#f59e0b}';

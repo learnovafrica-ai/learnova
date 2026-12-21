@@ -3,7 +3,7 @@
    LIBPDF.blob(item) -> Blob, LIBPDF.pal(cat) -> [bright, dark] */
 (function(){
 var W=419.53,H=595.28,MX=42,TOP=58,BOT=58,
-PAL={'Folktale':['#f59e0b','#7c2d12'],'Mystery':['#f8c281','#4b371b'],'Sci-fi':['#ee7222','#20160b'],'Comedy':['#f472b6','#9a3412'],'Inspiring':['#34d399','#064e3b'],'Fantasy':['#c084fc','#3b0764'],'Moral tale':['#f87171','#7c2d12'],'Adventure':['#faa960','#7c2d12'],'Money':['#4ade80','#14532d'],'Learning':['#f88a38','#8a561e'],'Fiction':['#b8a594','#3b2c1e']};
+PAL={'Folktale':['#f59e0b','#7c2d12'],'Mystery':['#f5b684','#333333'],'Sci-fi':['#da5d16','#161616'],'Comedy':['#f472b6','#9a3412'],'Inspiring':['#34d399','#064e3b'],'Fantasy':['#c084fc','#3b0764'],'Moral tale':['#f87171','#7c2d12'],'Adventure':['#ed8844','#7c2d12'],'Money':['#4ade80','#14532d'],'Learning':['#e96e22','#ce5a17'],'Fiction':['#a6a6a6','#2c2c2c']};
 /* Times widths (per 1000) for characters 32..126 */
 var TR=[250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541],
 TB=[250,333,555,500,500,1000,833,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,930,722,667,722,722,667,611,778,778,389,500,778,667,944,722,778,611,778,722,556,667,722,722,1000,722,722,667,333,278,333,581,500,333,500,556,444,556,444,333,500,556,278,333,556,278,833,556,500,556,556,444,389,333,556,500,722,500,500,444,394,220,394,520],
@@ -28,7 +28,7 @@ function cl(s){return LNPDF.clean(s)}
 function chT(t){return String(t||'').replace(/^Chapter\s+\d+\s*[:.\-\u2013\u2014]\s*/i,'')}
 
 function build(item){
-  var pal=PAL[item.cat]||['#f88a38','#8a561e'],c0=pal[0],c1=pal[1],isB=item.kind==='book',title=cl(item.t),h=hash(item.id+item.t),
+  var pal=PAL[item.cat]||['#e96e22','#ce5a17'],c0=pal[0],c1=pal[1],isB=item.kind==='book',title=cl(item.t),h=hash(item.id+item.t),
       pages=[],pg=null,y=0,hasFoot=[],NOTE='';
   function add(foot){pg=[];pages.push(pg);hasFoot.push(foot!==false);y=H-TOP}
   function fill(c){pg.push(rgb(c)+' rg')}
@@ -38,11 +38,11 @@ function build(item){
     pg.push(n2(cx+r)+' '+n2(cy)+' m '+n2(cx+r)+' '+n2(cy+k)+' '+n2(cx+k)+' '+n2(cy+r)+' '+n2(cx)+' '+n2(cy+r)+' c '+n2(cx-k)+' '+n2(cy+r)+' '+n2(cx-r)+' '+n2(cy+k)+' '+n2(cx-r)+' '+n2(cy)+' c '+n2(cx-r)+' '+n2(cy-k)+' '+n2(cx-k)+' '+n2(cy-r)+' '+n2(cx)+' '+n2(cy-r)+' c '+n2(cx+k)+' '+n2(cy-r)+' '+n2(cx+r)+' '+n2(cy-k)+' '+n2(cx+r)+' '+n2(cy)+' c f Q')}
   function poly(pts,c,a){pg.push('q');if(a)alpha(a);fill(c);pts.forEach(function(p,i){pg.push(n2(p[0])+' '+n2(p[1])+(i?' l':' m'))});pg.push('h f Q')}
   function rrect(x,yy,w,hh,c){var r=hh/2;rect(x+r,yy,w-hh,hh,c);circle(x+r,yy+r,r,c);circle(x+w-r,yy+r,r,c)}
-  function text(x,yy,s,size,f,c,sp){pg.push('BT /'+FONT[f][0]+' '+n2(size)+' Tf '+rgb(c||'#33261b')+' rg '+(sp?n2(sp)+' Tc ':'')+n2(x)+' '+n2(yy)+' Td '+LNPDF.hex(s)+' Tj '+(sp?'0 Tc ':'')+'ET')}
+  function text(x,yy,s,size,f,c,sp){pg.push('BT /'+FONT[f][0]+' '+n2(size)+' Tf '+rgb(c||'#272727')+' rg '+(sp?n2(sp)+' Tc ':'')+n2(x)+' '+n2(yy)+' Td '+LNPDF.hex(s)+' Tj '+(sp?'0 Tc ':'')+'ET')}
   function textC(cx,yy,s,size,f,c,sp){text(cx-tw(s,size,f,sp)/2+(sp?sp/2:0),yy,s,size,f,c,sp)}
   function need(hh){if(y-hh<BOT)add()}
   function para(s,o){o=o||{};var size=o.size||12,lead=size*1.52,f=o.f||'r',L=wrap(cl(s),size,f,W-2*MX-(o.ind||0));
-    L.forEach(function(l,i){need(lead);text(MX+(o.ind||0),y-size,l,size,f,o.c||'#33271d');y-=lead});y-=(o.gap==null?size*.7:o.gap)}
+    L.forEach(function(l,i){need(lead);text(MX+(o.ind||0),y-size,l,size,f,o.c||'#282828');y-=lead});y-=(o.gap==null?size*.7:o.gap)}
 
   /* ---------- cover: vector shapes and type only ---------- */
   add(false);
@@ -68,14 +68,14 @@ function build(item){
   function opener(num,head,sub){
     add();y=H-TOP-8;
     if(num){text(MX,y-44,num,46,'b',c0);y-=62}
-    var f=wrap(cl(head),24,'b',W-2*MX);f.forEach(function(l){text(MX,y-22,l,24,'b','#2e1f12');y-=29});
+    var f=wrap(cl(head),24,'b',W-2*MX);f.forEach(function(l){text(MX,y-22,l,24,'b','#202020');y-=29});
     y-=4;rect(MX,y-4,46,3.5,c0);y-=24;
-    if(sub){para(sub,{size:11,f:'h',c:'#89796b',gap:14})}}
+    if(sub){para(sub,{size:11,f:'h',c:'#7a7a7a',gap:14})}}
   if(!isB){
     add();y=H-TOP-8;
-    var hh=wrap(title,26,'b',W-2*MX);hh.forEach(function(l){text(MX,y-24,l,26,'b','#2e1f12');y-=31});
+    var hh=wrap(title,26,'b',W-2*MX);hh.forEach(function(l){text(MX,y-24,l,26,'b','#202020');y-=31});
     y-=2;rect(MX,y-4,46,3.5,c0);y-=22;
-    para((item.cat||'Story')+'  ·  '+(item.mins||5)+' min read',{size:10,f:'h',c:'#89796b',gap:18});
+    para((item.cat||'Story')+'  ·  '+(item.mins||5)+' min read',{size:10,f:'h',c:'#7a7a7a',gap:18});
     (item.body||[]).forEach(function(t){para(t)});
   }else{
     var tocPage=null;add();tocPage=pg;var tocFoot=pages.length-1;
@@ -83,16 +83,16 @@ function build(item){
     (item.chapters||[]).forEach(function(ch,i){opener(('0'+(i+1)).slice(-2),chT(ch.t),i===0?'':'');starts.push(pages.length);(ch.body||[]).forEach(function(t){para(t)})});
     /* contents page, written last so it knows where each chapter starts */
     var keep=pg,keepY=y;pg=tocPage;y=H-TOP-8;
-    text(MX,y-26,'Contents',26,'b','#2e1f12');y-=40;rect(MX,y,46,3.5,c0);y-=30;
+    text(MX,y-26,'Contents',26,'b','#202020');y-=40;rect(MX,y,46,3.5,c0);y-=30;
     (item.chapters||[]).forEach(function(ch,i){
       var num=('0'+(i+1)).slice(-2),t=cl(chT(ch.t)),pn=String(starts[i]),room=W-2*MX-58-tw(pn,12,'h'),lines=wrap(t,13.5,'r',room);
-      text(MX,y-13,num,13,'h',c0);lines.forEach(function(l,k){text(MX+34,y-13-k*17,l,13.5,'r','#33271d')});
-      text(W-MX-tw(pn,12,'h'),y-13,pn,12,'h','#89796b');y-=lines.length*17+16;
-      rect(MX+34,y+6,W-2*MX-34,.6,'#ece3db')});
+      text(MX,y-13,num,13,'h',c0);lines.forEach(function(l,k){text(MX+34,y-13-k*17,l,13.5,'r','#282828')});
+      text(W-MX-tw(pn,12,'h'),y-13,pn,12,'h','#7a7a7a');y-=lines.length*17+16;
+      rect(MX+34,y+6,W-2*MX-34,.6,'#e6e6e6')});
     pg=keep;y=keepY;
   }
   /* closing flourish */
-  need(90);y-=26;rect(W/2-24,y,48,2,c0);textC(W/2,y-24,'THE END',10,'h','#89796b',3);textC(W/2,y-42,'learnOVA Library',10,'h','#b6a79a',.6);
+  need(90);y-=26;rect(W/2-24,y,48,2,c0);textC(W/2,y-24,'THE END',10,'h','#7a7a7a',3);textC(W/2,y-42,'learnOVA Library',10,'h','#a8a8a8',.6);
 
   /* ---------- assemble ---------- */
   var total=pages.length,out=[],offs=[],n=0,len=0;
@@ -113,9 +113,9 @@ function build(item){
   for(var p=0;p<total;p++){
     var c=pages[p].slice();
     if(hasFoot[p]){var num=String(p+1);
-      c.push('BT /F3 8 Tf '+rgb('#a7988a')+' rg 1.4 Tc '+n2(W/2-tw(num,8,'h',1.4)/2)+' 32 Td '+LNPDF.hex(num)+' Tj 0 Tc ET');
-      c.push('BT /F1 8.5 Tf '+rgb('#a7988a')+' rg '+n2(MX)+' 32 Td '+LNPDF.hex(title.length>46?title.slice(0,44)+'...':title)+' Tj ET');
-      c.push(rgb('#efe9e3')+' rg '+n2(MX)+' 46 '+n2(W-2*MX)+' .7 re f')}
+      c.push('BT /F3 8 Tf '+rgb('#989898')+' rg 1.4 Tc '+n2(W/2-tw(num,8,'h',1.4)/2)+' 32 Td '+LNPDF.hex(num)+' Tj 0 Tc ET');
+      c.push('BT /F1 8.5 Tf '+rgb('#989898')+' rg '+n2(MX)+' 32 Td '+LNPDF.hex(title.length>46?title.slice(0,44)+'...':title)+' Tj ET');
+      c.push(rgb('#ececec')+' rg '+n2(MX)+' 46 '+n2(W-2*MX)+' .7 re f')}
     var body=c.join('\n');
     obj('<< /Length '+body.length+' >>\nstream\n'+body+'\nendstream');
     obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+n2(W)+' '+n2(H)+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> /ExtGState << /G1 6 0 R /G2 7 0 R /G3 8 0 R /G4 8 0 R >> >> /Contents '+(10+p*2)+' 0 R >>');
@@ -126,5 +126,5 @@ function build(item){
   var s=out.join(''),a=new Uint8Array(s.length);for(var q=0;q<s.length;q++)a[q]=s.charCodeAt(q)&255;
   return {blob:new Blob([a],{type:'application/pdf'}),pages:total}
 }
-window.LIBPDF={build:build,pal:function(c){return PAL[c]||['#f88a38','#8a561e']}};
+window.LIBPDF={build:build,pal:function(c){return PAL[c]||['#e96e22','#ce5a17']}};
 })();

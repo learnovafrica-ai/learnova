@@ -2,10 +2,10 @@
    Loaded after the main script in index.html. It adds helpers that index.html calls while drawing Community and Work
    (avh, vnoteHtml, pdfHtml, cmBoardPost, cmAfterPaint) and listens for the buttons it draws itself. */
 (function () {
-  var AVP = [['\uD83E\uDD8A', '#ff9f43', '#ee5a24'], ['\uD83D\uDC3C', '#af9e8e', '#68594a'], ['\uD83E\uDD81', '#f6c244', '#d9822b'], ['\uD83D\uDC2F', '#ffb347', '#e0662f'],
-    ['\uD83D\uDC38', '#7bd88f', '#2f9e5b'], ['\uD83D\uDC19', '#c77dff', '#7b2cbf'], ['\uD83E\uDD84', '#ff8fd1', '#9b5de5'], ['\uD83D\uDC27', '#f5a056', '#b0621c'],
-    ['\uD83E\uDD16', '#fd8d33', '#cc620a'], ['\uD83D\uDC7E', '#9d7bff', '#bd883b'], ['\uD83D\uDE80', '#ff6b6b', '#c0392b'], ['\uD83C\uDF1F', '#ffd25a', '#f08c00'],
-    ['\uD83C\uDFA8', '#ff7eb3', '#e0457b'], ['\uD83C\uDFA7', '#3ddc97', '#0e8f68'], ['\uD83D\uDCDA', '#f2994a', '#b85c00'], ['\u26BD', '#6fcf97', '#27774f'],['','#f4d8b5','#c98f5a','a1-curly'],['','#ece2d9','#b8a08a','a2-fade'],['','#ffe08a','#e0a526','a3-afro'],['','#e8d5f2','#a67ac7','a4-long'],['','#ffd0dc','#e5698f','a5-puffs']];
+  var AVP = [['\uD83E\uDD8A', '#ff9f43', '#ee5a24'], ['\uD83D\uDC3C', '#9e9e9e', '#595959'], ['\uD83E\uDD81', '#f6c244', '#d9822b'], ['\uD83D\uDC2F', '#ffb347', '#e0662f'],
+    ['\uD83D\uDC38', '#7bd88f', '#2f9e5b'], ['\uD83D\uDC19', '#c77dff', '#7b2cbf'], ['\uD83E\uDD84', '#ff8fd1', '#9b5de5'], ['\uD83D\uDC27', '#eb7f38', '#9b4d19'],
+    ['\uD83E\uDD16', '#e97022', '#ab4e11'], ['\uD83D\uDC7E', '#9d7bff', '#a66934'], ['\uD83D\uDE80', '#ff6b6b', '#c0392b'], ['\uD83C\uDF1F', '#ffd25a', '#f08c00'],
+    ['\uD83C\uDFA8', '#ff7eb3', '#e0457b'], ['\uD83C\uDFA7', '#3ddc97', '#0e8f68'], ['\uD83D\uDCDA', '#f2994a', '#b85c00'], ['\u26BD', '#6fcf97', '#27774f'],['','#f4d8b5','#c98f5a','a1-curly'],['','#e5e5e5','#a1a1a1','a2-fade'],['','#ffe08a','#e0a526','a3-afro'],['','#e8d5f2','#a67ac7','a4-long'],['','#ffd0dc','#e5698f','a5-puffs']];
   var MYAV = '';
 
   function e(s) { return typeof esc2 === 'function' ? esc2(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

@@ -27,10 +27,10 @@
       '<defs>' +
       '<linearGradient id="@shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset=".42" stop-color="#ffa51c"/><stop offset="1" stop-color="#ee7a00"/></linearGradient>' +
       '<linearGradient id="@bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a84c00"/><stop offset="1" stop-color="#d9720a"/></linearGradient>' +
-      '<radialGradient id="@screen" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#573b1d"/><stop offset=".65" stop-color="#301e0a"/><stop offset="1" stop-color="#1a1004"/></radialGradient>' +
-      '<linearGradient id="@black" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3b42"/><stop offset=".5" stop-color="#1a1714"/><stop offset="1" stop-color="#080705"/></linearGradient>' +
-      '<linearGradient id="@metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eae6e3"/><stop offset=".5" stop-color="#a3a8b1"/><stop offset="1" stop-color="#6c717b"/></linearGradient>' +
-      '<linearGradient id="@silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f0ee"/><stop offset="1" stop-color="#8b909a"/></linearGradient>' +
+      '<radialGradient id="@screen" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".65" stop-color="#1d1d1d"/><stop offset="1" stop-color="#0f0f0f"/></radialGradient>' +
+      '<linearGradient id="@black" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3b42"/><stop offset=".5" stop-color="#171717"/><stop offset="1" stop-color="#060606"/></linearGradient>' +
+      '<linearGradient id="@metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e9e9"/><stop offset=".5" stop-color="#a3a8b1"/><stop offset="1" stop-color="#6c717b"/></linearGradient>' +
+      '<linearGradient id="@silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f3f3"/><stop offset="1" stop-color="#8b909a"/></linearGradient>' +
       '<radialGradient id="@yellow" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6a8"/><stop offset=".5" stop-color="#ffd51f"/><stop offset="1" stop-color="#d99a00"/></radialGradient>' +
       '<filter id="@glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4.5"/></filter>' +
       '</defs>' +
@@ -54,7 +54,7 @@
 
       // head: antenna and ear cups tilt with it
       '<g class="ova-head">' +
-      '<rect x="98" y="16" width="4" height="26" fill="#201d1a"/>' +
+      '<rect x="98" y="16" width="4" height="26" fill="#1d1d1d"/>' +
       '<rect x="84" y="31" width="32" height="12" rx="6" fill="url(#@black)"/>' +
       '<circle class="ova-ball" cx="100" cy="13" r="10" fill="url(#@yellow)"/>' +
       '<ellipse cx="96.5" cy="9.5" rx="3.5" ry="2.5" fill="#fff" opacity=".6"/>' +
@@ -73,13 +73,13 @@
       '<path d="M56 64Q66 58 84 58" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none" stroke-linecap="round"/>' +
       '<g class="ova-eyes">' +
       '<g class="eye-o">' +
-      '<circle cx="77" cy="82" r="17" fill="#ffa23d" opacity=".75" filter="url(#@glow)"/><circle cx="123" cy="82" r="17" fill="#ffa23d" opacity=".75" filter="url(#@glow)"/>' +
+      '<circle cx="77" cy="82" r="17" fill="#ea7d2c" opacity=".75" filter="url(#@glow)"/><circle cx="123" cy="82" r="17" fill="#ea7d2c" opacity=".75" filter="url(#@glow)"/>' +
       '<circle cx="77" cy="82" r="11.5" fill="#fff"/><circle cx="123" cy="82" r="11.5" fill="#fff"/>' +
       '</g>' +
       '<g class="eye-h" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"><path d="M65 87Q77 72 89 87"/><path d="M111 87Q123 72 135 87"/></g>' +
-      '<g class="eye-z" fill="none" stroke="#ffd19f" stroke-width="4.5" stroke-linecap="round"><path d="M66 85h22"/><path d="M112 85h22"/></g>' +
+      '<g class="eye-z" fill="none" stroke="#f8c9a6" stroke-width="4.5" stroke-linecap="round"><path d="M66 85h22"/><path d="M112 85h22"/></g>' +
       '</g>' +
-      '<rect class="ova-mouth" x="90" y="98" width="20" height="4.5" rx="2.25" fill="#ffcf9f"/>' +
+      '<rect class="ova-mouth" x="90" y="98" width="20" height="4.5" rx="2.25" fill="#f8c8a6"/>' +
       '</g>' +
 
       '</g>' +   // head

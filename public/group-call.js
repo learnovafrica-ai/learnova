@@ -13,7 +13,7 @@
     if (!C) { if (b) b.remove(); return; }
     if (!b) {
       b = document.createElement('div'); b.id = 'gcall';
-      b.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;background:#5c300b;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-size:13px';
+      b.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;background:#944110;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-size:13px';
       b.innerHTML = '<div style="flex:1;min-width:0" id="gcwho"></div><button class="mini" data-gc="play" hidden>Hear</button><button class="mini" data-gc="mute"></button><button class="mini" data-gc="leave">Leave</button>';
       document.body.appendChild(b);
       b.onclick = function (e) {

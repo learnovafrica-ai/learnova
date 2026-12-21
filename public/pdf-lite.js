@@ -51,29 +51,29 @@ function doc(opt){
   var pages=[],pg=null,y=0;
   function newPage(){pg=[];pages.push(pg);y=H-M;}
   function need(h){if(!pg||y-h<BOTTOM)newPage()}
-  function text(x,yy,s,size,bold,color){pg.push('BT /'+(bold?'F2':'F1')+' '+f2(size)+' Tf '+rgb(color||'#33261b')+' rg '+f2(x)+' '+f2(yy)+' Td '+hex(s)+' Tj ET')}
+  function text(x,yy,s,size,bold,color){pg.push('BT /'+(bold?'F2':'F1')+' '+f2(size)+' Tf '+rgb(color||'#272727')+' rg '+f2(x)+' '+f2(yy)+' Td '+hex(s)+' Tj ET')}
   function rect(x,yy,w,h,color){pg.push(rgb(color)+' rg '+f2(x)+' '+f2(yy)+' '+f2(w)+' '+f2(h)+' re f')}
   var d={
     pageCount:function(){return pages.length},
     /* coloured title band at the top of the first page */
     band:function(brand,title,sub,color){
-      need(0);var h=104;rect(0,H-h,W,h,color||'#cc620a');
-      text(M,H-34,clean(brand),12,true,'#ffe5cf');
+      need(0);var h=104;rect(0,H-h,W,h,color||'#ab4e11');
+      text(M,H-34,clean(brand),12,true,'#eaeaea');
       var lines=wrap(clean(title),22,true,W-2*M);
       lines.slice(0,2).forEach(function(l,i){text(M,H-62-i*26,l,22,true,'#ffffff')});
       var off=lines.length>1?26:0;
-      text(M,H-84-off+(off?-4:0),clean(sub),10.5,false,'#fff2e6');
+      text(M,H-84-off+(off?-4:0),clean(sub),10.5,false,'#f2f2f2');
       y=H-h-(off?26:20)-8;
     },
-    h2:function(s){need(40);y-=10;text(M,y-13,clean(s),14,true,'#a3500a');y-=18;pg.push(rgb('#f5e1cf')+' rg '+M+' '+f2(y-2)+' '+f2(W-2*M)+' 1.2 re f');y-=12},
-    h3:function(s){var ls=wrap(clean(s),12,true,W-2*M);need(ls.length*16+10+46);y-=4;ls.forEach(function(l){text(M,y-12,l,12,true,'#2e1f12');y-=16});y-=2},
+    h2:function(s){need(40);y-=10;text(M,y-13,clean(s),14,true,'#d35c17');y-=18;pg.push(rgb('#e5e5e5')+' rg '+M+' '+f2(y-2)+' '+f2(W-2*M)+' 1.2 re f');y-=12},
+    h3:function(s){var ls=wrap(clean(s),12,true,W-2*M);need(ls.length*16+10+46);y-=4;ls.forEach(function(l){text(M,y-12,l,12,true,'#202020');y-=16});y-=2},
     p:function(s,o){o=o||{};var size=o.size||10.5,ind=o.indent||0,lead=size*1.45,ls=wrap(clean(s),size,!!o.bold,W-2*M-ind);
       ls.forEach(function(l){need(lead);text(M+ind,y-size,l,size,!!o.bold,o.color);y-=lead});y-=(o.gap==null?4:o.gap)},
     bullet:function(s,o){o=o||{};var size=o.size||10.5,lead=size*1.45,ind=14,ls=wrap(clean(s),size,false,W-2*M-ind-4);
-      ls.forEach(function(l,i){need(lead);if(i===0)rect(M+3,y-size*0.72,3.2,3.2,'#cc620a');text(M+ind,y-size,l,size,false,o.color);y-=lead});y-=3},
+      ls.forEach(function(l,i){need(lead);if(i===0)rect(M+3,y-size*0.72,3.2,3.2,'#ab4e11');text(M+ind,y-size,l,size,false,o.color);y-=lead});y-=3},
     /* shaded box with a coloured left edge; lines are wrapped first so the box fits the text */
     note:function(label,s,o){o=o||{};var size=10.5,lead=size*1.45,pad=9,inner=W-2*M-2*pad-4,ls=wrap(clean(s),size,false,inner),
-      hh=ls.length*lead+pad*2+(label?15:0),color=o.color||'#cc620a',bg=o.bg||'#fdf5ee';
+      hh=ls.length*lead+pad*2+(label?15:0),color=o.color||'#ab4e11',bg=o.bg||'#f6f6f6';
       if(hh>H-M-BOTTOM-20){ls=ls.slice(0,Math.floor((H-M-BOTTOM-60)/lead));hh=ls.length*lead+pad*2+(label?15:0)}
       need(hh+6);rect(M,y-hh,W-2*M,hh,bg);rect(M,y-hh,3.5,hh,color);
       var ty=y-pad;if(label){text(M+pad+4,ty-10,clean(label),9.5,true,color);ty-=15}
@@ -95,9 +95,9 @@ function doc(opt){
       for(var p=0;p<total;p++){
         var foot=[];
         var left=clean(opt.footer||'learnOVA'),right='Page '+(p+1)+' of '+total;
-        foot.push(rgb('#e5dcd5')+' rg '+M+' 44 '+f2(W-2*M)+' 0.8 re f');
-        foot.push('BT /F1 8.5 Tf '+rgb('#89796b')+' rg '+M+' 31 Td '+hex(left)+' Tj ET');
-        foot.push('BT /F1 8.5 Tf '+rgb('#89796b')+' rg '+f2(W-M-tw(right,8.5,false))+' 31 Td '+hex(right)+' Tj ET');
+        foot.push(rgb('#e0e0e0')+' rg '+M+' 44 '+f2(W-2*M)+' 0.8 re f');
+        foot.push('BT /F1 8.5 Tf '+rgb('#7a7a7a')+' rg '+M+' 31 Td '+hex(left)+' Tj ET');
+        foot.push('BT /F1 8.5 Tf '+rgb('#7a7a7a')+' rg '+f2(W-M-tw(right,8.5,false))+' 31 Td '+hex(right)+' Tj ET');
         var content=pages[p].concat(foot).join('\n');
         var cid=obj('<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream');
         obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+f2(W)+' '+f2(H)+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+cid+' 0 R >>');
