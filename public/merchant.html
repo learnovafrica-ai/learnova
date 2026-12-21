@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>learnOVA Merchant</title>
-<style>:root{--card:#132337;--mute:#8ea6bf;--amber:#0a78cc;--orange:#33aefd;color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;background:#0b1622;color:#f1f7ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:680px;margin:0 auto}
+<style>:root{--card:#372413;--mute:#bfa58e;--amber:#cc620a;--orange:#fd8d33;color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#22160b;color:#fff8f1;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:680px;margin:0 auto}
 h1{font-size:24px;margin:8px 0 14px}h2{font-size:18px;margin:22px 0 8px}.mute{color:var(--mute);font-size:13px}.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
-input,textarea{width:100%;background:#1b3049;border:0;border-radius:12px;color:#fff;font:inherit;padding:12px;margin:6px 0}
-button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 16px;cursor:pointer;background:#1b3049;color:#f1f7ff}button.pri{background:var(--amber);color:#fff}button.ok{background:#2f7a4f;color:#fff}button.no{background:#8a3a2a;color:#fff}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:#0c3a63;color:var(--orange)}
+input,textarea{width:100%;background:#49311b;border:0;border-radius:12px;color:#fff;font:inherit;padding:12px;margin:6px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 16px;cursor:pointer;background:#49311b;color:#fff8f1}button.pri{background:var(--amber);color:#fff}button.ok{background:#2f7a4f;color:#fff}button.no{background:#8a3a2a;color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:#63340c;color:var(--orange)}
 </style></head><body><h1>learnOVA Merchant</h1><div id="app"></div>
 <script>
 var tok=localStorage.getItem('ln_merchant_token'),app=document.getElementById('app');
@@ -24,7 +24,7 @@ function drawLessons(d){
   app.appendChild(h('h2',{text:'Teacher lesson payments'}));
   app.appendChild(h('p',{class:'mute',text:'Learners pay you $1 for an OVA Teacher lesson. This is separate from the wallet: confirm only when the money is in your account. The lesson is made after you confirm.'}));
   var ls=d.lessons||[],wait=ls.filter(function(x){return x.status==='submitted'}).length;
-  if(wait)app.appendChild(h('div',{class:'card',style:'border:2px solid #33aefd'},[h('b',{text:wait+(wait===1?' lesson payment is':' lesson payments are')+' waiting for you'}),h('div',{class:'mute',text:'Check your account, then press I received the money.'})]));
+  if(wait)app.appendChild(h('div',{class:'card',style:'border:2px solid #fd8d33'},[h('b',{text:wait+(wait===1?' lesson payment is':' lesson payments are')+' waiting for you'}),h('div',{class:'mute',text:'Check your account, then press I received the money.'})]));
   var ltxt={awaiting:'Learner has not paid yet',submitted:'Learner says they paid. Check your account',confirmed:'Confirmed',taught:'Confirmed and taught',rejected:'Rejected'};
   ls.sort(function(a,b){return (a.status==='submitted'?0:1)-(b.status==='submitted'?0:1)||b.at-a.at}).forEach(function(x){
     function dec(st){api('/api/merchant/lesson',{code:x.code,status:st}).then(load).catch(function(e){alert(e.message)})}

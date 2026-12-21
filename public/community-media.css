@@ -11,10 +11,10 @@
 @media(max-width:420px){.cm-avgrid{grid-template-columns:repeat(4,1fr)}}
 .cm-avopt{aspect-ratio:1;border:2px solid transparent;border-radius:50%;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;min-width:44px;min-height:44px}
 .cm-avopt.on{border-color:#fff;box-shadow:0 0 0 2px var(--orange)}
-.cm-avopt:focus-visible,.vplay:focus-visible{outline:3px solid #33aefd;outline-offset:2px}
+.cm-avopt:focus-visible,.vplay:focus-visible{outline:3px solid #fd8d33;outline-offset:2px}
 .cin2 .cm-mic{padding:0 14px;font-size:18px;background:var(--c3);color:inherit}
 .cm-vnote{display:flex;align-items:center;gap:10px;min-width:190px}
-.vplay{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#33aefd;color:#06223d;display:grid;place-items:center;cursor:pointer;padding:0}
+.vplay{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#fd8d33;color:#3d2006;display:grid;place-items:center;cursor:pointer;padding:0}
 .vplay svg{width:18px;height:18px;fill:currentColor}
 .vplay.busy{opacity:.6}
 .bub.me .vplay{background:#fff;color:var(--amber)}

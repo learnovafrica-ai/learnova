@@ -10,7 +10,7 @@
   function pick(arr,start,n){var out=[];for(var k=0;k<n&&k<arr.length;k++)out.push(arr[(start+k)%arr.length]);return out}
   function sentences(t){return String(t||'').replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean)}
   function clip(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/[\s,;:]+\S*$/,'')+'...':t}
-  var BOX='background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 12px;border-left:4px solid #0a78cc';
+  var BOX='background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 12px;border-left:4px solid #cc620a';
 
   /* Full career panel: only for the last topic of a level / free course. */
   function panel(id,lv,li){

@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v105';
+var VERSION = 'learnova-v107';
 var SHELL = [
   '/',
   '/index.html','/home-learn.js',
@@ -44,7 +44,7 @@ var SHELL = [
   '/game-bank.json',
   '/manifest.webmanifest',
   '/topic-images.json',
-  '/img/icon.png'
+  '/img/icon.png','/img/logo-full.jpg','/img/logo-white.png','/img/logo-blue.png'
 ];
 
 self.addEventListener('install', function (e) {
