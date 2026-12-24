@@ -4,7 +4,7 @@ module.exports=[
   "id": 104,
   "t": "IT Basics",
   "e": "💻",
-  "bg": "#3d5a80",
+  "bg": "#714e36",
   "m": "6 topics · 6 videos",
   "topics": [
    {

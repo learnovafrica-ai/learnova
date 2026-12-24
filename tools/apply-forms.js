@@ -67,10 +67,10 @@ Object.keys(CFG).forEach(id=>{
   const B=JSON.parse(fs.readFileSync(bfile,'utf8')),old=B.course,oldImg=B.images;
   const svgOld=(l,t)=>fs.readFileSync(path.join(bk,'svg',id,l+'-'+t+'.svg'),'utf8');
   // style taken from the course's own first diagram
-  const s0=svgOld(0,0),tint=(s0.match(/rx="22" fill="(#[0-9a-fA-F]+)"/)||[])[1]||'#eef5fb',bg=old.bg;
+  const s0=svgOld(0,0),tint=(s0.match(/rx="22" fill="(#[0-9a-fA-F]+)"/)||[])[1]||'#f4f4f4',bg=old.bg;
   const icon=s0.slice(s0.indexOf('r="65"'),s0.indexOf('<g font-family')).replace(/^[^>]*>/,'');
   function svg(title,rows){let g='';rows.forEach((t,n)=>{const y=90+n*58;
-    g+='<rect x="178" y="'+y+'" width="390" height="46" rx="12" fill="#ffffff"/><circle cx="202" cy="'+(y+23)+'" r="13" fill="'+bg+'"/><text x="202" y="'+(y+28)+'" text-anchor="middle" fill="white" font-size="14">'+(n+1)+'</text><text x="226" y="'+(y+29)+'" fill="#15334b" font-size="15">'+esc(t)+'</text>'});
+    g+='<rect x="178" y="'+y+'" width="390" height="46" rx="12" fill="#ffffff"/><circle cx="202" cy="'+(y+23)+'" r="13" fill="'+bg+'"/><text x="202" y="'+(y+28)+'" text-anchor="middle" fill="white" font-size="14">'+(n+1)+'</text><text x="226" y="'+(y+29)+'" fill="#1c3258" font-size="15">'+esc(t)+'</text>'});
     return '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300"><rect width="640" height="300" rx="22" fill="'+tint+'"/><rect width="640" height="60" rx="22" fill="'+bg+'"/><text x="24" y="38" fill="white" font-family="sans-serif" font-size="19" font-weight="bold">'+esc(cut(title,44))+'</text><circle cx="86" cy="158" r="65" fill="'+bg+'"/>'+icon+'<g font-family="sans-serif">'+g+'</g></svg>'}
   // 2. build levels
   const levels=[],fm={},usedOld={};

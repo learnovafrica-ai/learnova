@@ -24,7 +24,7 @@ const bg=C.bg,tint='#fdeef4';
 const icon='<g transform="translate(36 108)"><path d="M26 74l8-26 38-38 18 18-38 38z" fill="#fff"/><path d="M74 14l18 18" stroke="'+bg+'" stroke-width="5"/><path d="M26 74l-3 14 14-3z" fill="#fff"/></g>';
 function svg(title,rows){
   let g='';rows.forEach((t,n)=>{const y=90+n*58;
-    g+='<rect x="178" y="'+y+'" width="390" height="46" rx="12" fill="#ffffff"/><circle cx="202" cy="'+(y+23)+'" r="13" fill="'+bg+'"/><text x="202" y="'+(y+28)+'" text-anchor="middle" fill="white" font-size="14">'+(n+1)+'</text><text x="226" y="'+(y+29)+'" fill="#15334b" font-size="15">'+esc(t)+'</text>'});
+    g+='<rect x="178" y="'+y+'" width="390" height="46" rx="12" fill="#ffffff"/><circle cx="202" cy="'+(y+23)+'" r="13" fill="'+bg+'"/><text x="202" y="'+(y+28)+'" text-anchor="middle" fill="white" font-size="14">'+(n+1)+'</text><text x="226" y="'+(y+29)+'" fill="#1c3258" font-size="15">'+esc(t)+'</text>'});
   return '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300"><rect width="640" height="300" rx="22" fill="'+tint+'"/><rect width="640" height="60" rx="22" fill="'+bg+'"/><text x="24" y="38" fill="white" font-family="sans-serif" font-size="19" font-weight="bold">'+esc(cut(title,44))+'</text><circle cx="86" cy="158" r="65" fill="'+bg+'"/>'+icon+'<g font-family="sans-serif">'+g+'</g></svg>'}
 const dir=path.join(pub,'img','topics');
 C.levels.forEach((L,l)=>L.forEach((r,t)=>fs.writeFileSync(path.join(dir,C.id+'-'+l+'-'+t+'.svg'),svg(r[0],[cut(r[2],38),cut(r[3],38),'Learn → try → share']))));

@@ -56,11 +56,11 @@ courses.forEach(c=>{
   const mid=s.slice(b,e);iconOf[c.id]=mid.includes('<text')?null:mid;   // null = letter badge
 });
 function svg(c,t){
-  const col=c.bg,bg=(c.id===23||c.id===24||c.id===25||c.id===26)?'#e7f4ff':'#eef4fa';
+  const col=c.bg,bg=(c.id===23||c.id===24||c.id===25||c.id===26)?'#f3f3f3':'#f4f4f4';
   const icon=iconOf[c.id]!==undefined?iconOf[c.id]:iconOf[c.id===26?23:c.id];
   const badge=icon?icon:'<text x="86" y="176" text-anchor="middle" fill="white" font-family="sans-serif" font-size="52" font-weight="bold">'+esc(c.t.charAt(0).toUpperCase())+'</text>';
   const lines=[clip(t[2],34),clip(t[3],34),'Learn → reflect → review'];
-  const rows=lines.map((x,i)=>{const y=90+i*58;return '<rect x="178" y="'+y+'" width="390" height="46" rx="12" fill="#ffffff"/><circle cx="202" cy="'+(y+23)+'" r="13" fill="'+col+'"/><text x="202" y="'+(y+28)+'" text-anchor="middle" fill="white" font-size="14">'+(i+1)+'</text><text x="226" y="'+(y+29)+'" fill="#15334b" font-size="15">'+esc(x)+'</text>'}).join('');
+  const rows=lines.map((x,i)=>{const y=90+i*58;return '<rect x="178" y="'+y+'" width="390" height="46" rx="12" fill="#ffffff"/><circle cx="202" cy="'+(y+23)+'" r="13" fill="'+col+'"/><text x="202" y="'+(y+28)+'" text-anchor="middle" fill="white" font-size="14">'+(i+1)+'</text><text x="226" y="'+(y+29)+'" fill="#1c3258" font-size="15">'+esc(x)+'</text>'}).join('');
   return '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300"><rect width="640" height="300" rx="22" fill="'+bg+'"/><rect width="640" height="60" rx="22" fill="'+col+'"/><text x="24" y="38" fill="white" font-family="sans-serif" font-size="19" font-weight="bold">'+esc(clip(String(t[0]).replace(/^@/,""),52))+'</text><circle cx="86" cy="158" r="65" fill="'+col+'"/>'+badge+'<g font-family="sans-serif">'+rows+'</g></svg>';
 }
 let made=0;
