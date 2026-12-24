@@ -51,7 +51,7 @@ function doc(opt){
   var pages=[],pg=null,y=0;
   function newPage(){pg=[];pages.push(pg);y=H-M;}
   function need(h){if(!pg||y-h<BOTTOM)newPage()}
-  function text(x,yy,s,size,bold,color){pg.push('BT /'+(bold?'F2':'F1')+' '+f2(size)+' Tf '+rgb(color||'#272727')+' rg '+f2(x)+' '+f2(yy)+' Td '+hex(s)+' Tj ET')}
+  function text(x,yy,s,size,bold,color){pg.push('BT /'+(bold?'F2':'F1')+' '+f2(size)+' Tf '+rgb(color||'#182a4b')+' rg '+f2(x)+' '+f2(yy)+' Td '+hex(s)+' Tj ET')}
   function rect(x,yy,w,h,color){pg.push(rgb(color)+' rg '+f2(x)+' '+f2(yy)+' '+f2(w)+' '+f2(h)+' re f')}
   var d={
     pageCount:function(){return pages.length},
@@ -66,7 +66,7 @@ function doc(opt){
       y=H-h-(off?26:20)-8;
     },
     h2:function(s){need(40);y-=10;text(M,y-13,clean(s),14,true,'#d35c17');y-=18;pg.push(rgb('#e5e5e5')+' rg '+M+' '+f2(y-2)+' '+f2(W-2*M)+' 1.2 re f');y-=12},
-    h3:function(s){var ls=wrap(clean(s),12,true,W-2*M);need(ls.length*16+10+46);y-=4;ls.forEach(function(l){text(M,y-12,l,12,true,'#202020');y-=16});y-=2},
+    h3:function(s){var ls=wrap(clean(s),12,true,W-2*M);need(ls.length*16+10+46);y-=4;ls.forEach(function(l){text(M,y-12,l,12,true,'#142440');y-=16});y-=2},
     p:function(s,o){o=o||{};var size=o.size||10.5,ind=o.indent||0,lead=size*1.45,ls=wrap(clean(s),size,!!o.bold,W-2*M-ind);
       ls.forEach(function(l){need(lead);text(M+ind,y-size,l,size,!!o.bold,o.color);y-=lead});y-=(o.gap==null?4:o.gap)},
     bullet:function(s,o){o=o||{};var size=o.size||10.5,lead=size*1.45,ind=14,ls=wrap(clean(s),size,false,W-2*M-ind-4);
@@ -96,8 +96,8 @@ function doc(opt){
         var foot=[];
         var left=clean(opt.footer||'learnOVA'),right='Page '+(p+1)+' of '+total;
         foot.push(rgb('#e0e0e0')+' rg '+M+' 44 '+f2(W-2*M)+' 0.8 re f');
-        foot.push('BT /F1 8.5 Tf '+rgb('#7a7a7a')+' rg '+M+' 31 Td '+hex(left)+' Tj ET');
-        foot.push('BT /F1 8.5 Tf '+rgb('#7a7a7a')+' rg '+f2(W-M-tw(right,8.5,false))+' 31 Td '+hex(right)+' Tj ET');
+        foot.push('BT /F1 8.5 Tf '+rgb('#627692')+' rg '+M+' 31 Td '+hex(left)+' Tj ET');
+        foot.push('BT /F1 8.5 Tf '+rgb('#627692')+' rg '+f2(W-M-tw(right,8.5,false))+' 31 Td '+hex(right)+' Tj ET');
         var content=pages[p].concat(foot).join('\n');
         var cid=obj('<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream');
         obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+f2(W)+' '+f2(H)+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+cid+' 0 R >>');

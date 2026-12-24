@@ -19,7 +19,7 @@
   background:
     radial-gradient(38% 38% at 80% 20%,#ffa24f99 0,#ffa24f00 70%),
     radial-gradient(44% 44% at 16% 82%,#eb8737aa 0,#eb873700 70%),
-    linear-gradient(125deg,#3f3f3f 0%,#4a2c78 34%,#b02d62 68%,#e0563e 100%)!important;
+    linear-gradient(125deg,#233f6f 0%,#4a2c78 34%,#b02d62 68%,#e0563e 100%)!important;
   transform-origin:50% 50%;animation:hhsway 18s ease-in-out infinite alternate;
 }
 /* big soft circles, like the Instagram card */

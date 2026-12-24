@@ -15,7 +15,7 @@ if(new Date()>PROMO.end)return;
 try{if(sessionStorage.getItem(PROMO.key))return}catch(e){}
 
 var css=document.createElement('style');
-css.textContent='#lnpromo{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,10,.55);opacity:0;transition:opacity .25s}'+
+css.textContent='#lnpromo{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,17,31,.55);opacity:0;transition:opacity .25s}'+
 '#lnpromo.on{opacity:1}'+
 '#lnpromo .pm-card{position:relative;width:min(94vw,440px);max-height:50vh;max-height:50dvh;margin:0 0 max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden;border-radius:24px;color:#fff;background:linear-gradient(160deg,#e50914,#8e0610);box-shadow:0 18px 50px rgba(0,0,0,.5);transform:translateY(40px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}'+
 '#lnpromo.on .pm-card{transform:none}'+
@@ -60,6 +60,7 @@ function show(){
 function signedIn(){var tok='';try{tok=localStorage.getItem('ln_token')||''}catch(e){}return !!tok&&!document.getElementById('lgo')}
 var tries=0,ok=0,t=setInterval(function(){
   if(++tries>1000){clearInterval(t);return}
-  ok=signedIn()?ok+1:0;
+  var tour=false;try{var tu=localStorage.getItem('ln_tour');tour=!!tu&&tu===localStorage.getItem('ln_uid')}catch(e){}
+  ok=signedIn()&&!tour?ok+1:0;
   if(ok>=2){clearInterval(t);setTimeout(function(){if(signedIn())show()},500)}},600);
 })();

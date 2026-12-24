@@ -8,16 +8,16 @@
   // One arm, drawn for the left side (hanging down and out). The right arm is this same art mirrored.
   function armArt() {
     return '<circle cx="62" cy="157" r="8" fill="url(#@metal)"/>' +
-      '<path d="M60 160L47 178" stroke="#6d727c" stroke-width="10" stroke-linecap="round"/>' +
+      '<path d="M60 160L47 178" stroke="#5d718c" stroke-width="10" stroke-linecap="round"/>' +
       '<path d="M60 160L47 178" stroke="url(#@metal)" stroke-width="7" stroke-linecap="round"/>' +
-      '<path d="M55.5 166.5l5 4M51.5 172l5 4" stroke="#5b606a" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M55.5 166.5l5 4M51.5 172l5 4" stroke="#4f5f76" stroke-width="2" stroke-linecap="round"/>' +
       '<circle cx="43" cy="184" r="12.5" fill="url(#@black)"/>' +
       '<path d="M34 180q5-6 12-5" stroke="#ffffff" stroke-opacity=".22" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
       '<circle cx="42" cy="193" r="6.5" fill="url(#@yellow)"/>' +
       '<g transform="translate(40 198) rotate(14)">' +
-      '<path d="M-2 0Q-14 6-11.5 20Q-9.5 25-6.5 19Q-6.5 10 1.5 5Z" fill="url(#@silver)" stroke="#6d727c" stroke-width="1"/>' +
-      '<path d="M2 0Q14 6 11.5 20Q9.5 25 6.5 19Q6.5 10-1.5 5Z" fill="url(#@silver)" stroke="#6d727c" stroke-width="1"/>' +
-      '<circle cx="0" cy="1" r="4" fill="#3a3d44"/></g>';
+      '<path d="M-2 0Q-14 6-11.5 20Q-9.5 25-6.5 19Q-6.5 10 1.5 5Z" fill="url(#@silver)" stroke="#5d718c" stroke-width="1"/>' +
+      '<path d="M2 0Q14 6 11.5 20Q9.5 25 6.5 19Q6.5 10-1.5 5Z" fill="url(#@silver)" stroke="#5d718c" stroke-width="1"/>' +
+      '<circle cx="0" cy="1" r="4" fill="#233f6f"/></g>';
   }
 
   function art() {
@@ -27,10 +27,10 @@
       '<defs>' +
       '<linearGradient id="@shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset=".42" stop-color="#ffa51c"/><stop offset="1" stop-color="#ee7a00"/></linearGradient>' +
       '<linearGradient id="@bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a84c00"/><stop offset="1" stop-color="#d9720a"/></linearGradient>' +
-      '<radialGradient id="@screen" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".65" stop-color="#1d1d1d"/><stop offset="1" stop-color="#0f0f0f"/></radialGradient>' +
-      '<linearGradient id="@black" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3b42"/><stop offset=".5" stop-color="#171717"/><stop offset="1" stop-color="#060606"/></linearGradient>' +
-      '<linearGradient id="@metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e9e9"/><stop offset=".5" stop-color="#a3a8b1"/><stop offset="1" stop-color="#6c717b"/></linearGradient>' +
-      '<linearGradient id="@silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f3f3"/><stop offset="1" stop-color="#8b909a"/></linearGradient>' +
+      '<radialGradient id="@screen" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#213b68"/><stop offset=".65" stop-color="#13223c"/><stop offset="1" stop-color="#0c1626"/></radialGradient>' +
+      '<linearGradient id="@black" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#233e6e"/><stop offset=".5" stop-color="#101d32"/><stop offset="1" stop-color="#080e19"/></linearGradient>' +
+      '<linearGradient id="@metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e9e9"/><stop offset=".5" stop-color="#a3a8b1"/><stop offset="1" stop-color="#5c708b"/></linearGradient>' +
+      '<linearGradient id="@silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f3f3"/><stop offset="1" stop-color="#7d8fa8"/></linearGradient>' +
       '<radialGradient id="@yellow" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6a8"/><stop offset=".5" stop-color="#ffd51f"/><stop offset="1" stop-color="#d99a00"/></radialGradient>' +
       '<filter id="@glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4.5"/></filter>' +
       '</defs>' +
@@ -42,8 +42,8 @@
       '<g class="ova-arm r"><g transform="translate(200 0) scale(-1 1)">' + armArt() + '</g></g>' +
 
       // neck
-      '<rect x="88" y="122" width="24" height="22" rx="6" fill="#2a2b31"/>' +
-      '<path d="M90 130h20M90 136h20" stroke="#4a4c55" stroke-width="2"/>' +
+      '<rect x="88" y="122" width="24" height="22" rx="6" fill="#1b3055"/>' +
+      '<path d="M90 130h20M90 136h20" stroke="#404d5f" stroke-width="2"/>' +
 
       // body, front and back
       '<g class="ova-body">' +
@@ -54,7 +54,7 @@
 
       // head: antenna and ear cups tilt with it
       '<g class="ova-head">' +
-      '<rect x="98" y="16" width="4" height="26" fill="#1d1d1d"/>' +
+      '<rect x="98" y="16" width="4" height="26" fill="#13223c"/>' +
       '<rect x="84" y="31" width="32" height="12" rx="6" fill="url(#@black)"/>' +
       '<circle class="ova-ball" cx="100" cy="13" r="10" fill="url(#@yellow)"/>' +
       '<ellipse cx="96.5" cy="9.5" rx="3.5" ry="2.5" fill="#fff" opacity=".6"/>' +

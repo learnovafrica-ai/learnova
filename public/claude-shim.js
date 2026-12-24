@@ -16,7 +16,7 @@
     if(!on){if(el)el.remove();return}
     if(el||!document.body)return;
     el=document.createElement('div');el.id=id;el.setAttribute('role','status');
-    el.style.cssText='position:fixed;left:0;right:0;top:0;z-index:98;background:#222222;color:#fff;text-align:center;font:700 14px system-ui,sans-serif;padding:10px 14px';
+    el.style.cssText='position:fixed;left:0;right:0;top:0;z-index:98;background:#152643;color:#fff;text-align:center;font:700 14px system-ui,sans-serif;padding:10px 14px';
     el.textContent='Waking up the server, this can take up to a minute. You are still signed in.';
     document.body.appendChild(el);
   }
@@ -25,8 +25,8 @@
       var qref=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().slice(0,30);
       var mode=qref?'up':'in',resetting=false;
       var o=document.createElement('div');
-      o.style.cssText='position:fixed;inset:0;z-index:99;background:#e97022;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;color:#fff;overflow-y:auto';
-      var f='width:100%;padding:16px;border-radius:16px;border:0;background:#fff;color:#222222;font-size:16px;margin-bottom:10px;box-sizing:border-box';
+      o.style.cssText='position:fixed;inset:0;z-index:99;background:#0f1d36;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;color:#fff;overflow-y:auto';
+      var f='width:100%;padding:16px;border-radius:16px;border:0;background:#fff;color:#152643;font-size:16px;margin-bottom:10px;box-sizing:border-box';
       var tab='flex:1;padding:12px;border:0;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;';
       var bot='';
       o.innerHTML='<div style="width:100%;max-width:380px">'+bot+'<img src="/img/logo-white.png" alt="learnOVA" style="display:block;width:min(78vw,320px);height:auto;margin:0 auto 26px">'+
@@ -34,7 +34,7 @@
         '<p id="lt" style="color:#fff;margin:0 0 16px;text-align:center;line-height:1.5"></p>'+
         '<input id="le" type="email" autocomplete="email" placeholder="Email" aria-label="Email" style="'+f+'">'+
         '<div id="lw" style="position:relative"><input id="lp" type="password" placeholder="Password (6+ characters)" aria-label="Password" style="'+f+';padding-right:56px">'+
-        '<button type="button" id="leye" aria-label="Show password" aria-pressed="false" style="position:absolute;right:6px;top:0;height:calc(100% - 10px);width:46px;border:0;background:none;color:#616161;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:12px"></button></div>'+
+        '<button type="button" id="leye" aria-label="Show password" aria-pressed="false" style="position:absolute;right:6px;top:0;height:calc(100% - 10px);width:46px;border:0;background:none;color:#4e5e74;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:12px"></button></div>'+
         '<div id="lr" style="display:none"><input id="lc" type="text" autocomplete="off" placeholder="Friend code (optional)" aria-label="Friend code, optional" style="'+f+';text-transform:uppercase;letter-spacing:1px;margin-bottom:6px"><div style="font-size:13px;line-height:1.4;margin:0 4px 10px;color:#fff">Optional. Got a code from a friend? Enter it for 15% off your first course. You can skip this.</div></div>'+
         '<div id="lx" role="alert" style="color:#fff;font-weight:700;min-height:22px;font-size:14px"></div>'+
         '<button id="lgo" style="width:100%;padding:16px;border:0;border-radius:999px;background:#fff;color:#ab4e11;font-weight:800;font-size:16px;margin-top:6px;cursor:pointer"></button>'+
@@ -45,8 +45,8 @@
       var seen=false;try{seen=sessionStorage.getItem('ln_splash')==='1'}catch(e){}
       if(!seen&&typeof window.bot3d==='function'){
         var sp=document.createElement('div');sp.setAttribute('role','dialog');sp.setAttribute('aria-label','Welcome to learnOVA');sp.tabIndex=0;
-        sp.style.cssText='position:fixed;inset:0;z-index:100;background:linear-gradient(#fd6a02,#fb5c01);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:Lexend,system-ui,sans-serif;color:#fff;cursor:pointer;opacity:1;transition:opacity .5s ease;padding:20px;text-align:center';
-        sp.innerHTML='<div id="spbot" aria-hidden="true" style="pointer-events:none;width:min(94vw,640px)"><img src="/img/logo-full.jpg" alt="learnOVA" style="display:block;width:100%;height:auto;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 58%,transparent 98%);mask-image:radial-gradient(ellipse at 50% 50%,#000 58%,transparent 98%)"></div>'+
+        sp.style.cssText='position:fixed;inset:0;z-index:100;background:#101f37;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:Lexend,system-ui,sans-serif;color:#fff;cursor:pointer;opacity:1;transition:opacity .5s ease;padding:20px;text-align:center';
+        sp.innerHTML='<div id="spbot" aria-hidden="true" style="pointer-events:none;width:min(94vw,640px)"><img src="/img/logo-full.jpg" alt="learnOVA" style="display:block;width:100%;height:auto"></div>'+
           '<div style="position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));font-size:13px;color:#fff;font-weight:700">Tap to continue</div>';
         document.body.appendChild(sp);
         /* the bot flies in from a distance to the front, then waves hello */
@@ -92,7 +92,7 @@ var EYE='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="cur
         var up=mode==='up',body={email:e,password:p};
         if(up)body.ref=$('lc').value.trim();
         post(up?'/api/signup':'/api/login',body)
-          .then(function(j){tok=j.token;uid=j.id;localStorage.setItem('ln_token',tok);localStorage.setItem('ln_uid',uid);o.remove();done()})
+          .then(function(j){tok=j.token;uid=j.id;localStorage.setItem('ln_token',tok);localStorage.setItem('ln_uid',uid);if(up)localStorage.setItem('ln_tour',uid);o.remove();done()})
           .catch(function(x){m.textContent=x.message});
       }
       $('tin').onclick=function(){if(resetting)return;mode='in';paint()};

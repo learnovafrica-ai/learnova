@@ -2,10 +2,10 @@
    Loaded after the main script in index.html. It adds helpers that index.html calls while drawing Community and Work
    (avh, vnoteHtml, pdfHtml, cmBoardPost, cmAfterPaint) and listens for the buttons it draws itself. */
 (function () {
-  var AVP = [['\uD83E\uDD8A', '#ff9f43', '#ee5a24'], ['\uD83D\uDC3C', '#9e9e9e', '#595959'], ['\uD83E\uDD81', '#f6c244', '#d9822b'], ['\uD83D\uDC2F', '#ffb347', '#e0662f'],
+  var AVP = [['\uD83E\uDD8A', '#ff9f43', '#ee5a24'], ['\uD83D\uDC3C', '#8b9bb1', '#47566b'], ['\uD83E\uDD81', '#f6c244', '#d9822b'], ['\uD83D\uDC2F', '#ffb347', '#e0662f'],
     ['\uD83D\uDC38', '#7bd88f', '#2f9e5b'], ['\uD83D\uDC19', '#c77dff', '#7b2cbf'], ['\uD83E\uDD84', '#ff8fd1', '#9b5de5'], ['\uD83D\uDC27', '#eb7f38', '#9b4d19'],
     ['\uD83E\uDD16', '#e97022', '#ab4e11'], ['\uD83D\uDC7E', '#9d7bff', '#a66934'], ['\uD83D\uDE80', '#ff6b6b', '#c0392b'], ['\uD83C\uDF1F', '#ffd25a', '#f08c00'],
-    ['\uD83C\uDFA8', '#ff7eb3', '#e0457b'], ['\uD83C\uDFA7', '#3ddc97', '#0e8f68'], ['\uD83D\uDCDA', '#f2994a', '#b85c00'], ['\u26BD', '#6fcf97', '#27774f'],['','#f4d8b5','#c98f5a','a1-curly'],['','#e5e5e5','#a1a1a1','a2-fade'],['','#ffe08a','#e0a526','a3-afro'],['','#e8d5f2','#a67ac7','a4-long'],['','#ffd0dc','#e5698f','a5-puffs']];
+    ['\uD83C\uDFA8', '#ff7eb3', '#e0457b'], ['\uD83C\uDFA7', '#3ddc97', '#0e8f68'], ['\uD83D\uDCDA', '#f2994a', '#b85c00'], ['\u26BD', '#6fcf97', '#27774f'],['','#f4d8b5','#c98f5a','a1-curly'],['','#e5e5e5','#8e9eb4','a2-fade'],['','#ffe08a','#e0a526','a3-afro'],['','#e8d5f2','#a67ac7','a4-long'],['','#ffd0dc','#e5698f','a5-puffs']];
   var MYAV = '';
 
   function e(s) { return typeof esc2 === 'function' ? esc2(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -26,10 +26,11 @@
   };
   // the round button at the top of the app shows your own picture
   function paintTop() {
-    var b = document.querySelector('.top .av'); if (!b || !MYAV) return;
+    var b = document.querySelector('.top .av'); if (!b) return;
+    if (!MYAV) { b.classList.remove('has-pic'); return; }
     b.classList.remove('has-pic', 'has-img'); b.style.backgroundImage = ''; b.style.backgroundSize = '';
     var m = /^e:(\d{1,2})$/.exec(MYAV), t = b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild : null;
-    if (/^p:/.test(MYAV)) { b.style.background = "#555 url('/f/" + MYAV.slice(2) + "') center/cover no-repeat"; if (t) t.nodeValue = ''; b.classList.add('has-pic'); }
+    if (/^p:/.test(MYAV)) { b.style.background = "#445266 url('/f/" + MYAV.slice(2) + "') center/cover no-repeat"; if (t) t.nodeValue = ''; b.classList.add('has-pic'); }
     else if (m && AVP[+m[1]] && AVP[+m[1]][3]) { b.style.background = AVP[+m[1]][1] + " url('img/avatars/" + AVP[+m[1]][3] + ".svg') center/cover no-repeat"; if (t) t.nodeValue = ''; b.classList.add('has-pic'); }
     else if (m && AVP[+m[1]]) { var p = AVP[+m[1]]; b.style.background = 'linear-gradient(135deg,' + p[1] + ',' + p[2] + ')'; if (t) t.nodeValue = p[0]; b.classList.add('has-pic'); }
   }
@@ -45,7 +46,7 @@
     var box = document.getElementById('profile'); if (!box) return;
     var old = box.querySelector('.center .av'); if (!old) return;
     var wrap = old.parentNode; var op = box.querySelector('.avpick'); if (op) op.remove();
-    wrap.innerHTML = window.avh(MYAV, window.CN, { size: 84, cls: 'avbig' }) +
+    wrap.innerHTML = window.avh(MYAV, window.CN, { size: 84, cls: 'avbig' + (window.MYAV ? '' : ' nopic') }) +
       "<div style='margin-top:10px'><button class='chip' data-avopen='1'>Change picture</button></div><div id='avpanel' hidden></div>";
   }
   var _dp = window.drawProfile;

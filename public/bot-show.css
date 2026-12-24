@@ -94,7 +94,7 @@
 #ova-stage .os-l{margin-top:8px;font-size:17px;font-weight:800;line-height:1.4;min-height:1.4em}
 #ova-stage .os-cur span{opacity:.5;border-radius:4px}
 #ova-stage .os-cur span.done{opacity:.95}
-#ova-stage .os-cur span.now{opacity:1;background:#ffd25a;color:#111;box-shadow:0 0 0 2px #ffd25a}
+#ova-stage .os-cur span.now{opacity:1;background:#ffd25a;color:#0d1729;box-shadow:0 0 0 2px #ffd25a}
 #ova-stage .os-nxt{font-size:13px;font-weight:700;opacity:.55;margin-top:2px}
 #ova-stage .os-hint{font-size:12px;font-weight:600;opacity:.75;margin-top:6px}
 #ova-stage .os-hint:empty{display:none}

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>learnOVA Merchant</title>
-<style>:root{--card:#252525;--mute:#a6a6a6;--amber:#ab4e11;--orange:#e97022;color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;background:#161616;color:#f8f8f8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:680px;margin:0 auto}
+<style>:root{--card:#172948;--mute:#94a3b8;--amber:#ab4e11;--orange:#e97022;color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0f1c31;color:#f8f8f8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:680px;margin:0 auto}
 h1{font-size:24px;margin:8px 0 14px}h2{font-size:18px;margin:22px 0 8px}.mute{color:var(--mute);font-size:13px}.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
-input,textarea{width:100%;background:#323232;border:0;border-radius:12px;color:#fff;font:inherit;padding:12px;margin:6px 0}
-button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 16px;cursor:pointer;background:#323232;color:#f8f8f8}button.pri{background:var(--amber);color:#fff}button.ok{background:#2f7a4f;color:#fff}button.no{background:#8a3a2a;color:#fff}
+input,textarea{width:100%;background:#1d345c;border:0;border-radius:12px;color:#fff;font:inherit;padding:12px;margin:6px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 16px;cursor:pointer;background:#1d345c;color:#f8f8f8}button.pri{background:var(--amber);color:#fff}button.ok{background:#2f7a4f;color:#fff}button.no{background:#8a3a2a;color:#fff}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:#9b4411;color:var(--orange)}
 </style></head><body><h1>learnOVA Merchant</h1><div id="app"></div>
 <script>
@@ -40,13 +40,16 @@ function draw(d){
   if((d.lessons||[]).length)drawLessons(d);
   var n=h('input',{placeholder:'Name learners will see, e.g. Kofi Cash','aria-label':'Merchant name'}),i=h('textarea',{rows:'2',placeholder:'How you pay and how fast, e.g. MTN MoMo or bank transfer, usually within an hour','aria-label':'How you pay'});
   var sl=h('input',{type:'number',step:'0.01',min:'0',inputmode:'decimal',placeholder:'e.g. 11.90','aria-label':'Selling rate in cedis per dollar'}),by=h('input',{type:'number',step:'0.01',min:'0',inputmode:'decimal',placeholder:'e.g. 11.60','aria-label':'Buying rate in cedis per dollar'});
+  var nw=h('input',{placeholder:'e.g. MTN Mobile Money','aria-label':'Payment network'}),nb=h('input',{inputmode:'tel',placeholder:'Number learners send to','aria-label':'Payment number'}),ac=h('input',{placeholder:'Name registered on that number','aria-label':'Account name'});
+  nw.value=d.profile.network||'';nb.value=d.profile.number||'';ac.value=d.profile.account||'';
   n.value=d.profile.name||'';i.value=d.profile.info||'';sl.value=d.profile.sell||'';by.value=d.profile.buy||'';
   app.appendChild(h('div',{class:'card'},[h('b',{text:'Your merchant profile'}),h('div',{class:'mute',text:'Learners choose a merchant by this name when they deposit or cash out. You only appear once you set a name.'}),n,i,
+    h('b',{text:'Where learners send money'}),nw,nb,ac,
     h('b',{text:'Your rates in Ghana cedis (GH\u00a2) for $1'}),
     h('div',{class:'mute',text:'Selling rate: what a learner pays you in cedis for $1 when they deposit.'}),sl,
     h('div',{class:'mute',text:'Buying rate: what you pay a learner in cedis for $1 when they cash out. Keep it at or below your selling rate.'}),by,
     h('div',{class:'mute',text:'Tip: the Bank of Ghana interbank rate on 17 Nov 2026 was about GH\u00a211.72 buying and GH\u00a211.74 selling per $1. Set yours near the live rate. Learners see the rate you have set when they choose you.'}),
-    h('button',{class:'pri',text:'Save profile',on:function(){api('/api/merchant/profile',{name:n.value,info:i.value,sell:sl.value,buy:by.value}).then(function(){alert('Saved');load()}).catch(function(e){alert(e.message)})}})]));
+    h('button',{class:'pri',text:'Save profile',on:function(){api('/api/merchant/profile',{name:n.value,info:i.value,sell:sl.value,buy:by.value,network:nw.value,number:nb.value,account:ac.value}).then(function(){alert('Saved');load()}).catch(function(e){alert(e.message)})}})]));
   app.appendChild(h('h2',{text:'Cash out requests offered to you'}));
   if(!d.list.length)app.appendChild(h('p',{class:'mute',text:'No requests yet.'}));
   d.list.sort(function(a,b){return (a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at}).forEach(function(x){
