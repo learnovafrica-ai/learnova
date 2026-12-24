@@ -22,7 +22,7 @@ const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 console.log('Email alerts: '+(RKEY&&NOTIFY?'ON, sending to '+NOTIFY+' from '+FROM:'OFF ('+(!RKEY?'RESEND_API_KEY is missing':'ADMIN_EMAIL or NOTIFY_EMAIL is missing')+')'));
 function notify(subject,rows){
   if(!RKEY||!NOTIFY){console.log('Email skipped ('+subject+'): '+(!RKEY?'RESEND_API_KEY is missing':'ADMIN_EMAIL or NOTIFY_EMAIL is missing'));return}
-  const html='<div style="font-family:system-ui,sans-serif;max-width:480px"><h2 style="margin:0 0 12px">'+esc(subject)+'</h2>'+rows.map(r=>'<p style="margin:4px 0"><b>'+esc(r[0])+':</b> '+esc(r[1])+'</p>').join('')+(APPURL?'<p style="margin-top:18px"><a href="'+esc(APPURL)+'/admin.html" style="background:#0a78cc;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;display:inline-block">Open admin page</a></p>':'<p style="color:#667;margin-top:16px">Open /admin.html to review it.</p>')+'</div>';
+  const html='<div style="font-family:system-ui,sans-serif;max-width:480px"><h2 style="margin:0 0 12px">'+esc(subject)+'</h2>'+rows.map(r=>'<p style="margin:4px 0"><b>'+esc(r[0])+':</b> '+esc(r[1])+'</p>').join('')+(APPURL?'<p style="margin-top:18px"><a href="'+esc(APPURL)+'/admin.html" style="background:#ab4e11;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;display:inline-block">Open admin page</a></p>':'<p style="color:#586b85;margin-top:16px">Open /admin.html to review it.</p>')+'</div>';
   const text=subject+'\n'+rows.map(r=>r[0]+': '+r[1]).join('\n')+(APPURL?'\nReview: '+APPURL+'/admin.html':'');
   fetch(RURL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+RKEY},body:JSON.stringify({from:FROM,to:[NOTIFY],subject,html,text})})
     .then(x=>{if(!x.ok)x.text().then(t=>console.log('Resend REJECTED the email',x.status,t.slice(0,300)));else console.log('Email sent: '+subject)}).catch(e=>console.log('Resend failed',e.message));
@@ -39,7 +39,7 @@ try{
 function mailUser(to,subject,heading,paras,btn){
   if(!RKEY||!/^\S+@\S+\.\S+$/.test(to||'')){if(!RKEY)console.log('Email to learner skipped ('+subject+'): RESEND_API_KEY is missing');return}
   const link=APPURL||'';
-  const html='<div style="font-family:system-ui,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#10253a"><div style="font-size:22px;font-weight:800;color:#0a78cc;margin-bottom:14px">learnOVA</div><h2 style="margin:0 0 12px;font-size:22px">'+esc(heading)+'</h2>'+paras.map(p=>'<p style="margin:10px 0;line-height:1.6;font-size:15px">'+esc(p)+'</p>').join('')+(link?'<p style="margin:22px 0"><a href="'+esc(link)+'" style="background:#0a78cc;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px;display:inline-block">'+esc(btn||'Open learnOVA')+'</a></p>':'')+'<p style="color:#667;font-size:12px;margin-top:26px">You are getting this because you have a learnOVA account.</p></div>';
+  const html='<div style="font-family:system-ui,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#172948"><div style="font-size:22px;font-weight:800;color:#ab4e11;margin-bottom:14px">learnOVA</div><h2 style="margin:0 0 12px;font-size:22px">'+esc(heading)+'</h2>'+paras.map(p=>'<p style="margin:10px 0;line-height:1.6;font-size:15px">'+esc(p)+'</p>').join('')+(link?'<p style="margin:22px 0"><a href="'+esc(link)+'" style="background:#ab4e11;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px;display:inline-block">'+esc(btn||'Open learnOVA')+'</a></p>':'')+'<p style="color:#586b85;font-size:12px;margin-top:26px">You are getting this because you have a learnOVA account.</p></div>';
   const text=heading+'\n\n'+paras.join('\n\n')+(link?'\n\n'+(btn||'Open learnOVA')+': '+link:'');
   fetch(RURL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+RKEY},body:JSON.stringify({from:FROM,to:[to],subject,html,text})})
     .then(x=>{if(!x.ok)x.text().then(t=>console.log('Resend REJECTED the email to a learner',x.status,t.slice(0,300)));else console.log('Email sent to learner: '+subject)}).catch(e=>console.log('Resend failed',e.message));
@@ -173,8 +173,56 @@ function verified(u){
   const pr=db.docs['data/users/'+u+'/profile']||{},rv=db.docs['reviews/'+u]||{},keys=Object.keys(pr.pra||{});
   return done(u).filter(c=>[0,1,2,3].every(l=>keys.some(k=>k.startsWith(c+':'+l+':')&&rv[k]&&rv[k].status==='approved')));
 }
+// ---- Builder mode helpers: a build is stored per user and course in db.docs['builds/<uid>'][course]
+const buildsOf=u=>db.docs['builds/'+u]||{};
+const builtList=u=>{const b=buildsOf(u);const a=Object.keys(b).filter(c=>b[c]&&b[c].pass&&PROJECTS[c]).map(c=>({c:+c,title:PROJECTS[c].title,course:COURSE_T[c]||'',link:b[c].link||''}));const d=challsOf(u);Object.keys(d).forEach(w=>{const ch=d[w]&&d[w].pass&&CHALL.find(x=>x.id===d[w].cid);if(ch)a.push({c:0,title:ch.title,course:'Weekly Builder Challenge',link:d[w].link||''})});return a};
+const buildPub=(c,p)=>({c:+c,course:COURSE_T[c]||'Course',title:p.title,kind:p.kind,blurb:p.blurb,deliverable:p.deliverable,time:p.time,steps:p.steps,fields:p.fields,checks:p.checks.map(x=>x.t),starter:p.starter||''});
+// Rejects filler: long text made of the same few words repeated over and over.
+function repeated(t){const w=String(t||'').toLowerCase().match(/[\p{L}\p{N}']+/gu)||[];return w.length>=15&&new Set(w).size/w.length<0.4}
+function workText(p,b){
+  let t='';
+  if(p.kind!=='doc')t+='## Code\n'+String(b.code||'').slice(0,12000)+'\n\n';
+  p.fields.forEach(f=>{t+='## '+f.label+'\n'+tx((b.f||{})[f.k],4000)+'\n\n'});
+  if(b.link)t+='## Link\n'+b.link+'\n';
+  return t;
+}
+// Local (offline) checks: code projects use regexes on the code, written projects look for key words.
+function localChecks(p,b,work){
+  const low=work.toLowerCase();
+  return p.checks.map(c=>{
+    let met=false;
+    try{
+      if(c.re)met=new RegExp(c.re,'i').test(String(b.code||'').slice(0,20000));
+      else met=(c.kw||[]).some(k=>low.includes(String(k).toLowerCase()));
+    }catch(e){met=false}
+    return {met,note:met?'Looks covered.':'I could not find this. Add it clearly.'};
+  });
+}
+async function reviewBuild(p,b){
+  const work=workText(p,b),loc=localChecks(p,b,work);let ai=null,summary='';
+  if(brain.enabled){
+    ai=await brain.review({title:p.title,kind:p.kind,brief:p.blurb,checks:p.checks.map(x=>x.t),work});   // throws on a failed call
+  }
+  const checks=p.checks.map((c,i)=>{
+    let met,note;
+    if(ai){const a=ai.checks[i]||{};met=p.kind==='doc'?a.met:(a.met&&loc[i].met);note=a.note||(met?'Looks covered.':'Not shown clearly yet.');if(p.kind!=='doc'&&a.met&&!loc[i].met)note=note||'The code does not show this yet.'}
+    else{met=loc[i].met;note=loc[i].note}
+    return {t:c.t,met:!!met,note};
+  });
+  const n=checks.filter(c=>c.met).length,score=Math.round(n/checks.length*100);
+  summary=ai?ai.summary:(n===checks.length?'Strong work. Every point on the checklist is covered.':'Add the missing points below, then submit again. A teacher-style review is not switched on right now, so this check looks for key points in your text.');
+  return {pass:score>=(ai?70:80),score,checks,summary,ai:!!ai,at:Date.now()};
+}
+function addBuildToPortfolio(id,c,b){
+  const p=PROJECTS[c],d=db.docs['portfolio/'+id]=db.docs['portfolio/'+id]||{headline:'',bio:'',skills:'',contact:'',showContact:false,open:false,published:false,items:[],at:Date.now()};
+  d.items=Array.isArray(d.items)?d.items:[];
+  const title=('Built: '+p.title).slice(0,80);
+  if(d.items.some(i=>i.title===title)||d.items.length>=8)return false;
+  d.items.push({title,desc:tx((COURSE_T[c]||'Course')+' capstone project. '+((b.f||{})[p.fields[0].k]||p.blurb),600),link:b.link||''});
+  return true;
+}
 function pub(u){const d=db.docs['portfolio/'+u];if(!d||!d.published)return null;
-  return {slug:slug(u),name:nameOf(u),av:avOf(u),headline:d.headline,bio:d.bio,skills:d.skills,items:d.items,open:d.open,completed:done(u),verified:verified(u),contact:d.showContact?d.contact:''}}
+  return {slug:slug(u),name:nameOf(u),av:avOf(u),headline:d.headline,bio:d.bio,skills:d.skills,items:d.items,open:d.open,completed:done(u),verified:verified(u),built:builtList(u),contact:d.showContact?d.contact:''}}
 
 const MINP=+process.env.MIN_PAYOUT||5;
 // Referral earnings are counted on the server: $1 for each friend who signed up under a code the user really owns AND has bought at least one course.
@@ -211,7 +259,7 @@ const merName=u=>(db.docs['merchants/'+u]||{}).name||'';
 // Cedi rates a merchant sets per US$1. sell = cedis a learner pays to buy $1 (deposit). buy = cedis the merchant pays for $1 (cash out).
 const merRate=(u,k)=>+((db.docs['merchants/'+u]||{})[k])||0;
 const ghs=(usd,rate)=>rate>0?Math.round(usd*rate*100)/100:0;
-const merPub=m=>({id:m,name:merName(m),info:(db.docs['merchants/'+m]||{}).info||'',buy:merRate(m,'buy'),sell:merRate(m,'sell')});
+const merPub=m=>({id:m,name:merName(m),info:(db.docs['merchants/'+m]||{}).info||'',buy:merRate(m,'buy'),sell:merRate(m,'sell'),network:(db.docs['merchants/'+m]||{}).network||'',number:(db.docs['merchants/'+m]||{}).number||'',account:(db.docs['merchants/'+m]||{}).account||''});
 // ---- Teacher lessons: a $1 payment made straight to a merchant. It lives in its own 'lessons/' records and is NOT read by wallet(): no deposit credit, no spend, so the wallet balance never changes. Admin and the merchant still see every lesson payment.
 const TEACH_PRICE=Math.max(0.5,+process.env.TEACH_PRICE||1);
 const lessonsOf=u=>Object.keys(db.docs).filter(k=>k.startsWith('lessons/')&&db.docs[k].uid===u).map(k=>Object.assign({code:k.slice(8)},db.docs[k])).sort((a,b)=>b.at-a.at);
@@ -290,6 +338,27 @@ setInterval(sweep,600000).unref();
 // ---- learnOVA bot brain (bot-brain.js): deep answers inside and outside the app. Needs ANTHROPIC_API_KEY; otherwise the offline bot answers.
 const brain=require('./bot-brain').createBrain({titles:COURSE_T,prices:PRICES,
   facts:{TEACH_PRICE:(+process.env.TEACH_PRICE>=0.5?+process.env.TEACH_PRICE:1),MIN_DEPOSIT:MIND,MIN_PAYOUT:MINP,CASH_FEE:Math.round(CASH_FEE*10000)/100,FEE_PCT:Math.round(FEE*10000)/100,AUTO_DAYS:Math.round(AUTO/864e5*100)/100}});
+// ---- Builder mode: a capstone project for every course (builder-projects.json). Students build, then OVA reviews the work against the checklist.
+let PROJECTS={};try{PROJECTS=JSON.parse(fs.readFileSync(path.join(__dirname,'builder-projects.json'),'utf8'))}catch(e){console.log('Builder projects not loaded: '+e.message)}
+
+// ---- Projects library categories and the Weekly Builder Challenge (challenges.json, one mission per week, rotating)
+const LIBCATS={app:[2,19,30,6,8,12,35],business:[3,4,9,11,13,16,5,7,17,31,32,29],website:[1,14,18,20,15],electronics:[24,25,33],life:[10,23,26,36,34,28,21,22,27]};
+const catOf=c=>{for(const k in LIBCATS)if(LIBCATS[k].includes(+c))return k;return 'life'};
+let CHALL=[];try{CHALL=JSON.parse(fs.readFileSync(path.join(__dirname,'challenges.json'),'utf8'))}catch(e){console.log('Challenges not loaded: '+e.message)}
+const WEEK0=Date.UTC(2024,0,1),WEEKMS=7*864e5;
+const weekNo=()=>Math.floor((Date.now()-WEEK0)/WEEKMS);
+const weekEnds=()=>WEEK0+(weekNo()+1)*WEEKMS;
+const challOf=n=>CHALL.length?CHALL[((n%CHALL.length)+CHALL.length)%CHALL.length]:null;
+const challsOf=u=>db.docs['challenges/'+u]||{};
+const challDone=u=>{const d=challsOf(u);return Object.keys(d).filter(k=>d[k]&&d[k].pass).length};
+const challPub=(w,ch)=>({id:ch.id,w,title:ch.title,level:ch.level,em:ch.em,mission:ch.mission,days:ch.days,fields:ch.fields.map(f=>({k:f.k,label:f.label,ph:f.ph,min:f.min})),checks:ch.checks.map(x=>x.t),img:ch.img||''});
+function addChallengeToPortfolio(id,ch,b){
+  const d=db.docs['portfolio/'+id]=db.docs['portfolio/'+id]||{headline:'',bio:'',skills:'',contact:'',showContact:false,open:false,published:false,items:[],at:Date.now()};
+  d.items=Array.isArray(d.items)?d.items:[];
+  const title=('Challenge: '+ch.title).slice(0,80);
+  if(d.items.some(i=>i.title===title)||d.items.length>=8)return false;
+  d.items.push({title,desc:tx('Weekly Builder Challenge. '+((b.f||{}).what||ch.mission),600),link:b.link||''});return true;
+}
 const BOT_PER_MIN=+process.env.BOT_PER_MIN||10,BOT_PER_DAY=+process.env.BOT_PER_DAY||150,botDay=new Map();
 function botCount(id){const d=new Date().toISOString().slice(0,10),k=id+':'+d;if(!botDay.has(k)){for(const x of botDay.keys())if(!x.endsWith(d))botDay.delete(x)}const n=(botDay.get(k)||0)+1;botDay.set(k,n);return n}
 // Homepage PDFs: a list (newest first). The old single 'homepdf' entry is moved into the list the first time it is read.
@@ -385,7 +454,84 @@ function api(q,r,j){
     }
     return send(r,404,{error:'Not found'});
   }
-  if(u==='/api/portfolio/mine')return send(r,200,{p:db.docs['portfolio/'+id]||null,completed:done(id),verified:verified(id),slug:slug(id),pra:(db.docs['data/users/'+id+'/profile']||{}).pra||{}});
+  if(u==='/api/challenge/get'){
+    const w=weekNo(),ch=challOf(w);if(!ch)return send(r,404,{error:'No challenge right now.'});
+    const b=challsOf(id)['w'+w]||{};
+    return send(r,200,{ai:brain.enabled,ch:challPub(w,ch),ends:weekEnds(),done:challDone(id),build:{f:b.f||{},link:b.link||'',days:b.days||[],rev:b.rev||null,pass:!!b.pass,left:Math.max(0,5-(b.day===new Date().toISOString().slice(0,10)?b.dn||0:0))}});
+  }
+  if(u==='/api/challenge/save'){
+    const w=weekNo(),ch=challOf(w);if(!ch)return send(r,404,{error:'No challenge right now.'});
+    if(limited('csave:'+id,40))return send(r,429,{error:'Slow down a little.'});
+    const ds=db.docs['challenges/'+id]=db.docs['challenges/'+id]||{},b=ds['w'+w]=ds['w'+w]||{cid:ch.id};
+    const f={};ch.fields.forEach(x=>{f[x.k]=tx(j.f&&j.f[x.k],3000)});b.f=f;
+    b.link=/^https?:\/\//.test(j.link||'')?tx(j.link,200):'';
+    b.days=[0,1,2].map(i=>!!(Array.isArray(j.days)&&j.days[i]));
+    save();return send(r,200,{ok:1});
+  }
+  if(u==='/api/challenge/submit'){
+    const w=weekNo(),ch=challOf(w);if(!ch)return send(r,404,{error:'No challenge right now.'});
+    const b=(db.docs['challenges/'+id]||{})['w'+w];
+    if(!b)return send(r,400,{error:'Save your work first.'});
+    const today=new Date().toISOString().slice(0,10);if(b.day!==today){b.day=today;b.dn=0}
+    if(b.dn>=5)return send(r,429,{error:'You used all 5 reviews for today. Improve it and come back tomorrow.'});
+    const gaps=[];ch.fields.forEach(x=>{const v=(b.f||{})[x.k];if(tx(v,4000).length<Math.floor(x.min*0.8)||repeated(v))gaps.push(x.label)});
+    if(gaps.length)return send(r,400,{error:'Not ready yet. Write these in your own words (not repeated text): '+gaps.join(', ')+'.',gaps});
+    if(limited('chal:'+id,3))return send(r,429,{error:'Too many reviews. Wait a minute and try again.'});
+    b.dn++;
+    const p={title:ch.title,kind:'doc',blurb:ch.mission,fields:ch.fields,checks:ch.checks};
+    reviewBuild(p,b).then(rev=>{
+      const first=rev.pass&&!b.pass;b.rev=rev;if(rev.pass){b.pass=true;b.passedAt=b.passedAt||Date.now()}
+      const added=first?addChallengeToPortfolio(id,ch,b):false;
+      save();send(r,200,{ok:1,rev,first,added,done:challDone(id),left:Math.max(0,5-b.dn)});
+    }).catch(e=>{b.dn--;send(r,e.status===503?503:502,{error:'The reviewer is busy right now. Nothing was used up. Try again in a minute.'})});
+    return;
+  }
+  if(u==='/api/build/list'){
+    const dn=done(id),bs=buildsOf(id);
+    return send(r,200,{ai:brain.enabled,list:Object.keys(PROJECTS).map(c=>{const p=PROJECTS[c],x=bs[c]||{};return {c:+c,course:COURSE_T[c]||'Course',cat:catOf(c),title:p.title,kind:p.kind,blurb:p.blurb,time:p.time,open:dn.includes(+c),pass:!!x.pass,started:!!(x.code||Object.keys(x.f||{}).length),score:x.rev?x.rev.score:null}})});
+  }
+  if(u==='/api/build/get'){
+    const c=String(+j.course),p=PROJECTS[c];
+    if(!p)return send(r,404,{error:'Not found'});
+    if(!done(id).includes(+c))return send(r,403,{error:'Finish this course to unlock its build.'});
+    const b=buildsOf(id)[c]||{};
+    return send(r,200,{project:buildPub(c,p),ai:brain.enabled,build:{f:b.f||{},code:b.code||'',link:b.link||'',steps:b.steps||[],rev:b.rev||null,pass:!!b.pass,n:b.n||0,left:Math.max(0,6-(b.day===new Date().toISOString().slice(0,10)?b.dn||0:0))}});
+  }
+  if(u==='/api/build/save'){
+    const c=String(+j.course),p=PROJECTS[c];
+    if(!p)return send(r,404,{error:'Not found'});
+    if(!done(id).includes(+c))return send(r,403,{error:'Finish this course to unlock its build.'});
+    if(limited('bsave:'+id,40))return send(r,429,{error:'Slow down a little.'});
+    const f={};p.fields.forEach(x=>{f[x.k]=tx(j.f&&j.f[x.k],3000)});
+    const bs=db.docs['builds/'+id]=db.docs['builds/'+id]||{},b=bs[c]=bs[c]||{};
+    b.f=f;if(p.kind!=='doc')b.code=String(j.code||'').replace(/\u0000/g,'').slice(0,20000);
+    b.link=/^https?:\/\//.test(j.link||'')?tx(j.link,200):'';
+    b.steps=p.steps.map((_,i)=>!!(Array.isArray(j.steps)&&j.steps[i]));
+    b.saved=Date.now();save();return send(r,200,{ok:1});
+  }
+  if(u==='/api/build/submit'){
+    const c=String(+j.course),p=PROJECTS[c];
+    if(!p)return send(r,404,{error:'Not found'});
+    if(!done(id).includes(+c))return send(r,403,{error:'Finish this course to unlock its build.'});
+    const b=(db.docs['builds/'+id]||{})[c];
+    if(!b)return send(r,400,{error:'Save your work first.'});
+    const today=new Date().toISOString().slice(0,10);if(b.day!==today){b.day=today;b.dn=0}
+    if(b.dn>=6)return send(r,429,{error:'You used all 6 reviews for this build today. Improve it and come back tomorrow.'});
+    const gaps=[];
+    p.fields.forEach(x=>{const v=(b.f||{})[x.k];if(tx(v,4000).length<Math.floor(x.min*0.8)||repeated(v))gaps.push(x.label)});
+    if(p.kind!=='doc'&&String(b.code||'').trim().length<60)gaps.push('Your code');
+    if(gaps.length)return send(r,400,{error:'Not ready yet. Write these in your own words (not repeated text): '+gaps.join(', ')+'.',gaps});
+    if(limited('build:'+id,3))return send(r,429,{error:'Too many reviews. Wait a minute and try again.'});
+    b.dn++;b.n=(b.n||0)+1;
+    reviewBuild(p,b).then(rev=>{
+      const first=rev.pass&&!b.pass;
+      b.rev=rev;if(rev.pass){b.pass=true;b.passedAt=b.passedAt||Date.now()}
+      const added=first?addBuildToPortfolio(id,c,b):false;
+      save();send(r,200,{ok:1,rev,first,added,left:Math.max(0,6-b.dn)});
+    }).catch(e=>{b.dn--;b.n--;send(r,e.status===503?503:502,{error:'The reviewer is busy right now. Nothing was used up. Try again in a minute.'})});
+    return;
+  }
+  if(u==='/api/portfolio/mine')return send(r,200,{p:db.docs['portfolio/'+id]||null,completed:done(id),verified:verified(id),built:builtList(id),slug:slug(id),pra:(db.docs['data/users/'+id+'/profile']||{}).pra||{}});
   if(u==='/api/portfolio/save'){
     if(!done(id).length)return send(r,400,{error:'Finish a course to publish your portfolio'});
     const items=(Array.isArray(j.items)?j.items:[]).slice(0,8).map(i=>({title:tx(i.title,80),desc:tx(i.desc,600),link:/^https?:\/\//.test(i.link||'')?tx(i.link,200):''})).filter(i=>i.title);
@@ -543,12 +689,13 @@ function api(q,r,j){
       const buy=rt(j.buy),sell=rt(j.sell);
       if(buy<0||sell<0)return send(r,400,{error:'Enter rates as cedis per $1, for example 11.80'});
       if(buy&&sell&&buy>sell)return send(r,400,{error:'Your buying rate should not be higher than your selling rate'});
-      db.docs['merchants/'+id]={name,info:tx(j.info,160),buy,sell};save();return send(r,200,{ok:1});
+      const number=tx(j.number,20).replace(/[^0-9+ ]/g,'');
+      db.docs['merchants/'+id]={name,info:tx(j.info,160),buy,sell,network:tx(j.network,30),number,account:tx(j.account,60)};save();return send(r,200,{ok:1});
     }
     if(u==='/api/merchant/queue'){
       const list=Object.keys(db.docs).filter(k=>k.startsWith('payouts/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];
         return {code:k.slice(8),amount:o.amount,fee:payFee(o),net:payNet(o),details:o.details,status:o.status,note:o.note||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0,chat:omc(k.slice(8),o.uid)}}).sort((a,b)=>b.at-a.at);
-      const deposits=Object.keys(db.docs).filter(k=>k.startsWith('deposits/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];return {code:k.slice(9),amount:o.amount,status:o.status,ref:o.ref||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0,chat:omc(k.slice(9),o.uid)}}).sort((a,b)=>b.at-a.at);
+      const deposits=Object.keys(db.docs).filter(k=>k.startsWith('deposits/')&&db.docs[k].merchant===id&&db.docs[k].status!=='cancelled').map(k=>{const o=db.docs[k];return {code:k.slice(9),amount:o.amount,status:o.status,ref:o.ref||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0,chat:omc(k.slice(9),o.uid)}}).sort((a,b)=>b.at-a.at);
       const lessons=Object.keys(db.docs).filter(k=>k.startsWith('lessons/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];return {code:k.slice(8),amount:o.amount,status:o.status,ref:o.ref||'',at:o.at,topic:o.topic,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0,chat:omc(k.slice(8),o.uid)}}).sort((a,b)=>b.at-a.at);
       return send(r,200,{profile:db.docs['merchants/'+id]||{name:'',info:'',buy:0,sell:0},list,deposits,lessons});
     }
@@ -563,11 +710,21 @@ function api(q,r,j){
       o.status=j.status==='paid'?'paid':'rejected';o.note=tx(j.note,200);save();return send(r,200,{ok:1});
     }
   }
+  if(u==='/api/momo'){
+    if(j.save){
+      const number=String(j.number||'').replace(/[\s-]/g,''),name=tx(j.name,60),network=tx(j.network,20);
+      if(!/^\+?\d{9,15}$/.test(number))return send(r,400,{error:'Enter a valid mobile money number'});
+      if(name.length<2)return send(r,400,{error:'Enter the name on the mobile money account'});
+      if(!['MTN','Telecel','AirtelTigo'].includes(network))return send(r,400,{error:'Choose your network'});
+      db.docs['momo/'+id]={number,name,network};save();
+    }
+    return send(r,200,{momo:db.docs['momo/'+id]||null});
+  }
   if(u==='/api/wallet')return send(r,200,{balance:wallet(id),withdrawable:avail(id)});
   if(u==='/api/referrals'){const list=refsOf(id);return send(r,200,{joined:list.length,bought:list.filter(x=>x.bought).length,earned:earned(id),list:list.sort((a,b)=>b.at-a.at).map((x,i)=>({n:i+1,bought:x.bought}))})}
   if(u==='/api/deposit/mine'){
     const merchants=Object.keys(db.users).filter(m=>isMer(m)&&merName(m)).map(merPub);
-    return send(r,200,{balance:wallet(id),min:MIND,merchants,deposits:depsOf(id).map(d=>({code:d.code,amount:d.amount,status:d.status,note:d.note||'',merchant:merName(d.merchant),rate:d.rate||0,ghs:d.ghs||0,info:(db.docs['merchants/'+d.merchant]||{}).info||''}))});
+    return send(r,200,{balance:wallet(id),min:MIND,merchants,deposits:depsOf(id).filter(d=>d.status!=='cancelled').map(d=>({code:d.code,amount:d.amount,status:d.status,at:d.at,mid:d.merchant,note:d.note||'',merchant:merName(d.merchant),rate:d.rate||0,ghs:d.ghs||0,info:(db.docs['merchants/'+d.merchant]||{}).info||''}))});
   }
   if(u==='/api/deposit/create'){
     const amt=Math.round(+j.amount*100)/100,m=String(j.merchant||'');
@@ -580,6 +737,11 @@ function api(q,r,j){
     const drate=merRate(m,'sell');db.docs['deposits/'+code]={uid:id,amount:amt,merchant:m,status:'awaiting',ref:'',rate:drate,ghs:ghs(amt,drate),at:Date.now()};
     notify('Deposit started: $'+amt.toFixed(2),[['Code',code],['User',emailOf(id)],['Amount','$'+amt.toFixed(2)+(drate?' = GHS '+ghs(amt,drate).toFixed(2)+' at '+drate:'')],['Merchant',merName(m)],['Status','Waiting for the user to send the money']]);
     save();return send(r,200,{ok:1,code});
+  }
+  if(u==='/api/deposit/cancel'){
+    const d=db.docs['deposits/'+j.code];
+    if(!d||d.uid!==id||d.status!=='awaiting')return send(r,400,{error:'This payment can no longer be cancelled'});
+    d.status='cancelled';save();return send(r,200,{ok:1});
   }
   if(u==='/api/deposit/paid'){
     const d=db.docs['deposits/'+j.code],ref=tx(j.ref,120);

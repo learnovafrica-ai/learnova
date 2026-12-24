@@ -1,0 +1,1013 @@
+[
+ {
+  "id": "web",
+  "title": "Build a landing page in 3 days",
+  "level": "Beginner",
+  "em": "🖥️",
+  "mission": "Build a one-page website that sells one real product or service.",
+  "days": [
+   {
+    "t": "Day 1: Learn the fundamentals",
+    "d": "Learn the basic page parts: headline, image, text, button. Pick one real thing to promote."
+   },
+   {
+    "t": "Day 2: Design and build the page",
+    "d": "Write the headline and a short pitch, add one image and a clear call-to-action button."
+   },
+   {
+    "t": "Day 3: Publish it and submit your work",
+    "d": "Put the page online (or save it) and describe what you built."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "What did you build?",
+    "ph": "Name the business, your headline, and the button text.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "What did you learn?",
+    "ph": "One thing that was hard and how you solved it.",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Names who the page is for",
+    "kw": [
+     "customer",
+     "audience",
+     "people",
+     "students",
+     "buyers"
+    ]
+   },
+   {
+    "t": "Has a clear headline",
+    "kw": [
+     "headline",
+     "title",
+     "heading"
+    ]
+   },
+   {
+    "t": "Has a call-to-action button",
+    "kw": [
+     "button",
+     "call to action",
+     "cta",
+     "order",
+     "contact",
+     "whatsapp"
+    ]
+   },
+   {
+    "t": "Reflects on what was learned",
+    "kw": [
+     "learn",
+     "difficult",
+     "hard",
+     "solved",
+     "mistake"
+    ]
+   }
+  ],
+  "img": "/img/challenge-web.jpg"
+ },
+ {
+  "id": "mmoney",
+  "title": "Track your money for 3 days",
+  "level": "Beginner",
+  "em": "💰",
+  "mission": "Record every cedi you spend for three days and find one place to save.",
+  "days": [
+   {
+    "t": "Day 1: Set up your tracker",
+    "d": "Make a simple list or table with date, item, amount and category."
+   },
+   {
+    "t": "Day 2: Record everything",
+    "d": "Write down every spend, even small ones like airtime and snacks."
+   },
+   {
+    "t": "Day 3: Find the pattern",
+    "d": "Add up each category and choose one spend to reduce."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "What did you record?",
+    "ph": "Total spent, biggest category, and your list.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "What will you change?",
+    "ph": "One spend you will cut and how much it saves.",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Lists real spending items",
+    "kw": [
+     "airtime",
+     "food",
+     "transport",
+     "data",
+     "snack",
+     "spent",
+     "gh",
+     "cedi"
+    ]
+   },
+   {
+    "t": "Gives a total or amounts",
+    "kw": [
+     "total",
+     "sum",
+     "altogether",
+     "gh",
+     "cedi"
+    ]
+   },
+   {
+    "t": "Names a biggest category",
+    "kw": [
+     "biggest",
+     "most",
+     "highest",
+     "category"
+    ]
+   },
+   {
+    "t": "Names a change to make",
+    "kw": [
+     "reduce",
+     "cut",
+     "save",
+     "change",
+     "instead"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pitch",
+  "title": "Pitch a business idea in 3 days",
+  "level": "Beginner",
+  "em": "🚀",
+  "mission": "Turn one idea into a clear one-minute pitch.",
+  "days": [
+   {
+    "t": "Day 1: Find the problem",
+    "d": "Talk to 3 people and write down the problem they face."
+   },
+   {
+    "t": "Day 2: Shape your solution",
+    "d": "Write what you sell, who buys it, and the price."
+   },
+   {
+    "t": "Day 3: Write your pitch",
+    "d": "Write a short pitch: problem, solution, price, first step."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "Your pitch",
+    "ph": "Problem, solution, customer, price.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "What feedback did you get?",
+    "ph": "What 3 people said and what you changed.",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "States the problem",
+    "kw": [
+     "problem",
+     "struggle",
+     "need",
+     "challenge"
+    ]
+   },
+   {
+    "t": "States the solution or product",
+    "kw": [
+     "solution",
+     "sell",
+     "product",
+     "service",
+     "offer"
+    ]
+   },
+   {
+    "t": "Gives a price or cost",
+    "kw": [
+     "price",
+     "cost",
+     "gh",
+     "cedi",
+     "charge"
+    ]
+   },
+   {
+    "t": "Includes real feedback",
+    "kw": [
+     "feedback",
+     "said",
+     "told",
+     "asked",
+     "people"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "poster",
+  "title": "Design a promo poster in 3 days",
+  "level": "Beginner",
+  "em": "🎨",
+  "mission": "Make a poster for a real local business using free tools.",
+  "days": [
+   {
+    "t": "Day 1: Choose the business",
+    "d": "Pick a business and note its offer, colours and contact."
+   },
+   {
+    "t": "Day 2: Design the poster",
+    "d": "Use a free design app. One headline, one image, one offer, contact details."
+   },
+   {
+    "t": "Day 3: Share and collect feedback",
+    "d": "Show 3 people and note what they say."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "Describe your poster",
+    "ph": "Business, headline, offer, colours, contact.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "What feedback did you get?",
+    "ph": "What worked and what to improve.",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Names the business",
+    "kw": [
+     "business",
+     "shop",
+     "salon",
+     "store",
+     "restaurant",
+     "brand"
+    ]
+   },
+   {
+    "t": "Has a headline or offer",
+    "kw": [
+     "headline",
+     "offer",
+     "discount",
+     "sale",
+     "promo"
+    ]
+   },
+   {
+    "t": "Includes contact details",
+    "kw": [
+     "contact",
+     "phone",
+     "whatsapp",
+     "number",
+     "call"
+    ]
+   },
+   {
+    "t": "Includes feedback",
+    "kw": [
+     "feedback",
+     "said",
+     "told",
+     "improve"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "app",
+  "title": "Build a tiny calculator in 3 days",
+  "level": "Intermediate",
+  "em": "📱",
+  "mission": "Write a small program that solves one real everyday calculation.",
+  "days": [
+   {
+    "t": "Day 1: Pick the calculation",
+    "d": "Choose something real: change, bills, discounts, grades."
+   },
+   {
+    "t": "Day 2: Write the program",
+    "d": "Use input, a few variables and print the result."
+   },
+   {
+    "t": "Day 3: Test it",
+    "d": "Try 3 different inputs and fix what breaks."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "What does it do?",
+    "ph": "Describe the inputs, the calculation, and the output. Paste a key line of code.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "How did you test it?",
+    "ph": "The 3 inputs you tried and the results.",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Takes an input",
+    "kw": [
+     "input",
+     "enter",
+     "type",
+     "ask"
+    ]
+   },
+   {
+    "t": "Does a calculation",
+    "kw": [
+     "calculate",
+     "add",
+     "multiply",
+     "total",
+     "percent",
+     "discount"
+    ]
+   },
+   {
+    "t": "Shows an output",
+    "kw": [
+     "print",
+     "show",
+     "display",
+     "result",
+     "output"
+    ]
+   },
+   {
+    "t": "Tested with several inputs",
+    "kw": [
+     "test",
+     "tried",
+     "input",
+     "result",
+     "bug"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "farm",
+  "title": "Plan a mini garden in 3 days",
+  "level": "Beginner",
+  "em": "🌱",
+  "mission": "Plan a small garden or pot farm for vegetables you eat.",
+  "days": [
+   {
+    "t": "Day 1: Choose crops and a spot",
+    "d": "Pick 2 vegetables, check sun and water access."
+   },
+   {
+    "t": "Day 2: Plan the work",
+    "d": "List seeds, soil, tools, cost and planting dates."
+   },
+   {
+    "t": "Day 3: Start or schedule it",
+    "d": "Plant if you can, or write the watering and harvest schedule."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "Your garden plan",
+    "ph": "Crops, space, cost and dates.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "What risks do you see?",
+    "ph": "Pests, water, weather and your fix.",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Names crops",
+    "kw": [
+     "tomato",
+     "pepper",
+     "okra",
+     "garden",
+     "vegetable",
+     "crop",
+     "onion",
+     "cabbage"
+    ]
+   },
+   {
+    "t": "Gives cost or tools",
+    "kw": [
+     "cost",
+     "gh",
+     "cedi",
+     "seed",
+     "tool",
+     "soil"
+    ]
+   },
+   {
+    "t": "Gives dates or schedule",
+    "kw": [
+     "week",
+     "day",
+     "date",
+     "plant",
+     "harvest",
+     "water"
+    ]
+   },
+   {
+    "t": "Names a risk and a fix",
+    "kw": [
+     "pest",
+     "risk",
+     "drought",
+     "rain",
+     "fix",
+     "protect"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "circuit",
+  "title": "Plan a safe wiring layout in 3 days",
+  "level": "Intermediate",
+  "em": "🔌",
+  "mission": "Draw and explain a safe layout for sockets and lights in one room.",
+  "days": [
+   {
+    "t": "Day 1: Measure the room",
+    "d": "Sketch the room with doors, windows and where things go."
+   },
+   {
+    "t": "Day 2: Place lights and sockets",
+    "d": "Mark each light, socket and switch, and list the cable runs."
+   },
+   {
+    "t": "Day 3: Check the safety",
+    "d": "Note the breaker, earthing and what a qualified electrician must do."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "Your layout",
+    "ph": "Describe where each light, socket and switch goes.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "Safety notes",
+    "ph": "What must be checked by a qualified electrician.",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Lists sockets and lights",
+    "kw": [
+     "socket",
+     "light",
+     "switch",
+     "lamp",
+     "bulb"
+    ]
+   },
+   {
+    "t": "Describes placement",
+    "kw": [
+     "wall",
+     "door",
+     "corner",
+     "metre",
+     "height",
+     "near"
+    ]
+   },
+   {
+    "t": "Mentions earth or breaker",
+    "kw": [
+     "earth",
+     "breaker",
+     "fuse",
+     "rcd",
+     "trip"
+    ]
+   },
+   {
+    "t": "Says a qualified electrician checks it",
+    "kw": [
+     "electrician",
+     "qualified",
+     "licensed",
+     "professional"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "shop",
+  "title": "Set up a small online shop in 3 days",
+  "level": "Intermediate",
+  "em": "🛍️",
+  "mission": "Plan a small online shop for 3 products you can really sell.",
+  "days": [
+   {
+    "t": "Day 1: Pick 3 products",
+    "d": "Choose products, cost price and selling price."
+   },
+   {
+    "t": "Day 2: Write your listings",
+    "d": "Title, photo idea, description and price for each."
+   },
+   {
+    "t": "Day 3: Plan delivery and payment",
+    "d": "How customers pay, how you deliver, how you handle problems."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "Your listings",
+    "ph": "3 products with price and a short description.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "Delivery and payment",
+    "ph": "How customers pay and get the product.",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Lists three products",
+    "kw": [
+     "product",
+     "item",
+     "1.",
+     "2.",
+     "3."
+    ]
+   },
+   {
+    "t": "Gives prices",
+    "kw": [
+     "price",
+     "gh",
+     "cedi",
+     "cost"
+    ]
+   },
+   {
+    "t": "Explains payment",
+    "kw": [
+     "momo",
+     "mobile money",
+     "cash",
+     "pay",
+     "payment"
+    ]
+   },
+   {
+    "t": "Explains delivery",
+    "kw": [
+     "deliver",
+     "delivery",
+     "pickup",
+     "rider",
+     "courier"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lang",
+  "title": "Introduce yourself in a new language",
+  "level": "Beginner",
+  "em": "🗣️",
+  "mission": "Write and practise a 10-line self-introduction in French, Chinese or Spanish.",
+  "days": [
+   {
+    "t": "Day 1: Learn the phrases",
+    "d": "Learn greeting, name, age, where you live, hobby."
+   },
+   {
+    "t": "Day 2: Write your introduction",
+    "d": "Write 10 lines in the language and check them."
+   },
+   {
+    "t": "Day 3: Practise out loud",
+    "d": "Say it to a friend or record yourself."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "Your introduction",
+    "ph": "Write your 10 lines here with the language named.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "How did practice go?",
+    "ph": "What was hard to say.",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Names the language",
+    "kw": [
+     "french",
+     "chinese",
+     "spanish",
+     "mandarin",
+     "language"
+    ]
+   },
+   {
+    "t": "Includes a greeting",
+    "kw": [
+     "hello",
+     "bonjour",
+     "hola",
+     "ni hao",
+     "nihao",
+     "greeting"
+    ]
+   },
+   {
+    "t": "Gives your name and details",
+    "kw": [
+     "name",
+     "age",
+     "live",
+     "hobby"
+    ]
+   },
+   {
+    "t": "Shows practice",
+    "kw": [
+     "practise",
+     "practice",
+     "said",
+     "recorded",
+     "friend"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "health",
+  "title": "Make a family health checklist",
+  "level": "Beginner",
+  "em": "🩺",
+  "mission": "Make a safety and wellbeing checklist for your home.",
+  "days": [
+   {
+    "t": "Day 1: Walk through your home",
+    "d": "Note hazards: stairs, cables, medicines, water."
+   },
+   {
+    "t": "Day 2: Write the checklist",
+    "d": "List 10 checks with who is responsible."
+   },
+   {
+    "t": "Day 3: Fix one thing",
+    "d": "Fix one item and note the result."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "Your checklist",
+    "ph": "10 checks for your home.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "What did you fix?",
+    "ph": "One fix and the result.",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Has several checks",
+    "kw": [
+     "check",
+     "1.",
+     "2.",
+     "3."
+    ]
+   },
+   {
+    "t": "Covers medicine or safety",
+    "kw": [
+     "medicine",
+     "safety",
+     "hazard",
+     "first aid",
+     "cable",
+     "water"
+    ]
+   },
+   {
+    "t": "Names who does what",
+    "kw": [
+     "who",
+     "mother",
+     "father",
+     "sister",
+     "brother",
+     "me",
+     "responsible"
+    ]
+   },
+   {
+    "t": "Records a real fix",
+    "kw": [
+     "fixed",
+     "fix",
+     "changed",
+     "moved",
+     "done"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "portfolio",
+  "title": "Publish your learnOVA portfolio",
+  "level": "Beginner",
+  "em": "📁",
+  "mission": "Finish your profile and put your best builds in your portfolio.",
+  "days": [
+   {
+    "t": "Day 1: Choose your best work",
+    "d": "Pick 2 builds you are proud of."
+   },
+   {
+    "t": "Day 2: Write your headline and bio",
+    "d": "A short line about what you can do and the skills you have."
+   },
+   {
+    "t": "Day 3: Publish and share",
+    "d": "Publish your portfolio and send the link to 3 people."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "Your headline and bio",
+    "ph": "Paste what you wrote.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "Who did you share it with?",
+    "ph": "And what did they say?",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Has a headline",
+    "kw": [
+     "headline",
+     "i am",
+     "i build",
+     "student"
+    ]
+   },
+   {
+    "t": "Names skills",
+    "kw": [
+     "skill",
+     "can",
+     "build",
+     "design",
+     "write",
+     "code"
+    ]
+   },
+   {
+    "t": "Mentions a build or project",
+    "kw": [
+     "build",
+     "project",
+     "built",
+     "made"
+    ]
+   },
+   {
+    "t": "Says it was shared",
+    "kw": [
+     "shared",
+     "sent",
+     "told",
+     "link"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "data",
+  "title": "Collect and chart your own data",
+  "level": "Intermediate",
+  "em": "📊",
+  "mission": "Collect 10 data points about something around you and say what they show.",
+  "days": [
+   {
+    "t": "Day 1: Choose a question",
+    "d": "e.g. daily prices, waiting times, rain, steps."
+   },
+   {
+    "t": "Day 2: Collect 10 data points",
+    "d": "Write each reading with date or place."
+   },
+   {
+    "t": "Day 3: Find the pattern",
+    "d": "Work out the average, highest and lowest and write one finding."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "Your data and finding",
+    "ph": "List the 10 values and what they show.",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "Limits of your data",
+    "ph": "What could make it wrong?",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Has a clear question",
+    "kw": [
+     "question",
+     "measure",
+     "price",
+     "time",
+     "how many"
+    ]
+   },
+   {
+    "t": "Lists several values",
+    "kw": [
+     "1.",
+     "2.",
+     "3.",
+     "average",
+     "values"
+    ]
+   },
+   {
+    "t": "Gives average, highest or lowest",
+    "kw": [
+     "average",
+     "mean",
+     "highest",
+     "lowest",
+     "maximum",
+     "minimum",
+     "total"
+    ]
+   },
+   {
+    "t": "Names a limit",
+    "kw": [
+     "limit",
+     "wrong",
+     "small",
+     "sample",
+     "only",
+     "bias"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "safe",
+  "title": "Secure your digital life",
+  "level": "Beginner",
+  "em": "🔐",
+  "mission": "Make your accounts safer in one weekend.",
+  "days": [
+   {
+    "t": "Day 1: List your accounts",
+    "d": "Write down email, social media, mobile money and school accounts."
+   },
+   {
+    "t": "Day 2: Strengthen them",
+    "d": "Change weak passwords, turn on two-step login, check recovery numbers."
+   },
+   {
+    "t": "Day 3: Teach someone",
+    "d": "Show one person how to do the same."
+   }
+  ],
+  "fields": [
+   {
+    "k": "what",
+    "label": "What did you secure?",
+    "ph": "Accounts you improved and what you changed. No passwords!",
+    "min": 60
+   },
+   {
+    "k": "learn",
+    "label": "Who did you teach?",
+    "ph": "And what did you tell them?",
+    "min": 40
+   }
+  ],
+  "checks": [
+   {
+    "t": "Lists accounts",
+    "kw": [
+     "email",
+     "facebook",
+     "whatsapp",
+     "momo",
+     "instagram",
+     "account"
+    ]
+   },
+   {
+    "t": "Mentions passwords or two-step",
+    "kw": [
+     "password",
+     "two-step",
+     "2fa",
+     "verification",
+     "pin"
+    ]
+   },
+   {
+    "t": "Does not just repeat the same text",
+    "kw": [
+     "changed",
+     "turned on",
+     "enabled",
+     "updated"
+    ]
+   },
+   {
+    "t": "Teaches someone",
+    "kw": [
+     "taught",
+     "showed",
+     "told",
+     "friend",
+     "family"
+    ]
+   }
+  ],
+  "img": "/img/challenge-safe.jpg"
+ }
+]

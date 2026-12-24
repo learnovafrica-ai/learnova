@@ -186,3 +186,19 @@ Set these environment variables on your host:
 The key stays on the server. Signed-in learners only. The server logs one line per answer (tier, model, time, tokens) and never logs message text.
 
 **After you add or change courses**, rebuild the search index: `npm run build:kb` (needs Playwright with Chromium on your computer). It reads the finished pages, so the bot always matches what learners see. Edit `bot-app-kb.js` when app rules change. Run `npm test` (backend) and `npm run test:bot` (bot, uses a mock AI, no key needed).
+
+## Practice questions in the bot
+
+`bot-pq.json` holds exam-style practice questions (WASSCE-style senior high school subjects and first-year university courses) that the bot uses when a learner asks for past questions, practice or a quiz. They are original questions written in the style of those exams, not copies of real papers.
+
+Each entry: `{"lvl":"shs"|"uni","sub":"Physics","topic":"Heat","q":"...","o":["opt A","opt B","opt C","opt D"],"a":"B","x":"short explanation"}`. Use plain text, no `<` or `>` characters, exactly 4 options and one correct letter. Add entries to the array and redeploy; no code change is needed. The bot matches on the subject name (for example "give me physics questions") and on topic words.
+
+## Builder mode
+
+After a learner finishes all 4 levels of a course, its capstone project unlocks under Home > Start building (or Work > Builder mode). `builder-projects.json` holds one project per course id: steps, guided fields, a checklist, and for code projects a starter file. Kinds: `web` (HTML editor with live preview), `python` (editor with a Run button that loads Pyodide from jsDelivr on demand), `doc` (guided write-up).
+
+Review: with `ANTHROPIC_API_KEY` set, OVA checks the work against the checklist (pass mark 70%; code checks must also match their regex). Without a key a quick key-point check is used (pass mark 80%). A passed build earns a Builder badge, appears on the public portfolio page, and is added to the learner's portfolio items. Learners get 6 reviews per build per day. Builds are stored in `db.docs['builds/<uid>']`. To add or change a project, edit `builder-projects.json` (checks use `kw` keyword lists for written work and `re` regex strings for code).
+
+## Projects library and Weekly Builder Challenge
+- Builder mode now opens with four real-world project tiles (Build an app, Start a business, Create a website, Build electronics). Tapping a tile filters the course projects; the mapping is `LIBCATS` in `server.js`.
+- A Weekly Builder Challenge (3-day mission, open to everyone) rotates every Monday through `challenges.json`. Students hand in two short answers, OVA reviews them against a checklist (same reviewer as course builds), and a pass adds a "Challenge:" entry to the portfolio. API: `/api/challenge/get|save|submit`. Add more missions by appending to `challenges.json`.

@@ -48,4 +48,7 @@ module.exports = [
 ['languages', 'Language courses',
   'french chinese spanish language speak pronunciation pinyin tones',
   'learnOVA has Master French, Master Chinese and Master Spanish courses with greetings, pronunciation, vocabulary, grammar and practice, each with 4 levels.'],
+['builder', 'Builder mode: build a project after a course',
+  'builder build mode project capstone portfolio badge review build something website code python after course finish unlock',
+  'Builder mode (home screen > Start building, or Work tab > Builder mode) gives every course a real project to build after you finish all 4 levels. Web Design has a code editor with live preview, Python courses have a code editor you can run, and the other courses use a guided write-up such as a plan, budget or proposal. Tick the steps, fill in your work (it saves as you type), then press Submit for review. OVA checks it against a checklist and shows what is met and what to add. You need 70% to pass (80% if the AI reviewer is off). A passed build earns a Builder badge and is added to your portfolio, and you can resubmit to improve it. You get 6 reviews per build per day.'],
 ];
