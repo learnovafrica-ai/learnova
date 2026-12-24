@@ -1176,8 +1176,10 @@ function welcomeOnce(){
   if(welcomed)return;welcomed=true;setTimeout(maybeInterests,1500);if(ST.welcome===false)return;
   var h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',n=(CN||'').trim().split(' ')[0],
       msg=g+(n?', '+n:'')+'! Welcome to learn Ova. '+(owned.length?statusTxt():'Pick a course in the Courses tab and I will guide you.');
+  var d0=new Date(),xmas=d0.getMonth()===11&&d0.getDate()<=26;
+  if(xmas)msg='Merry Christmas'+(n?', '+n:'')+'! '+msg;
   var r=$('robot');r.classList.add('wave');setTimeout(function(){r.classList.remove('wave')},2600);
-  bubble(g+(n?', '+n:'')+'! Welcome to learnOVA. Tap me to chat.',8000);
+  bubble(xmas?'\uD83C\uDF84 Merry Christmas'+(n?', '+n:'')+'! Tap me to chat.':g+(n?', '+n:'')+'! Welcome to learnOVA. Tap me to chat.',8000);
   speak(msg,function(){if(armed)return;armed=true;document.addEventListener('pointerdown',function(){speak(msg)},{once:true})});
 }
 (function(){var r=$('robot'),sx,sy,ox,oy,mv=false,down=false;

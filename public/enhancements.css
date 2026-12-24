@@ -148,3 +148,6 @@
 #profile .pstats div{background:#ffffff14;border:1px solid #ffffff24;border-radius:16px;padding:12px 4px;font-size:12px}
 #profile .pstats b{display:block;font-size:24px}
 #profile .phero .lesson{color:var(--text);text-align:left}
+
+/* learnOVA logo in the header and side bar */
+.ig-word{display:inline-block;box-sizing:border-box;width:166px;max-width:52vw;height:auto!important;aspect-ratio:664/140;padding:0!important;font-size:0!important;background:url(img/logo-mark.jpg) center/cover no-repeat!important;border-radius:10px}
