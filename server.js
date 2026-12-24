@@ -254,7 +254,31 @@ const _cf=parseFloat(process.env.CASHOUT_FEE_PCT);const CASH_FEE=(isNaN(_cf)?1:M
 const r2=n=>Math.round(n*100)/100;
 const payNet=o=>o.net!==undefined?o.net:o.amount,payFee=o=>o.fee||0;
 
-const isMer=u=>!!(db.users[u]&&db.users[u].merchant);
+// ---- Business numbers for the admin page (last 30 days against the 30 days before). The admin account is left out.
+function bizStats(){
+  const now=Date.now(),D=864e5,ids=Object.keys(db.users).filter(u=>db.users[u].email!==ADMIN),real=new Set(ids);
+  const docs=p=>Object.keys(db.docs).filter(k=>k.startsWith(p)).map(k=>db.docs[k]);
+  const sum=(a,f)=>r2(a.reduce((t,x)=>t+(+f(x)||0),0)),cur=t=>t>now-30*D,prev=t=>t>now-60*D&&t<=now-30*D;
+  const pct=(a,b)=>b>0?Math.round((a-b)/b*1000)/10:null,div=(a,b)=>b?r2(a/b):0;
+  const buys=docs('buys/').filter(b=>real.has(b.uid)),deps=docs('deposits/').filter(d=>d.status==='approved'&&real.has(d.uid)),pays=docs('payouts/').filter(p=>real.has(p.uid));
+  const fresh=ids.filter(u=>cur(db.users[u].created||0)).length,fresh0=ids.filter(u=>prev(db.users[u].created||0)).length;
+  const perBuyer={},perCourse={};buys.forEach(b=>{perBuyer[b.uid]=(perBuyer[b.uid]||0)+1;(b.ids||[]).forEach(i=>perCourse[i]=(perCourse[i]||0)+1)});
+  const buyers=Object.keys(perBuyer).length,bals=ids.map(u=>avail(u)),sales=sum(buys,b=>b.total);
+  const cashFees=sum(pays.filter(p=>p.status==='paid'),p=>p.fee),mktFees=sum(mordersAll().filter(o=>o.status==='completed'),o=>o.price*FEE);
+  const refCost=r2(ids.reduce((t,u)=>t+earned(u),0));
+  const s30=sum(buys.filter(b=>cur(b.at)),b=>b.total),s60=sum(buys.filter(b=>prev(b.at)),b=>b.total);
+  const d30=sum(deps.filter(d=>cur(d.at)),d=>d.amount),d60=sum(deps.filter(d=>prev(d.at)),d=>d.amount);
+  return {learners:ids.length,new30:fresh,newPrev:fresh0,userGrowth:pct(ids.length,ids.length-fresh),signupChange:pct(fresh,fresh0),
+    active3:ids.filter(u=>(db.users[u].seen||0)>now-3*D).length,active30:ids.filter(u=>(db.users[u].seen||0)>now-30*D).length,banned:ids.filter(u=>db.users[u].banned).length,
+    sales,sales30:s30,salesGrowth:pct(s30,s60),deposits:sum(deps,d=>d.amount),deposits30:d30,depositGrowth:pct(d30,d60),
+    cashFees,mktFees,refCost,net:r2(sales+cashFees+mktFees-refCost),
+    cashedOut:sum(pays.filter(p=>p.status==='paid'),p=>p.net!==undefined?p.net:p.amount),pendingOut:sum(pays.filter(p=>p.status==='pending'),p=>p.amount),
+    walletTotal:sum(bals,x=>x),walletAvg:div(sum(bals,x=>x),ids.length),withMoney:bals.filter(x=>x>0).length,
+    buyers,conversion:ids.length?Math.round(buyers/ids.length*1000)/10:0,perBuyer:div(sales,buyers),perLearner:div(sales,ids.length),avgOrder:div(sales,buys.length),
+    repeat:buyers?Math.round(Object.values(perBuyer).filter(n=>n>1).length/buyers*1000)/10:0,
+    top:Object.entries(perCourse).sort((a,b)=>b[1]-a[1]).slice(0,5)};
+}
+const isMer=u=>!!(db.users[u]&&db.users[u].merchant&&!db.users[u].banned);
 const merName=u=>(db.docs['merchants/'+u]||{}).name||'';
 // Cedi rates a merchant sets per US$1. sell = cedis a learner pays to buy $1 (deposit). buy = cedis the merchant pays for $1 (cash out).
 const merRate=(u,k)=>+((db.docs['merchants/'+u]||{})[k])||0;
@@ -391,12 +415,13 @@ function api(q,r,j){
       const rc=String(j.ref||'').trim().toUpperCase().slice(0,30),rcd=rc&&db.docs['codes/'+rc];
       if(rc&&!rcd)return send(r,400,{error:'That friend code was not found. Check it or leave it empty.'});
       id=crypto.randomUUID();const salt=crypto.randomBytes(16).toString('hex');
-      db.users[id]={email,salt,hash:hash(pw,salt)};
+      db.users[id]={email,salt,hash:hash(pw,salt),created:Date.now()};
       if(rc){db.docs['refs/'+rc+'/uses/'+id]={at:Date.now()};db.docs['data/users/'+id+'/profile']={used:rc}}
       welcomeMail(email);
     }else if(!id||db.users[id].hash!==hash(pw,db.users[id].salt))return send(r,401,{error:'Wrong email or password'});
+    if(db.users[id].banned)return send(r,403,{error:'This account has been banned. Contact the admin.'});
     if(MER_EMAILS.includes(email)){db.users[id].merchant=true;if(!(db.docs['merchants/'+id]||{}).name)db.docs['merchants/'+id]=Object.assign({info:MERCHANT,buy:0,sell:0},db.docs['merchants/'+id],{name:'learnOVA Merchant'})}
-    const token=crypto.randomBytes(24).toString('hex');db.sessions[token]=id;save();
+    db.users[id].seen=Date.now();const token=crypto.randomBytes(24).toString('hex');db.sessions[token]=id;save();
     return send(r,200,{token,id});
   }
   if(u==='/api/reset'){
@@ -407,13 +432,16 @@ function api(q,r,j){
     save();return send(r,200,{ok:1});
   }
   if(u==='/api/portfolio/public'){
-    const sl=String(j.slug||'');const uid=sl.length>=6&&Object.keys(db.users).find(k=>k.startsWith(sl)),p=uid&&pub(uid);
+    const sl=String(j.slug||'');const uid=sl.length>=6&&Object.keys(db.users).find(k=>k.startsWith(sl)),p=uid&&!db.users[uid].banned&&pub(uid);
     return p?send(r,200,p):send(r,404,{error:'Portfolio not found'});
   }
   if(u==='/api/config')return send(r,200,{info:MERCHANT,instagram:IG_URL,botAI:brain.enabled});
   const id=db.sessions[(q.headers.authorization||'').replace('Bearer ','')];
   if(!id)return send(r,401,{error:'Sign in required'});
   if(Date.now()-lastSweep>1000){lastSweep=Date.now();sweep()}
+  const me0=db.users[id];
+  if(!me0||me0.banned)return send(r,401,{error:'Sign in required'});
+  if(!me0.seen||Date.now()-me0.seen>36e5){me0.seen=Date.now();save()}
   SEEN.set(id,Date.now());
   // ---- Homepage PDFs: the admin uploads PDFs only; every signed-in learner sees them on Home (second card) and reads them right there.
   if(u==='/api/homepdf'){return send(r,200,{pdfs:pdfList().filter(x=>!x.uid).map(x=>({id:x.id,title:x.title,name:x.name,size:x.size,at:x.at,by:x.uid?nm(x.uid):'learnOVA',av:x.uid?avOf(x.uid):'',mine:x.uid===id,likes:(x.likes||[]).length,liked:(x.likes||[]).includes(id),comments:(x.comments||[]).slice(-60).map(c=>({id:c.id,by:nm(c.uid),av:avOf(c.uid),mine:c.uid===id,text:c.text,at:c.at})),ncomments:(x.comments||[]).length}))})}
@@ -1136,7 +1164,7 @@ function api(q,r,j){
     }
     if(u==='/api/m/order'){
       const g=db.docs['gigs/'+j.gig];
-      if(!g||g.status!=='approved')return bad('This service is not available');
+      if(!g||g.status!=='approved'||(db.users[g.uid]||{}).banned)return bad('This service is not available');
       if(g.uid===me)return bad('You cannot order your own service');
       if(muted(me))return bad('Your marketplace access has been paused. Contact the admin.');
       const bal=wallet(me);if(bal<g.price)return bad('Your wallet has $'+bal.toFixed(2)+' but this costs $'+g.price.toFixed(2)+'. Tap Deposit on Home to add money first.');
@@ -1156,7 +1184,7 @@ function api(q,r,j){
       const users=[],practicals=[];let purchases=0,referrals=0;
       for(const uid in db.users){
         const pr=db.docs['data/users/'+uid+'/profile']||{},owned=pr.owned||[],rv=db.docs['reviews/'+uid]||{};
-        purchases+=owned.length;users.push({id:uid,email:db.users[uid].email,owned,prog:pr.prog||{},verified:verified(uid),merchant:isMer(uid),pro:isPro(uid),muted:muted(uid)});
+        purchases+=owned.length;users.push({id:uid,email:db.users[uid].email,owned,prog:pr.prog||{},verified:verified(uid),merchant:isMer(uid),pro:isPro(uid),muted:muted(uid),banned:!!db.users[uid].banned,isAdmin:db.users[uid].email===ADMIN,seen:db.users[uid].seen||0,bal:wallet(uid)});
         for(const k in (pr.pra||{}))practicals.push({uid,email:db.users[uid].email,key:k,text:pr.pra[k],review:rv[k]||null});
       }
       for(const k in db.docs)if(/^refs\/[^/]+\/uses\/[^/]+$/.test(k))referrals++;
@@ -1175,12 +1203,19 @@ function api(q,r,j){
       const gigs=gigsAll().map(g=>Object.assign({},g,{email:(db.users[g.uid]||{}).email})).sort((a,b)=>b.at-a.at);
       const disputes=mordersAll().filter(o=>o.status==='disputed').map(o=>Object.assign({},o,{buyerEmail:(db.users[o.buyer]||{}).email,sellerEmail:(db.users[o.seller]||{}).email}));
       const mapps=Object.keys(db.docs).filter(k=>k.startsWith('mapps/')&&db.docs[k].app).map(k=>{const o=db.docs[k],uid=k.slice(6);return {uid,email:(db.users[uid]||{}).email,status:isMer(uid)?'approved':(o.status==='approved'?'rejected':o.status),score:o.score,at:o.submittedAt||0,app:o.app,note:o.note||'',started:o.startedAt,attempts:o.attempts||0}}).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at);
-      return send(r,200,{homepdfs:pdfList().map(x=>Object.assign({},x,{by:x.uid?(db.users[x.uid]||{}).email:'admin',likes:(x.likes||[]).length})),stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length,pendingLessons:lessons.filter(o=>o.status==='submitted').length},users,practicals,requests,deposits,lessons,jobs,payouts,reports,live,gigs,disputes,mapps});
+      return send(r,200,{homepdfs:pdfList().map(x=>Object.assign({},x,{by:x.uid?(db.users[x.uid]||{}).email:'admin',likes:(x.likes||[]).length})),stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length,pendingLessons:lessons.filter(o=>o.status==='submitted').length},biz:bizStats(),users,practicals,requests,deposits,lessons,jobs,payouts,reports,live,gigs,disputes,mapps});
     }
     if(u==='/api/admin/homepdf/set'){const e=addPdf(id,j);return typeof e==='string'?send(r,400,{error:e}):send(r,200,{ok:1})}
     if(u==='/api/admin/homepdf/clear'){
       const l=db.docs['homepdfs']||[],gone=j.id?l.filter(x=>x.id===String(j.id)):l;
       gone.forEach(x=>fileDrop(x.f));db.docs['homepdfs']=l.filter(x=>!gone.includes(x));save();return send(r,200,{ok:1});
+    }
+    if(u==='/api/admin/ban'){
+      const us=db.users[j.uid];if(!us)return send(r,404,{error:'No such user'});
+      if(us.email===ADMIN)return send(r,400,{error:'You cannot ban the admin account'});
+      us.banned=!!j.on;
+      if(us.banned)for(const t in db.sessions)if(db.sessions[t]===j.uid)delete db.sessions[t];
+      save();return send(r,200,{ok:1});
     }
     if(u==='/api/admin/resetcode'){
       const us=db.users[j.uid];if(!us)return send(r,404,{error:'No such user'});
