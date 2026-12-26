@@ -488,7 +488,9 @@ function api(q,r,j){
       if(muted(id))return send(r,403,{error:'You cannot post right now.'});
       if(limited('feed:'+id,4))return send(r,429,{error:'Wait a minute before posting again.'});
       const text=tx(j.text,1000),got=[];let total=0;
-      for(const f of (Array.isArray(j.files)?j.files.slice(0,4):[])){
+      const files=Array.isArray(j.files)?j.files:[];
+      if(files.length>5)return send(r,400,{error:'A post can have up to 5 pictures.'});
+      for(const f of files){
         const buf=Buffer.from(String(f&&f.data||''),'base64'),name=tx(f&&f.name,120),mime=feedType(name,buf);
         if(!mime)return send(r,400,{error:name+' is not allowed. Use pictures, PDF, Word, Excel, PowerPoint or text files. No videos.'});
         total+=buf.length;got.push({name,mime,buf});
