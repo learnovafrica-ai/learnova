@@ -1415,6 +1415,10 @@ function api(q,r,j){
         const mailed=(old.mailed||[]).map(Number);j.data.mailed=mailed;
         var fresh=Object.keys(j.data.prog||{}).filter(c=>+j.data.prog[c]>=4&&!(+((old.prog||{})[c])>=4)&&!mailed.includes(+c));
         fresh.forEach(c=>mailed.push(+c));
+        // completion dates for certificates are stamped here and kept; whatever the phone sends is ignored
+        const doneAt=Object.assign({},old.doneAt);
+        for(const c in j.data.prog||{})if(+j.data.prog[c]>=4&&!(+((old.prog||{})[c])>=4)&&!doneAt[c])doneAt[c]=Date.now();
+        j.data.doneAt=doneAt;
         db.docs[p]=j.data;save();fresh.forEach(c=>courseDoneMail(id,c));return send(r,200,{ok:1});
       }
       db.docs[p]=j.data;save();return send(r,200,{ok:1});

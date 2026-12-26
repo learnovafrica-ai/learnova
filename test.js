@@ -10,6 +10,9 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   const set=(d)=>api('db',{op:'set',path:'data/users/'+ama.id+'/profile',data:d},ama.token);
   const pra={};for(let l=0;l<4;l++)pra['1:'+l+':4']='Practical report number '+l+' with enough detail';
   await set({prog:{1:4},pra,name:'Ama'});
+  {const get=async()=>(await api('db',{op:'get',path:'data/users/'+ama.id+'/profile'},ama.token)).j.data.doneAt||{};
+    const first=(await get())[1];ok('finishing a course records the date',first>0);
+    await set({prog:{1:4},pra,name:'Ama',doneAt:{1:5}});ok('the completion date cannot be changed by the phone',(await get())[1]===first)}
   ok('finished course can publish a portfolio',(await api('portfolio/save',{published:true,items:[]},ama.token)).j.ok===1);
   const ver=async()=>(await api('portfolio/public',{slug:ama.id.slice(0,8)})).j.verified;
   ok('bot chat needs sign in',(await api('bot/chat',{q:'hi'})).s===401);
