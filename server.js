@@ -166,6 +166,22 @@ function iconPng(n){if(ICO[n])return ICO[n];const raw=Buffer.alloc(n*(n*4+1));co
 function iconFallback(f){const m=f.match(/^\/img\/icon(?:-(180|512)|-maskable-(192|512))?\.png$/);if(!m)return null;return iconPng(+(m[1]||m[2]||192))}
 const slug=u=>String(u).slice(0,8);
 const nameOf=u=>(db.docs['data/users/'+u+'/profile']||{}).name||'Learner';
+const stdOf=u=>((db.docs['data/users/'+u+'/profile']||{}).std||[]).map(Number);
+// Standard tier: $5-$15, scaled from the Premium price ($7-$45). No Builder mode.
+const stdPrice=n=>Math.max(5,Math.min(15,Math.round(5+(PRICES[n]-7)*10/38)));
+const buildDone=u=>done(u).filter(c=>!stdOf(u).includes(c));
+// Feed: pictures and documents only. The type is checked from the bytes, so a renamed video is refused.
+function feedType(name,b){
+  const x=(String(name).toLowerCase().match(/\.([a-z0-9]+)$/)||[])[1],h=b.slice(0,12).toString('latin1');
+  if((x==='jpg'||x==='jpeg')&&h.startsWith('\xff\xd8\xff'))return 'image/jpeg';
+  if(x==='png'&&h.startsWith('\x89PNG'))return 'image/png';
+  if(x==='gif'&&h.startsWith('GIF8'))return 'image/gif';
+  if(x==='webp'&&h.startsWith('RIFF')&&h.slice(8)==='WEBP')return 'image/webp';
+  if(x==='pdf'&&h.startsWith('%PDF-'))return 'application/pdf';
+  if(['docx','xlsx','pptx'].includes(x)&&h.startsWith('PK\x03\x04'))return 'application/octet-stream';
+  if(['txt','csv'].includes(x)&&!b.includes(0))return 'text/plain';
+  return '';
+}
 const done=u=>Object.entries((db.docs['data/users/'+u+'/profile']||{}).prog||{}).filter(e=>+e[1]>=4).map(e=>+e[0]);
 const tx=(x,n)=>String(x||'').trim().slice(0,n);
 // A course is Verified when it is finished AND the admin approved a practical at every one of its 4 levels.
@@ -444,6 +460,56 @@ function api(q,r,j){
   if(!me0.seen||Date.now()-me0.seen>36e5){me0.seen=Date.now();save()}
   SEEN.set(id,Date.now());
   // ---- Homepage PDFs: the admin uploads PDFs only; every signed-in learner sees them on Home (second card) and reads them right there.
+  if(u.startsWith('/api/feed/')||u==='/api/tiers'){
+    if(u==='/api/tiers')return send(r,200,{std:stdOf(id)});
+    const F=db.docs.feed=db.docs.feed||[],boss=!!ADMIN&&db.users[id].email===ADMIN;
+    const W=db.docs.follows=db.docs.follows||{},mine=W[id]||[],followers=x=>Object.values(W).filter(l=>l.includes(x)).length;
+    const vn=x=>nm(x)+((db.users[x]||{}).vbadge?' ✓':'');
+    const view=p=>({id:p.id,uid:p.uid,name:vn(p.uid),av:avOf(p.uid),text:p.text,at:p.at,files:p.files,me:p.uid===id,mine:boss||p.uid===id,following:mine.includes(p.uid),likes:(p.likes||[]).length,liked:(p.likes||[]).includes(id),comments:(p.comments||[]).map(c=>({id:c.id||(c.id=crypto.randomBytes(6).toString('hex')),parent:c.parent||'',name:vn(c.uid),text:c.text}))});
+    /* stories: only the person who posted sees the like count; replies are private messages, never shown on the story */
+    const storyView=p=>{const v=view(p);v.story=true;v.comments=[];if(!v.me)v.likes=null;return v};
+    if(u==='/api/feed/list'){const L=F.slice().reverse();return send(r,200,{posts:L.filter(p=>!p.story).slice(0,30).map(view),stories:L.filter(p=>p.story&&Date.now()-p.at<864e5).slice(0,20).map(storyView),followers:followers(id),following:mine.length})}
+    if(u==='/api/feed/me'){const card=x=>({uid:x,name:vn(x),av:avOf(x),following:mine.includes(x)}),live=x=>db.users[x]&&!db.users[x].banned;
+      return send(r,200,{verified:!!db.users[id].vbadge,followers:Object.keys(W).filter(x=>W[x].includes(id)&&live(x)).map(card),following:mine.filter(live).map(card),posts:F.filter(p=>p.uid===id&&!p.story).length})}
+    if(u==='/api/feed/search'){const q=tx(j.q,40).toLowerCase();return send(r,200,{people:Object.keys(db.users).filter(x=>x!==id&&!db.users[x].banned&&nm(x).toLowerCase().includes(q)).slice(0,20).map(x=>{const n=db.docs['net/'+x]||{};return {uid:x,name:vn(x),av:avOf(x),goal:n.visible?n.goal||'':'',followers:followers(x),following:mine.includes(x)}})})}
+    if(u==='/api/feed/follow'){const x=String(j.uid||'');if(x===id||!Object.hasOwn(db.users,x))return send(r,400,{error:'You cannot follow that account.'});W[id]=mine.includes(x)?mine.filter(y=>y!==x):[...mine,x];save();return send(r,200,{ok:1})}
+    if(u==='/api/feed/like'||u==='/api/feed/comment'){
+      const p=F.find(p=>p.id===j.id);if(!p)return send(r,404,{error:'Post not found'});
+      if(u==='/api/feed/like'){const l=p.likes||[];p.likes=l.includes(id)?l.filter(y=>y!==id):[...l,id]}
+      else if(p.story){const text=tx(j.text,300);
+        if(p.uid===id||!db.users[p.uid]||!text||muted(id)||limited('fc:'+id,10))return send(r,400,{error:'Message not sent.'});
+        const th='dm/'+pkey(id,p.uid),d=db.docs[th]=db.docs[th]||{a:id,b:p.uid,msgs:[]};
+        d.msgs.push({from:id,text:'Replied to your story: '+text,at:Date.now(),type:''});d.msgs=d.msgs.slice(-200)}
+      else{const text=tx(j.text,300);if(!text||muted(id)||limited('fc:'+id,10))return send(r,400,{error:'Comment not posted.'});const L=p.comments=p.comments||[],to=L.find(c=>c.id&&c.id===j.parent);
+        L.push({id:crypto.randomBytes(6).toString('hex'),parent:to?(to.parent||to.id):'',uid:id,text});p.comments=p.comments.slice(-100)}
+      save();return send(r,200,{ok:1});
+    }
+    if(u==='/api/feed/post'){
+      if(muted(id))return send(r,403,{error:'You cannot post right now.'});
+      if(limited('feed:'+id,4))return send(r,429,{error:'Wait a minute before posting again.'});
+      const text=tx(j.text,1000),got=[];let total=0;
+      for(const f of (Array.isArray(j.files)?j.files.slice(0,4):[])){
+        const buf=Buffer.from(String(f&&f.data||''),'base64'),name=tx(f&&f.name,120),mime=feedType(name,buf);
+        if(!mime)return send(r,400,{error:name+' is not allowed. Use pictures, PDF, Word, Excel, PowerPoint or text files. No videos.'});
+        total+=buf.length;got.push({name,mime,buf});
+      }
+      if(total>5e6)return send(r,400,{error:'Files must be 5 MB or less in total.'});
+      if(!text&&!got.length)return send(r,400,{error:'Write something or add a file.'});
+      const story=!!j.story;if(story&&!(got.length===1&&got[0].mime.startsWith('image/')))return send(r,400,{error:'A story is one picture.'});
+      F.push({story,id:crypto.randomBytes(8).toString('hex'),uid:id,text,at:Date.now(),files:got.map(g=>({id:newFile(id,'feed',g.mime,g.buf),name:g.name,mime:g.mime}))});
+      while(F.length>500)F.shift().files.forEach(f=>fileDrop(f.id));
+      save();return send(r,200,{ok:1});
+    }
+    if(u==='/api/feed/del'){
+      const i=F.findIndex(p=>p.id===j.id&&(boss||p.uid===id));if(i<0)return send(r,404,{error:'Post not found'});
+      F.splice(i,1)[0].files.forEach(f=>fileDrop(f.id));save();return send(r,200,{ok:1});
+    }
+    if(u==='/api/feed/file'){
+      const f=F.flatMap(p=>p.files).find(x=>x.id===j.id);if(!f)return send(r,404,{error:'File removed'});
+      return fileLoad(f.id).then(b=>{if(!b)return send(r,404,{error:'File removed'});r.writeHead(200,{'Content-Type':f.mime,'Content-Length':b.length,'X-Content-Type-Options':'nosniff','Content-Disposition':'attachment'});r.end(b)});
+    }
+    return send(r,404,{error:'Not found'});
+  }
   if(u==='/api/homepdf'){return send(r,200,{pdfs:pdfList().filter(x=>!x.uid).map(x=>({id:x.id,title:x.title,name:x.name,size:x.size,at:x.at,by:x.uid?nm(x.uid):'learnOVA',av:x.uid?avOf(x.uid):'',mine:x.uid===id,likes:(x.likes||[]).length,liked:(x.likes||[]).includes(id),comments:(x.comments||[]).slice(-60).map(c=>({id:c.id,by:nm(c.uid),av:avOf(c.uid),mine:c.uid===id,text:c.text,at:c.at})),ncomments:(x.comments||[]).length}))})}
   if(u==='/api/homepdf/post')return send(r,403,{error:'Only the admin can post PDFs, in the Library'});
   if(u==='/api/homepdf/del'){const x=(db.docs['homepdfs']||[]).find(p=>p.id===String(j.id||''));if(!x||x.uid!==id)return send(r,404,{error:'Post not found'});dropPdf(x.id);save();return send(r,200,{ok:1})}
@@ -515,20 +581,20 @@ function api(q,r,j){
     return;
   }
   if(u==='/api/build/list'){
-    const dn=done(id),bs=buildsOf(id);
-    return send(r,200,{ai:brain.enabled,list:Object.keys(PROJECTS).map(c=>{const p=PROJECTS[c],x=bs[c]||{};return {c:+c,course:COURSE_T[c]||'Course',cat:catOf(c),title:p.title,kind:p.kind,blurb:p.blurb,time:p.time,open:dn.includes(+c),pass:!!x.pass,started:!!(x.code||Object.keys(x.f||{}).length),score:x.rev?x.rev.score:null}})});
+    const dn=buildDone(id),bs=buildsOf(id),st=stdOf(id);
+    return send(r,200,{ai:brain.enabled,list:Object.keys(PROJECTS).map(c=>{const p=PROJECTS[c],x=bs[c]||{};return {c:+c,course:COURSE_T[c]||'Course',cat:catOf(c),title:p.title,kind:p.kind,blurb:p.blurb,time:p.time,open:dn.includes(+c),std:st.includes(+c),pass:!!x.pass,started:!!(x.code||Object.keys(x.f||{}).length),score:x.rev?x.rev.score:null}})});
   }
   if(u==='/api/build/get'){
     const c=String(+j.course),p=PROJECTS[c];
     if(!p)return send(r,404,{error:'Not found'});
-    if(!done(id).includes(+c))return send(r,403,{error:'Finish this course to unlock its build.'});
+    if(!buildDone(id).includes(+c))return send(r,403,{error:'Finish the Premium course to unlock its build.'});
     const b=buildsOf(id)[c]||{};
     return send(r,200,{project:buildPub(c,p),ai:brain.enabled,build:{f:b.f||{},code:b.code||'',link:b.link||'',steps:b.steps||[],rev:b.rev||null,pass:!!b.pass,n:b.n||0,left:Math.max(0,6-(b.day===new Date().toISOString().slice(0,10)?b.dn||0:0))}});
   }
   if(u==='/api/build/save'){
     const c=String(+j.course),p=PROJECTS[c];
     if(!p)return send(r,404,{error:'Not found'});
-    if(!done(id).includes(+c))return send(r,403,{error:'Finish this course to unlock its build.'});
+    if(!buildDone(id).includes(+c))return send(r,403,{error:'Finish the Premium course to unlock its build.'});
     if(limited('bsave:'+id,40))return send(r,429,{error:'Slow down a little.'});
     const f={};p.fields.forEach(x=>{f[x.k]=tx(j.f&&j.f[x.k],3000)});
     const bs=db.docs['builds/'+id]=db.docs['builds/'+id]||{},b=bs[c]=bs[c]||{};
@@ -540,7 +606,7 @@ function api(q,r,j){
   if(u==='/api/build/submit'){
     const c=String(+j.course),p=PROJECTS[c];
     if(!p)return send(r,404,{error:'Not found'});
-    if(!done(id).includes(+c))return send(r,403,{error:'Finish this course to unlock its build.'});
+    if(!buildDone(id).includes(+c))return send(r,403,{error:'Finish the Premium course to unlock its build.'});
     const b=(db.docs['builds/'+id]||{})[c];
     if(!b)return send(r,400,{error:'Save your work first.'});
     const today=new Date().toISOString().slice(0,10);if(b.day!==today){b.day=today;b.dn=0}
@@ -857,14 +923,32 @@ function api(q,r,j){
   }
   if(u==='/api/buy'){
     const k='data/users/'+id+'/profile',pr=db.docs[k]=db.docs[k]||{},have=pr.owned||[];
-    const todo=[...new Set((Array.isArray(j.ids)?j.ids:[]).map(Number))].filter(n=>PRICES[n]&&!have.includes(n));
+    const todo=[...new Set((Array.isArray(j.ids)?j.ids:[]).map(Number))].filter(n=>PRICES[n]&&(!have.includes(n)||stdOf(id).includes(n)));
+    const asStd=(Array.isArray(j.std)?j.std:[]).map(Number),std=stdOf(id);
+    if(todo.some(n=>have.includes(n)&&asStd.includes(n)))return send(r,400,{error:'You already own this course.'});
+    const cost=n=>asStd.includes(n)?stdPrice(n):have.includes(n)?PRICES[n]-stdPrice(n):PRICES[n];
     if(!todo.length)return send(r,400,{error:'Nothing to buy'});
-    let total=todo.reduce((a,n)=>a+PRICES[n],0);if(pr.used&&!have.length)total=Math.round(total*85)/100;
+    let total=todo.reduce((a,n)=>a+cost(n),0);if(pr.used&&!have.length)total=Math.round(total*85)/100;
     const bal=wallet(id);
     if(total>bal)return send(r,400,{error:'Your wallet has $'+bal.toFixed(2)+' but this costs $'+total.toFixed(2)+'. Tap Deposit on Home to add money first.'});
     db.docs['buys/BUY-'+crypto.randomBytes(3).toString('hex').toUpperCase()]={uid:id,ids:todo,total,at:Date.now()};
-    pr.owned=[...new Set([...have,...todo])];save();
-    return send(r,200,{owned:pr.owned,balance:wallet(id)});
+    pr.owned=[...new Set([...have,...todo])];pr.std=[...std.filter(n=>!todo.includes(n)),...todo.filter(n=>asStd.includes(n))];save();
+    return send(r,200,{owned:pr.owned,std:pr.std,balance:wallet(id)});
+  }
+  // ---- Unlock codes: only the admin makes them; each one opens one course for one learner, once ----
+  if(u==='/api/redeem'){
+    if(limited('redeem:'+id,8))return send(r,429,{error:'Too many tries. Wait a minute and try again.'});
+    let code=String(j.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.startsWith('LN')&&code.length===10)code=code.slice(2);
+    const n=Number(j.id),c=code.length===8?db.docs['unlock/'+code]:null;
+    if(!PRICES[n])return send(r,400,{error:'Choose a course first.'});
+    if(!c||c.usedBy)return send(r,400,{error:c?'This code has already been used.':'That code is not valid. Check it and try again.'});
+    if(c.course&&c.course!==n)return send(r,400,{error:'This code is for a different course.'});
+    const k='data/users/'+id+'/profile',pr=db.docs[k]=db.docs[k]||{},have=(pr.owned||[]).map(Number),std=stdOf(id);
+    // never spend a code on something the learner already has
+    if(have.includes(n)&&(c.std||!std.includes(n)))return send(r,400,{error:'You already own this course. Your code has not been used.'});
+    c.usedBy=id;c.usedAt=Date.now();c.usedCourse=n;
+    pr.owned=[...new Set([...have,n])];pr.std=c.std?[...new Set([...std,n])]:std.filter(x=>x!==n);save();
+    return send(r,200,{owned:pr.owned,std:pr.std,course:n});
   }
   // ---- Classrooms: a teacher makes a class and shares a code; students join with it ----
   if(u.startsWith('/api/class/')){
@@ -1106,7 +1190,7 @@ function api(q,r,j){
       if(!db.users[to]||to===me)return send(r,400,{error:'Choose someone to message'});
       if(muted(me))return send(r,403,{error:'Your messaging has been paused. Contact the admin.'});
       if(text.length<1)return send(r,400,{error:'Write a message first'});
-      if(!old&&!(db.docs['net/'+to]||{}).visible)return send(r,403,{error:'This person is not open to messages'});
+      if(!old&&!((db.docs.follows||{})[me]||[]).includes(to)&&!(db.docs['net/'+to]||{}).visible)return send(r,403,{error:'Follow this person to send them a message'});
       if(limited(me,30))return send(r,429,{error:'Slow down a little and try again in a minute'});
       const d=db.docs[th]=old||{a:me,b:to,msgs:[]};
       d.msgs.push({from:me,text,at:Date.now(),type:['mentor','partner'].includes(j.type)?j.type:''});d.msgs=d.msgs.slice(-200);
@@ -1184,7 +1268,7 @@ function api(q,r,j){
       const users=[],practicals=[];let purchases=0,referrals=0;
       for(const uid in db.users){
         const pr=db.docs['data/users/'+uid+'/profile']||{},owned=pr.owned||[],rv=db.docs['reviews/'+uid]||{};
-        purchases+=owned.length;users.push({id:uid,email:db.users[uid].email,owned,prog:pr.prog||{},verified:verified(uid),merchant:isMer(uid),pro:isPro(uid),muted:muted(uid),banned:!!db.users[uid].banned,isAdmin:db.users[uid].email===ADMIN,seen:db.users[uid].seen||0,bal:wallet(uid)});
+        purchases+=owned.length;users.push({id:uid,approved:!!db.users[uid].vbadge,email:db.users[uid].email,owned,prog:pr.prog||{},verified:verified(uid),merchant:isMer(uid),pro:isPro(uid),muted:muted(uid),banned:!!db.users[uid].banned,isAdmin:db.users[uid].email===ADMIN,seen:db.users[uid].seen||0,bal:wallet(uid)});
         for(const k in (pr.pra||{}))practicals.push({uid,email:db.users[uid].email,key:k,text:pr.pra[k],review:rv[k]||null});
       }
       for(const k in db.docs)if(/^refs\/[^/]+\/uses\/[^/]+$/.test(k))referrals++;
@@ -1195,6 +1279,7 @@ function api(q,r,j){
       const payouts=Object.keys(db.docs).filter(k=>k.startsWith('payouts/')).map(k=>Object.assign({code:k.slice(8),email:(db.users[db.docs[k].uid]||{}).email,merchantName:merName(db.docs[k].merchant)},db.docs[k]));
       const reports=Object.keys(db.docs).filter(k=>k.startsWith('reports/')).map(k=>{const x=db.docs[k];let text='',author='';
         if(x.type==='post'&&/^hp:/.test(String(x.target))){const po=(db.docs['homepdfs']||[]).find(y=>y.id===String(x.target).slice(3));if(po){text='PDF post: '+po.title;author=po.uid||''}}
+        else if(x.type==='post'&&/^fd:/.test(String(x.target))){const po=(db.docs.feed||[]).find(y=>y.id===String(x.target).slice(3));if(po){text='Feed post: '+po.text;author=po.uid}}
         else if(x.type==='post'){const po=db.docs['posts/'+x.target];if(po){text=po.text;author=po.uid}}
         else if(x.type==='msg'){const pr=String(x.target).split(':'),m=(db.docs['rooms/'+pr[0]]||{msgs:[]}).msgs.find(y=>String(y.at)===pr[1]);if(m){text=m.text;author=m.uid}}
         else author=x.target;
@@ -1203,13 +1288,30 @@ function api(q,r,j){
       const gigs=gigsAll().map(g=>Object.assign({},g,{email:(db.users[g.uid]||{}).email})).sort((a,b)=>b.at-a.at);
       const disputes=mordersAll().filter(o=>o.status==='disputed').map(o=>Object.assign({},o,{buyerEmail:(db.users[o.buyer]||{}).email,sellerEmail:(db.users[o.seller]||{}).email}));
       const mapps=Object.keys(db.docs).filter(k=>k.startsWith('mapps/')&&db.docs[k].app).map(k=>{const o=db.docs[k],uid=k.slice(6);return {uid,email:(db.users[uid]||{}).email,status:isMer(uid)?'approved':(o.status==='approved'?'rejected':o.status),score:o.score,at:o.submittedAt||0,app:o.app,note:o.note||'',started:o.startedAt,attempts:o.attempts||0}}).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at);
-      return send(r,200,{homepdfs:pdfList().map(x=>Object.assign({},x,{by:x.uid?(db.users[x.uid]||{}).email:'admin',likes:(x.likes||[]).length})),stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length,pendingLessons:lessons.filter(o=>o.status==='submitted').length},biz:bizStats(),users,practicals,requests,deposits,lessons,jobs,payouts,reports,live,gigs,disputes,mapps});
+      const unlocks=Object.keys(db.docs).filter(k=>k.startsWith('unlock/')).map(k=>{const c=db.docs[k],x=k.slice(7);return {code:'LN-'+x.slice(0,4)+'-'+x.slice(4),course:c.course,std:c.std,at:c.at,usedAt:c.usedAt||0,usedCourse:c.usedCourse||0,usedBy:((db.users[c.usedBy]||{}).email)||(c.usedBy?'removed account':'')}}).sort((a,b)=>b.at-a.at);
+      return send(r,200,{unlocks,homepdfs:pdfList().map(x=>Object.assign({},x,{by:x.uid?(db.users[x.uid]||{}).email:'admin',likes:(x.likes||[]).length})),stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length,pendingLessons:lessons.filter(o=>o.status==='submitted').length},biz:bizStats(),users,practicals,requests,deposits,lessons,jobs,payouts,reports,live,gigs,disputes,mapps});
+    }
+    if(u==='/api/admin/unlock/make'){
+      const course=Number(j.course)||0,count=Math.floor(Number(j.count)||1);
+      if(course&&!PRICES[course])return send(r,400,{error:'Choose a course'});
+      if(count<1||count>50)return send(r,400,{error:'Make between 1 and 50 codes at a time'});
+      const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',made=[];
+      while(made.length<count){let x='';for(let i=0;i<8;i++)x+=A[crypto.randomInt(A.length)];if(db.docs['unlock/'+x])continue;
+        db.docs['unlock/'+x]={course,std:!!j.std,at:Date.now()};made.push('LN-'+x.slice(0,4)+'-'+x.slice(4))}
+      save();return send(r,200,{codes:made});
+    }
+    if(u==='/api/admin/unlock/delete'){
+      const k='unlock/'+String(j.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^LN(?=.{8}$)/,''),c=db.docs[k];
+      if(!c)return send(r,404,{error:'Code not found'});
+      if(c.usedBy)return send(r,400,{error:'Used codes are kept as a record'});
+      delete db.docs[k];save();return send(r,200,{ok:1});
     }
     if(u==='/api/admin/homepdf/set'){const e=addPdf(id,j);return typeof e==='string'?send(r,400,{error:e}):send(r,200,{ok:1})}
     if(u==='/api/admin/homepdf/clear'){
       const l=db.docs['homepdfs']||[],gone=j.id?l.filter(x=>x.id===String(j.id)):l;
       gone.forEach(x=>fileDrop(x.f));db.docs['homepdfs']=l.filter(x=>!gone.includes(x));save();return send(r,200,{ok:1});
     }
+    if(u==='/api/admin/verify'){const x=String(j.uid||'');if(!Object.hasOwn(db.users,x))return send(r,404,{error:'Learner not found'});db.users[x].vbadge=!!j.on;save();return send(r,200,{ok:1})}
     if(u==='/api/admin/ban'){
       const us=db.users[j.uid];if(!us)return send(r,404,{error:'No such user'});
       if(us.email===ADMIN)return send(r,400,{error:'You cannot ban the admin account'});
@@ -1254,7 +1356,7 @@ function api(q,r,j){
       db.docs['live/'+crypto.randomBytes(3).toString('hex')]={title,desc:tx(j.desc,300),host:tx(j.host,60),when,link,rsvp:[],at:Date.now()};save();return send(r,200,{ok:1});
     }
     if(u==='/api/admin/mod'){
-      if(j.action==='delpost'){if(/^hp:/.test(String(j.id)))dropPdf(String(j.id).slice(3));else{const p=db.docs['posts/'+j.id];if(p)p.removed=true}}
+      if(j.action==='delpost'){if(/^hp:/.test(String(j.id)))dropPdf(String(j.id).slice(3));else if(/^fd:/.test(String(j.id))){const F=db.docs.feed||[],i=F.findIndex(p=>p.id===String(j.id).slice(3));if(i>=0)F.splice(i,1)[0].files.forEach(f=>fileDrop(f.id))}else{const p=db.docs['posts/'+j.id];if(p)p.removed=true}}
       else if(j.action==='mute'&&db.users[j.uid])db.users[j.uid].muted=!!j.on;
       else if(j.action==='pro'&&db.users[j.uid])db.users[j.uid].pro=!!j.on;
       else if(j.action==='delmsg'){const rm=db.docs['rooms/'+Number(j.group)];if(rm)rm.msgs=rm.msgs.filter(y=>String(y.at)!==String(j.at))}
@@ -1303,7 +1405,7 @@ function api(q,r,j){
       if(s[0]==='data'&&s[3]==='profile'&&j.data){
         const old=db.docs[p]||{},rv=db.docs['reviews/'+id];
         if(rv&&old.pra)for(const k in rv)if(old.pra[k]!==(j.data.pra||{})[k])delete rv[k]; // edited after review: needs review again
-        j.data.owned=old.owned||[];delete j.data.bal;
+        j.data.owned=old.owned||[];j.data.std=old.std||[];delete j.data.bal;
         { // the 15% first-course code is only valid if the learner really joined under it (refs/<code>/uses/<me>); it cannot be typed into the profile
           const uc=String(j.data.used||'').trim().toUpperCase();
           j.data.used=old.used||(uc&&db.docs['refs/'+uc+'/uses/'+id]?uc:''); }
@@ -1331,7 +1433,7 @@ function api(q,r,j){
 
 const server=http.createServer((q,r)=>{
   if(q.url.startsWith('/api/')){
-    const lim=/^\/api\/(avatar\/upload|class\/(msg|post)|homepdf\/post|admin\/homepdf\/set)(\?|$)/.test(q.url)?7e6:1e6;
+    const lim=/^\/api\/(avatar\/upload|class\/(msg|post)|homepdf\/post|feed\/post|admin\/homepdf\/set)(\?|$)/.test(q.url)?7e6:1e6;
     let b='',big=false;q.on('data',d=>{if(big)return;b+=d;if(b.length>lim){big=true;send(r,413,{error:'Request too large'});q.destroy()}});
     q.on('end',()=>{if(big)return;let j={};try{j=JSON.parse(b||'{}')}catch(e){}if(!j||typeof j!=='object'||Array.isArray(j))j={};try{api(q,r,j)}catch(e){console.error(e);if(!r.headersSent)send(r,500,{error:'Server error'});else r.end()}});return;
   }
@@ -1343,12 +1445,18 @@ const server=http.createServer((q,r)=>{
   let f;try{f=decodeURIComponent(q.url.split('?')[0])}catch(e){r.writeHead(400);return r.end('Bad request')}
   if(f==='/')f='/index.html';
   if(f.indexOf('\0')>=0){r.writeHead(400);return r.end()}
-  const p=path.join(PUB,path.normalize(f));
-  if(p!==PUB&&!p.startsWith(PUB+path.sep)){r.writeHead(403);return r.end()}
+  const exam=f==='/practice-bank.json';   // exam questions for the Practice tab, shared with the bot
+  const p=exam?path.join(__dirname,'bot-pq.json'):path.join(PUB,path.normalize(f));
+  if(!exam&&p!==PUB&&!p.startsWith(PUB+path.sep)){r.writeHead(403);return r.end()}
   fs.readFile(p,(e,d)=>{
     if(e){const g=iconFallback(f);if(g){r.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'});return r.end(g)}r.writeHead(404);return r.end('Not found')}
     const h={'Content-Type':types[path.extname(p)]||'application/octet-stream','X-Content-Type-Options':'nosniff'};
     const b=path.basename(p);if(b==='sw.js'||b==='manifest.webmanifest'||b==='index.html'){h['Cache-Control']='no-cache';if(b==='sw.js')h['Service-Worker-Allowed']='/'}
+    /* code files: always check with the server, and answer "not changed" (304) so phones do not download them again */
+    if(/\.(html|js|mjs|css|json|webmanifest)$/.test(p)){
+      const tag='"'+require('crypto').createHash('sha1').update(d).digest('base64')+'"';h['Cache-Control']='no-cache';h.ETag=tag;
+      if(String(q.headers['if-none-match']||'').replace(/W\//g,'')===tag){r.writeHead(304,h);return r.end()}
+    }
     r.writeHead(200,h);r.end(d);
   });
 });

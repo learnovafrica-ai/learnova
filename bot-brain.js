@@ -60,7 +60,7 @@ const FACTUAL_DEEP = /\b(statistics|statistic|population|gdp|inflation rate|how 
 /* the learner wants a lesson, course or document explained properly (not a one-line answer) */
 const EXPLAIN = /\b(explain|teach me|break (it |this |that )?down|go deeper|deeper|more (detail|details)|in more detail|elaborate|expand on|walk me through|simplify|make it simple|simpler|i (do not|don'?t|dont) (get|understand)|i'?m (confused|lost|stuck)|confus(ed|ing)|what does (this|that|it) mean|what is (this|that|it) (about|saying)|tell me more|summari[sz]e|main (points?|ideas?)|key (points?|ideas?)|how does (this|it|that) work|help me understand|what (did|does) (it|this|you) (say|read)|what you (just )?read)\b/i;
 const FOLLOW = /^(why|how|what|and|so|but|then|ok(ay)?|yes|no|explain|more|again|give|show|can you|could you|what about|how about|do you mean|really|example|for example|continue|go on|that|this|it|is it|does it)\b/i;
-const APPCUE = /\b(learnova|wallet|deposit|top ?up|cash ?out|withdraw(al)?|referral|friend code|my certificate|marketplace|merchant|my cart|checkout|daily practice|streak|portfolio|reset code|forgot (my )?password|community|mentorship|classes|escrow|my progress|my courses?|unlock|level test)\b/i;
+const APPCUE = /\b(builder|home screen|dashboard|practice setup|practice tab|learnova|wallet|deposit|top ?up|cash ?out|withdraw(al)?|referral|friend code|my certificate|marketplace|merchant|my cart|checkout|daily practice|streak|portfolio|reset code|forgot (my )?password|community|unlock code|redeem|news ?feed|the feed|follow(ers|ing)?|friends (tab|page)|group chat|the menu|mentorship|classes|escrow|my progress|my courses?|unlock|level test)\b/i;
 function classify(q, hist, opts) {
   opts = opts || {};
   const t = String(q || '').trim(), words = t.split(/\s+/).filter(Boolean).length;
@@ -90,7 +90,7 @@ function withTopic(q, hist) {
 }
 
 /* ---------- parsing the model output ---------- */
-const NAV_OK = ['home', 'courses', 'work', 'comm', 'deposit', 'cash', 'refer', 'daily', 'games', 'certs', 'profile', 'settings', 'mentor', 'mine'];
+const NAV_OK = ['home', 'courses', 'work', 'comm', 'deposit', 'cash', 'refer', 'daily', 'practice', 'certs', 'profile', 'settings', 'mentor', 'mine', 'build', 'search', 'wallet', 'about'];
 function parse(raw) {
   let t = String(raw || '');
   t = t.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/i, '').replace(/<\/?answer>/gi, '');
@@ -239,7 +239,7 @@ You may finish with these optional lines, each alone on its own line at the very
 FOLLOWUPS: first | second | third
 (up to 3 things the learner might ask next, each under 45 characters, written as the learner would say them)
 NAV: screen
-(only when the learner wants to go somewhere in the app; screens: home, courses, work, comm, deposit, cash, refer, daily, games, certs, profile, settings, mentor, mine)
+(only when the learner wants to go somewhere in the app; screens: home, courses, work, comm, deposit, cash, refer, daily, practice, certs, profile, settings, mentor, mine, build, search, wallet, about)
 
 LEARNOVA COURSES AND PRICES (US dollars, one-time, covers all 4 levels): ${catalogue}.`;
 

@@ -1,3 +1,71 @@
+# Side menu, Feed and Friends
+
+- The bottom bar is Home, Practice, Courses, Work. Tapping the avatar on Home opens a side menu with Social, Learn and Wallet groups. New files: `public/social-menu.js` and `public/social-menu.css`.
+- Community moved from the bottom bar into the menu. Feed is back (saved posts show again) and Friends is new (Following, Followers, Find), using the existing `/api/feed/*` routes.
+- Reported feed posts show on the admin Reports tab and can be removed there. Cache `learnova-v147`.
+- The menu has no logo and no Profile row; the profile page opens from Settings. Cache `learnova-v148`.
+- The bottom Profile tab is removed. Cache `learnova-v149`.
+- New Home hero card, with the Instagram card directly under it. Cache `learnova-v150`.
+- Simpler hero card: date, greeting, search bar. Cache `learnova-v151`.
+- Back returns to the previous screen and scroll position, and is on every screen except Home. Cache `learnova-v152`.
+- Menu: Home and Courses removed, Wallet group first. Builder mode card removed from Work. Cache `learnova-v153`.
+- Community is now Chat: Chats (people you follow) and Groups. People finder, mentors, partners, classes and live sessions are off this screen (their data and routes are kept). Following someone lets you message them. Cache `learnova-v154`.
+- Hero card redesigned from a reference image: light card, headline, learner photo, three facts. Cache `learnova-v155`.
+- One-time unlock codes: admin page > Codes makes them; learners enter one on a course in the cart (`/api/redeem`). Cache `learnova-v156`.
+- Practice: every course is in the Subject list (Beginner only unless owned). Home: Explore cards sit after Daily Challenge. Cache `learnova-v157`.
+- The bot knows the new menu, Feed, Friends, Chat and unlock codes (`bot-app-kb.js` and its offline answers). Restart the server to load it. Cache `learnova-v158`.
+
+# Practice tab; games removed
+
+- The Search tab is now Practice (`public/practice.js`): topic, education level, course or subject, question type, number of questions.
+- Questions come from the learner's own courses (up to the level reached) and from `bot-pq.json` (Senior High and University), served as `/practice-bank.json`.
+- Games are removed from the menus and the bot; an old "games" link opens Practice. Course search stays behind the search button on Home. Cache `learnova-v143`.
+
+# Simple Home screen (replaces the feed)
+
+- Home is now a dashboard: greeting, daily goal, streak, daily challenge, quick actions and My courses. The new file is `public/home-dash.js`; `public/feed.js` is removed.
+- The feed, stories, likes, comments, followers and the discovery cards are gone from the screens. Search now finds courses only. The server code and saved posts are untouched.
+- The earlier notes below about stories and feed cards no longer apply. Cache `learnova-v142`.
+
+# The bot can open any screen
+
+- "Open ...", "take me to ..." and "show me ..." now reach every screen and tab: Builder mode, wallet, messages, groups, classes, live, marketplace, portfolio, course types and the rest. The list is `PLACES` in `public/index.html`. Cache `learnova-v141`.
+
+# The bot knows the new changes
+
+- `bot-app-kb.js`: new entry for the feed, stories, private story replies and discovery cards; Builder mode entry now says where to find it and that it belongs to Premium courses.
+- "Open builder mode" takes the learner there. Cache `learnova-v140`.
+
+# Discovery cards in the feed
+
+- Between posts, every 5 to 10 posts, the feed shows one card in turn: Weekly Builder Challenge, People you may know, Courses to explore.
+- People you may know is a row of profile cards (up to 10) that swipes left and right: picture, name, followers, and the learning goal only if that person made their Community profile visible. Cache `learnova-v139`.
+- A feed with 5 posts or fewer shows no card. A card with nothing to show (no one left to follow, no challenge) is left out. Cache `learnova-v137`.
+
+# Builder mode wording
+
+- Under the "built" counter and in the empty list it now says to finish all four levels of a Premium course.
+- The filter next to Built is now "Premium courses" (was "All courses"). Cache `learnova-v136`.
+
+# Builder mode in the profile menu; course type notes
+
+- Builder mode is now in the profile menu (and the desktop sidebar), as well as the Work tab.
+- Courses > Premium says "Fully practical, with Builder mode after each course." Standard shows no note. Cache `learnova-v135`.
+
+# Private story replies and likes
+
+- Stories have no comment button. Other people can like and send a message; the message goes to the poster's chats (Community > Chats) as "Replied to your story: ...".
+- Only the person who posted a story sees how many likes it has. The server leaves the number out for everyone else.
+- A story reply starts a chat even if the poster has not opted in to messages from the Community page.
+- Normal posts are unchanged. Cache `learnova-v133`.
+
+# Updates show on the first open
+
+- Problem: after an update, the first open showed the old design and only the next open showed the new one, because `public/sw.js` served saved CSS and JavaScript first.
+- Now pages and code are fetched from the server first; the saved copy is used only when offline or when the server returns an error. Pictures still load from the saved copy.
+- `server.js` sends an ETag for code files, so unchanged files are not downloaded again.
+- Phones still on the old version reload once by themselves when the new one takes over, unless the learner has already tapped or typed. Cache `learnova-v132`.
+
 # Group voice calls now ring the other members
 
 - Problem: starting a call only added you to a call room. Nobody else was told, so no phone rang and nobody saw a call coming.
