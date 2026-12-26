@@ -4,6 +4,8 @@
   if (typeof go !== 'function' || !window.history || !history.pushState) return;
   var _go = go, _close = closeVid, _chat = toggleChat, _open = openVid;
   var curV = (document.querySelector('.view.on') || {}).id || 'home', ov = [], skip = 0, deferred = [], fromPop = false;
+  var depth = (history.state && history.state.n) || 0, spots = {};      // how far in we are, and how far down each screen was
+  try { history.scrollRestoration = 'manual'; } catch (e) { }
 
   function push(state) { if (skip > 0) deferred.push(state); else try { history.pushState(state, ''); } catch (e) { } }
   function popOv(name) {                       // an overlay was closed with its own button: remove its history entry too
@@ -13,12 +15,23 @@
   function chatShowing() { var c = $('chat'); return !!c && c.style.display === 'flex'; }
   function vidShowing() { var m = $('vmodal'); return !!m && m.classList.contains('on'); }
 
-  try { history.replaceState({ ln: curV }, ''); } catch (e) { }
+  try { history.replaceState({ ln: curV, n: depth }, ''); } catch (e) { }
 
   go = function (v) {
+    if (v !== curV) spots[depth] = window.scrollY;
     _go(v);
-    if (v !== curV) { curV = v; if (!fromPop) push({ ln: v }); }
+    if (v !== curV) { curV = v; if (!fromPop) push({ ln: v, n: ++depth }); }
   };
+  /* the Back button on screen: return to the screen you came from, at the same place; Home only if there is none */
+  window.goBack = function () { if (depth > 0) history.back(); else go('home'); };
+  function restore() {
+    var y = spots[depth] || 0, v = curV, tries = 0;
+    (function again() {                        // lists that load from the server may need a moment to be tall enough
+      if (curV !== v) return;
+      window.scrollTo(0, y);
+      if (Math.abs(window.scrollY - y) > 2 && ++tries < 10) setTimeout(again, 100);
+    })();
+  }
   openVid = function (id, t) {
     var was = vidShowing(); _open(id, t);
     if (!was && vidShowing() && !fromPop) { ov.push('vid'); push({ ov: 'vid' }); }
@@ -48,7 +61,8 @@
         return;
       }
       var s = e.state, v = s && s.ln;
-      if (v && $(v)) { curV = v; _go(v); }
+      depth = (s && s.n) || 0;
+      if (v && $(v)) { curV = v; _go(v); restore(); }
       else if (!v) { curV = 'home'; _go('home'); }
     } finally { fromPop = false; }
   });

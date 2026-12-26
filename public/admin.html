@@ -52,12 +52,31 @@ function drawBusiness(){
    ['Top courses',b.top.length?b.top.map(function(t){return [N[t[0]]||'Course '+t[0],t[1]+' sold']}):[['No sales yet','']]]
   ].forEach(function(s){app.appendChild(h('div',{class:'card'},[h('b',{text:s[0]})].concat(s[1].map(function(r){return h('div',{style:'display:flex;justify-content:space-between;gap:12px;padding:5px 0'},[h('span',{class:'mute',text:r[0]}),h('b',{text:r[1]})])}))))});
 }
+var NEW=[];
+function drawCodes(){
+  var sel=h('select',{'aria-label':'Course'},[h('option',{value:'0',text:'Any one course'})].concat(Object.keys(N).map(Number).sort(function(x,y){return N[x].localeCompare(N[y])}).map(function(i){return h('option',{value:i,text:N[i]})})));
+  var ver=h('select',{'aria-label':'Version'},[h('option',{value:'',text:'Premium (with Builder mode)'}),h('option',{value:'std',text:'Standard (without Builder mode)'})]);
+  var num=h('input',{type:'number',min:'1',max:'50',value:'1','aria-label':'How many codes'});
+  function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alert('Copied')},function(){prompt('Copy the code',t)})}
+  app.appendChild(h('div',{class:'card'},[h('b',{text:'Make unlock codes'}),h('div',{class:'mute',text:'Each code works once. The learner enters it on the course in their cart.'}),sel,ver,num,
+    h('button',{class:'pri',text:'Generate',on:function(){api('/api/admin/unlock/make',{course:+sel.value,std:ver.value==='std',count:+num.value}).then(function(r){NEW=r.codes;load()}).catch(function(e){alert(e.message)})}})]));
+  if(NEW.length)app.appendChild(h('div',{class:'card'},[h('b',{text:'New codes'}),h('pre',{text:NEW.join('\n')}),h('button',{text:'Copy all',on:function(){copy(NEW.join('\n'))}})]));
+  var L=D.unlocks||[];
+  if(!L.length)app.appendChild(h('p',{class:'mute',text:'No codes yet.'}));
+  L.forEach(function(c){
+    var k=[h('b',{text:c.code}),h('div',{class:'mute',text:(c.course?N[c.course]||'Course '+c.course:'Any one course')+' - '+(c.std?'Standard':'Premium')+' - made '+new Date(c.at).toLocaleDateString()}),
+      h('div',{class:'mute',text:c.usedAt?'Used by '+c.usedBy+' on '+new Date(c.usedAt).toLocaleString()+' for '+(N[c.usedCourse]||'course '+c.usedCourse):'Not used yet'})];
+    if(!c.usedAt)k.push(h('button',{text:'Copy',on:function(){copy(c.code)}}),h('button',{text:'Cancel code',on:function(){if(confirm('Cancel '+c.code+'? It will stop working.'))api('/api/admin/unlock/delete',{code:c.code}).then(load).catch(function(e){alert(e.message)})}}));
+    app.appendChild(h('div',{class:'card'},k));
+  });
+}
 function draw(){
   app.textContent='';var s=D.stats;
   app.appendChild(h('div',{class:'grid'},[['Learners',s.users],['Course purchases',s.purchases],['Referrals',s.referrals],['Booking requests',s.requests],['Practicals to review',s.pending],['Deposits to approve',s.pendingDeposits],['Merchant applications',(D.mapps||[]).filter(function(m){return m.status==='pending'}).length]].map(function(x){return h('div',{class:'stat'},[h('b',{text:x[1]}),h('span',{class:'mute',text:x[0]})])}).concat([h('button',{class:'stat',style:'border:2px solid #e97022;cursor:pointer;font:inherit;color:inherit',on:function(){tab='active';draw()}},[h('b',{text:D.biz.active3}),h('span',{class:'mute',text:'Active learners (3 days) - tap to see'})])])));
-  app.appendChild(h('div',{class:'tabs'},['business','active','deposits','lessons','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Library':t==='bot'?'Bot AI':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
+  app.appendChild(h('div',{class:'tabs'},['business','codes','active','deposits','lessons','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Library':t==='bot'?'Bot AI':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
   if(tab==='business')drawBusiness();
   if(tab==='active')drawActive();
+  if(tab==='codes')drawCodes();
   if(tab==='merchants'){
     var M=(D.mapps||[]);
     if(!M.length)app.appendChild(h('p',{class:'mute',text:'No merchant applications yet.'}));
@@ -189,7 +208,10 @@ function draw(){
     D.requests.sort(function(a,b){return b.at-a.at}).forEach(function(x){app.appendChild(h('div',{class:'card'},[h('b',{text:x.service+' - '+x.option}),h('div',{class:'mute',text:(x.email||'')+' - '+new Date(x.at).toLocaleString()})]))});
   }
   if(tab==='learners'){
-    D.users.forEach(function(u){app.appendChild(h('div',{class:'card'},[h('b',{text:u.email}),h('div',{class:'mute',text:'Courses: '+(u.owned.length?u.owned.map(function(i){return (N[i]||i)+' (level '+Math.min(4,(u.prog[i]||0)+1)+' of 4)'}).join(', '):'none yet')}),h('div',{class:'mute',text:(u.merchant?'MERCHANT - ':'')+'Verified portfolio courses: '+((u.verified||[]).map(function(i){return N[i]||i}).join(', ')||'none')}),h('div',{class:'row'},[banBtn(u),h('button',{text:u.merchant?'Remove merchant':'Make merchant',on:function(){api('/api/admin/merchant',{uid:u.id,on:!u.merchant}).then(load).catch(function(e){alert(e.message)})}}),h('button',{text:u.pro?'Remove professional badge':'Make professional mentor',on:function(){api('/api/admin/mod',{action:'pro',uid:u.id,on:!u.pro}).then(load)}}),h('button',{text:u.muted?'Unpause community':'Pause community access',on:function(){api('/api/admin/mod',{action:'mute',uid:u.id,on:!u.muted}).then(load)}}),h('button',{text:'Make password reset code',on:function(){api('/api/admin/resetcode',{uid:u.id}).then(function(d){alert('Give this code to '+u.email+' (valid 24 hours): '+d.code)}).catch(function(e){alert(e.message)})}})])]))});
+    D.users.forEach(function(u){app.appendChild(h('div',{class:'card'},[h('b',{text:u.email}),
+      h('div',{style:'border:1px solid '+(u.approved?'#2f7a4f':'#e97022')+';border-radius:14px;padding:12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px'},[
+        h('b',{text:u.approved?'\u2713 Verified learner':'Not verified'}),
+        h('button',{class:u.approved?'no':'ok',text:u.approved?'Remove verification':'Verify learner',on:function(){api('/api/admin/verify',{uid:u.id,on:!u.approved}).then(load).catch(function(e){alert(e.message)})}})]),h('div',{class:'mute',text:'Courses: '+(u.owned.length?u.owned.map(function(i){return (N[i]||i)+' (level '+Math.min(4,(u.prog[i]||0)+1)+' of 4)'}).join(', '):'none yet')}),h('div',{class:'mute',text:(u.merchant?'MERCHANT - ':'')+'Verified portfolio courses: '+((u.verified||[]).map(function(i){return N[i]||i}).join(', ')||'none')}),h('div',{class:'row'},[banBtn(u),h('button',{text:u.merchant?'Remove merchant':'Make merchant',on:function(){api('/api/admin/merchant',{uid:u.id,on:!u.merchant}).then(load).catch(function(e){alert(e.message)})}}),h('button',{text:u.pro?'Remove professional badge':'Make professional mentor',on:function(){api('/api/admin/mod',{action:'pro',uid:u.id,on:!u.pro}).then(load)}}),h('button',{text:u.muted?'Unpause community':'Pause community access',on:function(){api('/api/admin/mod',{action:'mute',uid:u.id,on:!u.muted}).then(load)}}),h('button',{text:'Make password reset code',on:function(){api('/api/admin/resetcode',{uid:u.id}).then(function(d){alert('Give this code to '+u.email+' (valid 24 hours): '+d.code)}).catch(function(e){alert(e.message)})}})])]))});
   }
 }
 if(tok)load();else login();

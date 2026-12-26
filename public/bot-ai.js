@@ -14,10 +14,10 @@
   var SIMPLE = /\b(price|cost|how much|certificate|certification|my progress|my courses?|referral|refer a|friend code|cash ?out|withdraw|forgot|password|reset code|install|add to home|which course|what courses|free courses?)\b/;
   // offline answers for the most common app questions the old offline bot did not cover
   var FB = [
-    [/\b(deposit|top ?up|add money|fund(s)? my wallet|put money)\b/, 'To add money, tap the + Deposit button on Home, pick a merchant and enter an amount. Send that merchant the money, then enter your payment reference in the app. When the team approves it, your wallet is credited and you can buy courses.'],
+    [/\b(deposit|top ?up|add money|fund(s)? my wallet|put money)\b/, 'To add money, tap Wallet on Home, pick a merchant and enter an amount. Send that merchant the money, then enter your payment reference in the app. When the team approves it, your wallet is credited and you can buy courses.'],
     [/\bmerchant\b/, 'A merchant is a trusted person who receives your deposits and pays out your cash outs. Pick one when you deposit or cash out, and send money only to the payment details shown in the app.']
   ];
-  var SCREENS = { home: ['home', 'Home'], courses: ['courses', 'Courses'], work: ['work', 'Work'], comm: ['comm', 'Community'], deposit: ['deposit', 'Deposit'], cash: ['cash', 'Cash out'], refer: ['refer', 'Refer and earn'], daily: ['daily', 'Daily practice'], games: ['games', 'the games'], certs: ['certs', 'your certificates'], profile: ['profile', 'your profile'], settings: ['settings', 'Settings'], mentor: ['mentor', 'Mentor'], mine: ['mine', 'your cart'] };
+  var SCREENS = { home: ['home', 'Home'], courses: ['courses', 'Courses'], work: ['work', 'Work'], comm: ['comm', 'Chat'], deposit: ['deposit', 'Deposit'], cash: ['cash', 'Cash out'], refer: ['refer', 'Refer and earn'], daily: ['daily', 'Daily practice'], practice: ['practice', 'Practice'], certs: ['certs', 'your certificates'], profile: ['profile', 'your profile'], settings: ['settings', 'Settings'], mentor: ['mentor', 'Mentor'], mine: ['mine', 'your cart'], build: ['build', 'Builder mode'], search: ['search', 'Search'], wallet: ['wallet', 'your wallet'], about: ['about', 'About us'] };
 
   function words(t) { return t.split(/\s+/).filter(Boolean).length; }
   /* "what is a python library?" is a question, not a request to open the Library. Only real commands run app actions. */
@@ -285,7 +285,7 @@
     setTimeout(function () {
       if (mine !== seq) return;
       // short commands: open games, quiz me, jokes, stories, install...
-      if (!pdfQ && wc <= 7 && command(q)) return;
+      if (!pdfQ && (wc <= 7 || (window.isOpenCmd && window.isOpenCmd(q))) && command(q)) return;
       var nm = (typeof CN !== 'undefined' ? CN || '' : '').trim().split(' ')[0];
       var fr = !pdfQ && window.funReply && window.funReply(q, nm);
       if (fr) { HIST.push({ role: 'user', content: q }, { role: 'assistant', content: fr }); return reply(fr, mine); }

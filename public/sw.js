@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v122';
+var VERSION = 'learnova-v158';
 var SHELL = [
   '/',
   '/index.html','/home-learn.js',
@@ -32,6 +32,12 @@ var SHELL = [
   '/merchant-apply.js','/order-chat.js','/pay-page.js','/pay-choose.js','/welcome-tour.js','/bot-teacher.js',
   '/edge-cards.css',
   '/new-courses.json',
+  '/home-dash.js',
+  '/social-menu.js',
+  '/social-menu.css',
+  '/practice.js',
+  '/practice-bank.json',
+  '/pc.css',
   '/course-split.js',
   '/level-videos.js',
   '/career-data-1.js',
@@ -51,7 +57,7 @@ self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(VERSION).then(function (c) {
       // add one by one so a single missing file never breaks install
-      return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
+      return Promise.all(SHELL.map(function (u) { return c.add(new Request(u, { cache: 'reload' })).catch(function () {}); }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -72,21 +78,29 @@ self.addEventListener('fetch', function (e) {
   if (url.pathname.indexOf('/api/') === 0) return;   // never cache API calls
   if (url.pathname === '/sw.js') return;
 
-  // Pages: network first, fall back to cache when offline
-  if (req.mode === 'navigate') {
+  // Pages and code: network first, so an update shows on the very first open.
+  // The saved copy is used only when offline or when the server is failing.
+  var page = req.mode === 'navigate';
+  if (page || /\.(js|mjs|css|json|webmanifest|html)$/.test(url.pathname)) {
+    var saved = function () {
+      return caches.match(req).then(function (m) {
+        return m || (page ? caches.match('/index.html').then(function (i) { return i || caches.match('/'); }) : undefined);
+      });
+    };
     e.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(VERSION).then(function (c) { c.put(req, copy); });
+      fetch(req, page ? undefined : { cache: 'no-cache' }).then(function (res) {
+        if (res.status === 200) {
+          var copy = res.clone();
+          caches.open(VERSION).then(function (c) { c.put(req, copy); });
+        }
+        if (res.status >= 500) return saved().then(function (m) { return m || res; });
         return res;
-      }).catch(function () {
-        return caches.match(req).then(function (m) { return m || caches.match('/index.html') || caches.match('/'); });
-      })
+      }).catch(saved)
     );
     return;
   }
 
-  // Everything else: stale-while-revalidate
+  // Pictures and other files: saved copy first, refreshed in the background
   e.respondWith(
     caches.match(req).then(function (cached) {
       var net = fetch(req).then(function (res) {

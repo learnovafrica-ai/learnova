@@ -71,7 +71,7 @@
   function loadList() {
     sec.innerHTML = hero() + '<p class="mute" style="margin:14px 2px">Loading your builds...</p>';
     var cp = api('/api/challenge/get').then(function (d) { S.chal = d; }).catch(function () { S.chal = null; });
-    return api('/api/build/list').then(function (d) { S.list = d.list; S.ai = !!d.ai; return cp; }).then(drawList)
+    return api('/api/build/list').then(function (d) { S.list = d.list; S.ai = !!d.ai; return cp; }).then(drawList).then(function () { if (S.wantChal) { S.wantChal = false; openChallenge(); } })
       .catch(function (e) { sec.innerHTML = hero() + '<div class="bbox"><b>Could not load.</b><p class="mute">' + esc(e.message) + '</p><button class="bsm" id="bretry">Try again</button></div>'; var r = $('bretry'); if (r) r.onclick = loadList; });
   }
   function hero() {
@@ -102,9 +102,9 @@
     rows.sort(function (a, b) { return (b.open - a.open) || (b.started - a.started) || (a.c - b.c); });
     var h = hero() + challCard() + tiles(L);
     h += '<div class="bsum"><div class="bring" style="background:conic-gradient(var(--orange) ' + pct * 3.6 + 'deg,var(--c3) 0)"><span style="background:var(--card);width:46px;height:46px;border-radius:50%;display:grid;place-items:center">' + built + '</span></div>' +
-      '<div><b>' + built + ' built, ' + Math.max(0, open - built) + ' ready to build</b><span>' + (open ? 'Each passed build adds a badge and a portfolio entry.' : 'Finish a course to unlock your first build.') + '</span></div></div>';
-    h += '<div class="bchips">' + [['open', 'Ready to build'], ['built', 'Built'], ['all', 'All courses']].map(function (f) { return '<button class="chip' + (S.filter === f[0] ? ' on' : '') + '" data-bf="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
-    if (!rows.length) h += '<div class="bbox"><b>' + (S.filter === 'built' ? 'Nothing built yet.' : S.filter === 'open' ? 'No builds unlocked yet.' : 'No projects.') + '</b><p class="mute" style="margin:6px 0 0">' + (S.filter === 'all' ? '' : 'Finish all 4 levels of a course and its project appears here.') + '</p></div>';
+      '<div><b>' + built + ' built, ' + Math.max(0, open - built) + ' ready to build</b><span>' + (open ? 'Each passed build adds a badge and a portfolio entry.' : 'Finish all four levels of a Premium course to unlock your first build.') + '</span></div></div>';
+    h += '<div class="bchips">' + [['open', 'Ready to build'], ['built', 'Built'], ['all', 'Premium courses']].map(function (f) { return '<button class="chip' + (S.filter === f[0] ? ' on' : '') + '" data-bf="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
+    if (!rows.length) h += '<div class="bbox"><b>' + (S.filter === 'built' ? 'Nothing built yet.' : S.filter === 'open' ? 'No builds unlocked yet.' : 'No projects.') + '</b><p class="mute" style="margin:6px 0 0">' + (S.filter === 'all' ? '' : 'Finish all four levels of a Premium course and its project appears here.') + '</p></div>';
     rows.forEach(function (x) {
       h += '<button class="bcard' + (x.open ? '' : ' lock') + '" data-bc="' + x.c + '"><span class="btag">' + esc(x.course) + '</span>' +
         (x.pass ? '<span class="btag ok">Built &#10003; ' + (x.score != null ? x.score + '%' : '') + '</span>' : !x.open ? '<span class="btag">&#128274; Locked</span>' : x.started ? '<span class="btag">In progress</span>' : '') +
@@ -119,7 +119,7 @@
     var c = e.target.closest('[data-bc]');
     if (c) {
       var x = (S.list || []).filter(function (i) { return i.c === +c.dataset.bc; })[0];
-      if (x && !x.open) { say('Finish ' + x.course + ' to unlock this build'); return; }
+      if (x && !x.open) { say(x.std ? 'Add Premium to ' + x.course + ' to unlock this build' : 'Finish ' + x.course + ' to unlock this build'); return; }
       openProject(+c.dataset.bc);
     }
   });
@@ -337,4 +337,5 @@
   var og = go;
   go = function (v) { if (v !== 'build') { try { if (S.dirty) flush(); if (S.ch && S.ch.dirty) cflush(); } catch (e) { } } og(v); if (v === 'build') { S.P = null; S.ch = null; loadList(); } };
   window.drawBuild = loadList;
+  window.openWeeklyChallenge = function () { S.wantChal = true; go('build'); };
 })();

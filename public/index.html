@@ -372,12 +372,13 @@ h1,h2,h3{letter-spacing:-.02em}
 </style>
 <link rel="stylesheet" href="enhancements.css">
 <link rel="stylesheet" href="interactive-ui.css"><link rel="stylesheet" href="bot-ova.css"><link rel="stylesheet" href="bot-talk.css"><link rel="stylesheet" href="bot-show.css"><link rel="stylesheet" href="community-media.css">
-<link rel="stylesheet" href="home-hero.css"><link rel="stylesheet" href="home-photo.css"><link rel="stylesheet" href="edge-cards.css">
+<link rel="stylesheet" href="home-hero.css"><link rel="stylesheet" href="home-photo.css"><link rel="stylesheet" href="edge-cards.css"><link rel="stylesheet" href="pc.css"><link rel="stylesheet" href="social-menu.css">
 </head>
 <body>
 <div class="app">
 
 <!-- HOME -->
+<button type="button" class="chip" id="backbtn" onclick="window.goBack?goBack():go('home')"><span aria-hidden="true">←</span> Back</button>
 <section class="view on" id="home">
   <div class="top"><button class="av" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu" style="cursor:pointer;color:inherit;font-family:inherit;font-size:16px;font-weight:800">K<span class="abadge" id="abadge" aria-hidden="true"></span></button><span class="ig-word" role="img" aria-label="learnOVA">learnOVA</span><button id="lovebtn" data-go="mylearn" aria-label="My learning" title="My learning" style="background:none;border:0;border-radius:50%;width:44px;height:44px;padding:10px;cursor:pointer;color:var(--text);flex:none"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500C6.500 16.200 3 13 3 9.200A4.700 4.700 0 0 1 7.700 4.500c1.700 0 3.200.9 4.300 2.400 1.100-1.500 2.600-2.400 4.300-2.400A4.700 4.700 0 0 1 21 9.200c0 3.800-3.500 7-9 11.300z"/></svg></button></div>
   <div class="hh" id="hhero">
@@ -460,10 +461,12 @@ h1,h2,h3{letter-spacing:-.02em}
   <div class="row refer-card" data-go="refer" style="cursor:pointer" role="button" tabindex="0"><div><b>Invite a friend, earn $1</b><span>You earn $1 when a friend signs up with your code and buys a course</span></div></div>
 </section>
 
+<section class="view" id="search"><input class="srch" id="pq" type="search" placeholder="Search courses" aria-label="Search courses"><div id="pres"></div></section>
 <!-- COURSES -->
 <section class="view" id="courses">
   <div data-ban="learn|Courses|From beginner to mastery, with real practicals|a"></div>
-  <div class="seg" id="ctabs" role="tablist" aria-label="Course type"><button role="tab" data-ct="paid" class="on" aria-selected="true">Courses</button><button role="tab" data-ct="free" aria-selected="false">Free courses</button><button role="tab" data-ct="lib" aria-selected="false">Library</button></div>
+  <div class="seg" id="ctabs" role="tablist" aria-label="Course type"><button role="tab" data-ct="paid" class="on" aria-selected="true">Premium</button><button role="tab" data-ct="std" aria-selected="false">Standard</button><button role="tab" data-ct="free" aria-selected="false">Free courses</button><button role="tab" data-ct="lib" aria-selected="false">Library</button></div>
+  <p id="cnote" style="margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--card);border-left:4px solid var(--amber);font-weight:700;font-size:14px">Fully practical, with Builder mode after each course.</p>
   <input class="srch" id="csearch" type="search" placeholder="Search courses" aria-label="Search courses" autocomplete="off">
   <div class="chips" id="chips"></div>
   <div id="clist"></div>
@@ -510,17 +513,18 @@ h1,h2,h3{letter-spacing:-.02em}
 <section class="view" id="mapply"></section>
 <section class="view" id="about"></section>
 <section class="view" id="games"></section>
+<section class="view" id="practice"></section>
 <div id="popbg" style="position:fixed;inset:0;z-index:20;display:none"></div>
 <div class="pop" id="pop" role="menu" aria-label="Account">
   <button role="menuitem" data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
   <button role="menuitem" id="walbtn" data-go="wallet"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 7l13-3v3M16 13h2"/></svg>Learning wallet</button>
+  <button role="menuitem" data-go="build"><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.500-8.500M14.500 6.500a4 4 0 0 1 4-3.500l-2.500 2.500 2.500 2.500 2.500-2.500"/></svg>Builder mode</button>
   <button role="menuitem" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg> Settings</button>
   <button role="menuitem" data-go="certs"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>Certification</button>
   <button role="menuitem" data-go="refer"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/></svg>Refers</button>
   <button role="menuitem" data-go="mentor"><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>Mentor</button>
   <button role="menuitem" data-go="mapply"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>Become a merchant</button>
   <button role="menuitem" data-go="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>About us</button>
-  <button role="menuitem" data-go="games"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg>Play games</button>
   <button role="menuitem" data-go="mine"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg>Cart<span class="cn" id="cartn"></span></button>
   <button role="menuitem" class="out" data-so="1"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Sign out</button>
 </div>
@@ -536,6 +540,8 @@ h1,h2,h3{letter-spacing:-.02em}
 <section class="view" id="profile"></section>
 <section class="view" id="certs"></section>
 <section class="view" id="comm"></section>
+<section class="view" id="feed"></section>
+<section class="view" id="friends"></section>
 <section class="view" id="wallet">
 <button class="chip" data-go="home">Back</button>
 <h2>Learning wallet</h2>
@@ -574,21 +580,22 @@ h1,h2,h3{letter-spacing:-.02em}
 <div id="cele" class="cele" role="dialog" aria-modal="true" aria-label="Congratulations" hidden></div>
 <div class="botwrap" id="botwrap"><div class="rbub" id="rbub" role="status"></div><button id="robot" aria-label="Talk to learnOVA, your study buddy"><div class="b3" style="--s:.95" aria-hidden="true"></div></button></div>
 <div id="vmodal" role="dialog" aria-modal="true" aria-labelledby="vtitle"><div class="vbox"><h3 id="vtitle"></h3><div class="vframe" id="vframe"></div><div class="vbar"><button class="btn" id="vclose">Back to course</button><a class="vyt" id="vyt" target="_blank" rel="noopener" href="#">Open on YouTube</a></div><p class="vnote"><b>Disclaimer:</b> This video is not from learnOVA. It is from YouTube and belongs to its creator. If the video will not play here, tap Open on YouTube. Then come back to this tab to continue.</p></div></div>
-<div class="chat" id="chat" role="dialog" aria-label="Chat with learnOVA"><div class="chead"><b>learnOVA, your study buddy</b><button id="cvoice" aria-pressed="true" aria-label="Turn learnOVA voice off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="cclose" aria-label="Close chat">&times;</button></div><div id="cmsgs" aria-live="polite"></div><div class="cchips" id="cchips"><button>Quiz me</button><button>Play a game</button><button>Free courses</button><button>Install the app</button><button>Tell me a joke</button><button>What should I learn?</button><button>My progress</button><button>How do I pay?</button><button>How do I earn $1?</button><button>Certificates</button></div><div class="cin"><input id="cin" placeholder="Ask learnOVA anything..." aria-label="Message" autocomplete="off"><button id="cmic" class="mic" aria-label="Speak your question"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="csend">Send</button></div></div>
+<div class="chat" id="chat" role="dialog" aria-label="Chat with learnOVA"><div class="chead"><b>learnOVA, your study buddy</b><button id="cvoice" aria-pressed="true" aria-label="Turn learnOVA voice off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="cclose" aria-label="Close chat">&times;</button></div><div id="cmsgs" aria-live="polite"></div><div class="cchips" id="cchips"><button>Quiz me</button><button>Open practice</button><button>Free courses</button><button>Install the app</button><button>Tell me a joke</button><button>What should I learn?</button><button>My progress</button><button>How do I pay?</button><button>How do I earn $1?</button><button>Certificates</button></div><div class="cin"><input id="cin" placeholder="Ask learnOVA anything..." aria-label="Message" autocomplete="off"><button id="cmic" class="mic" aria-label="Speak your question"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="csend">Send</button></div></div>
 <div class="toast" id="toast"></div>
 
 <nav class="nav" id="nav" aria-label="Main"><span class="ig-word sblogo" role="img" aria-label="learnOVA">learnOVA</span>
   <button class="on" data-go="home"><i><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></i>Home</button>
+  <button data-go="practice"><i><svg viewBox="0 0 24 24"><path d="M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 3h6v3H9zM8.5 14l2.5 2.5 4.500-5"/></svg></i>Practice</button>
   <button data-go="courses"><i><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6"/></svg></i>Courses</button>
   <button data-go="work"><i><svg viewBox="0 0 24 24"><path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18"/></svg></i>Work</button>
-  <button data-go="comm"><i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 1.5 6 5"/></svg></i>Community</button>
+  <button data-go="comm"><i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 1.5 6 5"/></svg></i>Chat</button>
   <span class="sep dsk" aria-hidden="true"></span>
   <button class="dsk" data-go="daily"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>Daily practice</button>
+  <button class="dsk" data-go="build"><i><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.500-8.500M14.500 6.500a4 4 0 0 1 4-3.500l-2.500 2.500 2.500 2.500 2.500-2.500"/></svg></i>Builder mode</button>
   <button class="dsk" data-go="mentor"><i><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg></i>Mentor</button>
   <button class="dsk" data-go="mapply"><i><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg></i>Become a merchant</button>
   <button class="dsk" data-go="about"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></i>About us</button>
   <button class="dsk" data-go="certs"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg></i>Certificates</button>
-  <button class="dsk" data-go="games"><i><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg></i>Play games</button>
   <button class="dsk" data-go="mine"><i><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></i>Cart</button>
   <button class="dsk" data-go="settings"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></i>Settings</button>
   <button class="sbcard" data-go="daily"><b>Today's practice</b><span>7 questions and 3 practical tasks keep your streak going.</span><em>Start practice</em></button>
@@ -650,6 +657,8 @@ function go(v){if(v!=='comm')stopPoll();
   if(v==="daily"){drawDaily()}
   if(v==="settings"){SETPG='';drawSettings()}
   if(v==="comm"){drawComm()}
+  if(v==="feed"&&window.drawFeed){drawFeed()}
+  if(v==="friends"&&window.drawFriends){drawFriends()}
   if(v==="profile"){drawProfile()}
   if(v==="certs"){drawCerts()}
   if(v==="mapply"&&window.drawMapply){drawMapply()}
@@ -887,7 +896,7 @@ function chk(id,l,v){return '<label class="row" style="margin-top:8px"><input ty
 function wapi(u,b){return window.LNAPI?window.LNAPI(u,b):Promise.reject(new Error('The Work board needs the deployed backend (learnova.zip).'))}
 function werr(e){var b=$('wb');if(b)b.innerHTML='<div class="row"><span>'+esc2(e.message)+'</span></div>'}
 function drawWork(){
-  $('work').innerHTML=banner('work','Work','Show your portfolio and find paid work','g')+'<div class="row" data-go="build" role="button" tabindex="0" style="cursor:pointer;margin:12px 0"><div><b>&#128736; Builder mode</b><span>Build a real project after each course. Earn a badge and fill your portfolio.</span></div></div>'+'<div class="chips">'+[['jobs','Jobs'],['mk','Marketplace'],['sell','Sell'],['pf','Portfolio'],['post','Post work'],['talent','Talent']].map(function(x){return '<button class="chip'+(WT===x[0]?' on':'')+'" data-wt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div id="wb"><div class="mute">Loading...</div></div>';
+  $('work').innerHTML=banner('work','Work','Show your portfolio and find paid work','g')+''+'<div class="chips">'+[['jobs','Jobs'],['mk','Marketplace'],['sell','Sell'],['pf','Portfolio'],['post','Post work'],['talent','Talent']].map(function(x){return '<button class="chip'+(WT===x[0]?' on':'')+'" data-wt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div id="wb"><div class="mute">Loading...</div></div>';
   wload();
 }
 function drawItems(){$('pfi').innerHTML=WD.items.map(function(it,i){return '<div class="course"><div class="cb"><input class="fld pit" data-f="title" placeholder="Project title" aria-label="Project title" value="'+att(it.title)+'"><textarea class="fld pit" data-f="desc" rows="3" placeholder="What you did and the result" aria-label="Description">'+esc2(it.desc)+'</textarea><input class="fld pit" data-f="link" placeholder="Link to the work (optional, https://...)" aria-label="Link" value="'+att(it.link)+'"><button class="chip" data-delp="'+i+'">Remove</button></div></div>'}).join('')}
@@ -933,7 +942,7 @@ document.addEventListener('click',function(e){
   if(d.dep!==undefined){wapi('/api/deposit/create',{amount:$('da').value,merchant:(document.querySelector('input[name=dmer]:checked')||{}).value}).then(function(){toast('Deposit created. Follow the steps below.');drawDeposit()}).catch(function(x){toast(x.message)});return}
   if(d.dpay){wapi('/api/deposit/paid',{code:d.dpay,ref:$('dr-'+d.dpay).value}).then(function(){toast('Sent. The admin will approve it soon.');drawDeposit()}).catch(function(x){toast(x.message)});return}
   if(d.dq){var pr=d.dq.split(':'),qi=+pr[0],qk=+pr[1],dd=dtoday();if(dd.a[qi]>=0)return;dd.a[qi]=qk;
-    if(dd.a.filter(function(x){return x>=0}).length>=DQ){var dn=dayNum();DLY.s=(DLY.ln===dn-1)?(DLY.s||0)+1:1;DLY.ln=dn;robo('cheer','Daily practice done! '+DLY.s+(DLY.s>1?' day streak.':' day. Come back tomorrow to start a streak.'))}
+    if(dd.a.filter(function(x){return x>=0}).length>=DQ){var dn=dayNum();DLY.s=(DLY.ln===dn-1)?(DLY.s||0)+1:1;DLY.ln=dn;DLY.b=Math.max(+DLY.b||0,DLY.s);robo('cheer','Daily practice done! '+DLY.s+(DLY.s>1?' day streak.':' day. Come back tomorrow to start a streak.'))}
     saveP();drawDaily();drawHome();return}
   if(d.dps!==undefined){var di=+d.dps,dtx=$('dp'+di).value.trim();if(dtx.length<30){toast('Write at least 30 characters');return}dtoday().p[di]=dtx;saveP();toast('Saved. Great work!');drawDaily();return}
   if(d.intr!==undefined){openInterests();return}
@@ -1009,8 +1018,20 @@ function recommend(t){
   r.forEach(function(x){if(!ids.length&&x[0].test(t))ids=x[1]});if(!ids.length)ids=[6,13,15];
   ids=ids.map(function(i){return MAPID[i]||i}).filter(function(v,i,a){return a.indexOf(v)===i});return 'Good picks for you: '+ids.map(function(i){var c=cById(i);return c.t+' ($'+c.p+')'}).join(', ')+'. Tell me your goal, such as earning money, getting a job or tech skills, and I will narrow it down.';
 }
+/* "how do I ..." questions about the app's own screens: answered before jokes and study topics */
+function appHelp(t){
+  if(!/\b(how (do|can|to)|where|can (you|i)|give me|what is)\b/.test(t))return '';
+  if(/unlock code|redeem|voucher|coupon|activation|\b(use|enter|get|give me) (a |an |the )?code\b/.test(t))return 'Open your cart (tap your picture on Home, then Cart), type the code on the course and tap Unlock. Only the admin gives out codes, and each one works once.';
+  if(/(invite|refer).*(friend|code)|friend code|referral/.test(t))return 'Share your code from the menu under Refers. You earn $1 when a friend signs up with it and buys a course, and they get 15% off their first course.';
+  if(/\bhow (do|can|to)( i)? (deposit|top ?up|add money)\b/.test(t))return 'Tap Wallet on Home, pick a merchant, send them the money and enter your payment reference. Your wallet is credited when the deposit is approved.';
+  if(/\b(the|my|news) ?feed\b|\b(make|share|write|add) a post\b|post (a )?(picture|photo)/.test(t))return 'Tap your picture on Home, then Feed. You can post text or a picture, like, comment, share and follow people.';
+  if(/\bfollow(ers|ing)?\b( (a )?(friend|someone|people|person))|\b(find|add) (a )?friends?\b|my followers|friends (page|tab)/.test(t))return 'Tap your picture on Home, then Friends. Use Find to search by name and tap Follow. Then you can message them.';
+  if(/\bhow (do|can|to)( i)? (chat|message)\b|where.*\b(chats?|messages|community)\b|chat with (someone|people|friends)/.test(t))return 'Tap your picture on Home, then Chat. Start a chat by following someone in Friends and tapping Message. Groups are under the Groups tab.';
+  return '';
+}
 function brain(q){
   var t=q.toLowerCase(),nm=(CN||'').trim().split(' ')[0],hi=nm?', '+nm:'',m=null;
+  var ah=appHelp(t);if(ah)return ah;
   var fr=window.funReply&&window.funReply(q,nm);if(fr)return fr;
   KW.forEach(function(k){if(!m&&k[1].test(t))m=k[0]});
   if(m&&MAPID[m])m=MAPID[m];var c=m&&cById(m);
@@ -1019,24 +1040,24 @@ function brain(q){
   if(/marketplace|sell my|my services|offer a service|freelance gig|internship|remote job/.test(t))return 'In the Work tab, the Marketplace lets students sell skills they learned, like designs, editing, writing and websites. Finish a course, then open Sell to list a service. Buyers pay from their wallet and the money is held until they approve your work. The Jobs tab lists freelance work, remote jobs, internships, business opportunities and paid projects.';
   if(c&&/price|cost|how much|[$]/.test(t))return c.t+' costs $'+c.p+' and includes all 4 levels, Beginner to Mastery.';
   if(c)return c.t+' ($'+c.p+'): '+BI[c.id]+'. It has 4 levels, each with topics, a practical and a test.';
-  if(/price|cost|how much|cheap/.test(t))return 'Courses cost between $8 and $20, and one price includes all 4 levels. Ask me about a course by name for its exact price.';
+  if(/price|cost|how much|cheap/.test(t))return 'Premium courses cost $7 to $45 with Builder mode. Standard costs $5 to $15 without it. Both include all 4 levels. Ask me about a course by name for its exact price.';
   if(/recommend|what should|which course|suggest|learn|begin/.test(t))return recommend(t);
-  if(/pay|buy|purchase|checkout|order/.test(t))return 'Add a course to your cart (open it from your profile menu, the profile button at the top left) and pay from your wallet. You cannot pay for a course directly: tap Deposit on Home, pick a merchant, send them the money and wait for the admin to approve. Then your wallet is topped up and you can buy.';
-  if(/refer|invite|code|friend|earn/.test(t))return 'Share your code from the profile menu under Refers. You earn $1 when a friend signs up with it and buys a course, and they get 15% off their first course.';
+  if(/pay|buy|purchase|checkout|order/.test(t))return 'Add a course to your cart (tap your picture on Home, then Cart) and pay from your wallet, or enter an unlock code from the admin. You cannot pay for a course directly: tap Deposit on Home, pick a merchant, send them the money and wait for the admin to approve. Then your wallet is topped up and you can buy.';
+  if(/refer|invite|code|friend|earn/.test(t))return 'Share your code from the menu under Refers. You earn $1 when a friend signs up with it and buys a course, and they get 15% off their first course.';
   if(/cash|withdraw|payout/.test(t))return 'Open Cash out on Home, pick a merchant, enter the amount (minimum $5) and where to send it. You can withdraw your whole wallet, with a 1% fee. The merchant sends the money and approves it.';
   if(/practical|task|assignment/.test(t))return 'Each level has a practical. Do the task for real, then write at least 30 characters about what you did and found. All topics must be done before the test.';
   if(/test|quiz|exam|fail|pass/.test(t))return 'Finish every topic first, then take the level test. You need every answer right to unlock the next level, and you can retake it as often as you like.';
-  if(/certif/.test(t))return 'Pass all 4 levels of a course to earn its certificate. Find it under the profile menu in Certification, where you can also download it.';
-  if(/daily|streak|question of the day|practice/.test(t))return 'Open Daily practice on Home: 7 questions and 3 practical tasks, new every day, picked from the courses you chose as interests. Answer all 7 questions each day to build your streak. You can change your interests from your profile menu.';
-  if(/communit|group|feed|networking|partner|live|discussion|\bdm\b|message|connect/.test(t))return 'Open the Community tab: chat in your course Groups, find people and mentors under People, message them directly and join weekly Live discussions. Turn on Show me to other students to be found.';
+  if(/certif/.test(t))return 'Pass all 4 levels of a course to earn its certificate. Find it in the menu under Certification, where you can also download it.';
+  if(/daily|streak|question of the day|practice/.test(t))return 'Open Daily practice on Home: 7 questions and 3 practical tasks, new every day, picked from the courses you chose as interests. Answer all 7 questions each day to build your streak. You can change your interests from Settings, under Your profile.';
+  if(/communit|chat room|\bgroups?\b/.test(t)&&/where|how|open/.test(t)||/\bdm\b/.test(t))return 'Tap your picture on Home, then Chat. Chats is for people you follow, and Groups has the Everyone room, your course rooms and groups you can create or find.';
   if(/portfolio|job|work|employ|hire/.test(t))return 'After finishing a course, build your portfolio in the Work tab and publish it. You can also browse approved jobs there and apply with your portfolio link.';
   if(/verif/.test(t))return 'A course shows Verified on your portfolio when the team has approved a practical at every level.';
-  if(/mentor|coach/.test(t))return 'The Mentor section in your profile menu (tap your profile button at the top left) offers 1-on-1 coaching, VIP implementation days and done-for-you work.';
+  if(/mentor|coach/.test(t))return 'The Mentor section in the menu (tap your picture on Home) offers 1-on-1 coaching, VIP implementation days and done-for-you work.';
   if(/password|login|sign in|locked/.test(t))return 'If you forgot your password, ask the merchant or admin for a reset code, then use Forgot password on the sign in screen.';
   if(/tired|hard|stuck|difficult|confus|give up|bored|motivat/.test(t))return 'You are doing better than you think'+hi+'. Try one small topic for 15 minutes, write a note, then rest. Small steps add up to a certificate.';
   if(/thank/.test(t))return 'Any time'+hi+'! Keep learning.';
   if(/bye|later/.test(t))return 'See you soon! I will be around if you need me.';
-  if(/who|what are you|robot|robo|\bova\b|learnova|your name|who are you/.test(t))return 'I am learnOVA, a small helper bot. I answer questions about the app and your courses from what I know. I am not a full AI, so use Mentor in your profile menu for personal advice.';
+  if(/who|what are you|robot|robo|\bova\b|learnova|your name|who are you/.test(t))return 'I am learnOVA, a small helper bot. I answer questions about the app and your courses from what I know. I am not a full AI, so use Mentor in the menu for personal advice.';
   return 'I am not sure about that yet. Try asking about courses, prices, your progress, paying, referrals, certificates or work.';
 }
 /*UI*/
@@ -1051,7 +1072,7 @@ function toggleChat(o){chatOpen=o;$('chat').style.display=o?'flex':'none';$('rbu
 function keepBotOnScreen(){var wr=$('botwrap'),r=$('robot');if(!wr||!r||!wr.offsetWidth)return;var w=wr.clientWidth,h=wr.clientHeight,l=parseFloat(r.style.left),t=parseFloat(r.style.top);if(isNaN(l)||l<0||l>w-r.offsetWidth)l=Math.max(0,w-78);if(isNaN(t)||t<0||t>h-r.offsetHeight)t=Math.max(8,h-190);var tr=r.style.transition;r.style.transition='none';r.style.left=l+'px';r.style.top=t+'px';r.offsetWidth;r.style.transition=tr}
 window.addEventListener('resize',function(){keepBotOnScreen()});
 var JOKES=["Why did the student eat their homework? The teacher said it was a piece of cake.","Why was the computer cold? It left its Windows open.","I would tell you a UDP joke, but you might not get it.","Why do programmers prefer dark mode? Because light attracts bugs.","What do you call a bear with no teeth? A gummy bear. Now back to studying!"],qzS=0,qzCur=null;
-var NAV=[[/\bcart\b|basket/,'mine','your cart'],[/certificate/,'certs','your certificates'],[/refer|friend code|earn \$?1/,'refer','Refer and earn'],[/deposit|add money|top up/,'deposit','Deposit'],[/cash ?out|withdraw/,'cash','Cash out'],[/communit|group|chat room/,'comm','Community'],[/\bwork\b|portfolio|jobs?\b/,'work','Work'],[/mentor|coach/,'mentor','Mentor'],[/profile|account/,'profile','your profile'],[/setting/,'settings','Settings'],[/daily|practice/,'daily','Daily practice'],[/\bhome\b/,'home','Home'],[/\bgames?\b|\bplay\b/,'games','Play games'],[/animal|cards?\b/,'cards','your animal cards'],[/course/,'courses','Courses']];
+var NAV=[[/builder( mode)?\b|weekly( builder)? challenge/,'build','Builder mode'],[/\bcart\b|basket/,'mine','your cart'],[/certificate/,'certs','your certificates'],[/refer|friend code|earn \$?1/,'refer','Refer and earn'],[/deposit|add money|top up/,'deposit','Deposit'],[/cash ?out|withdraw/,'cash','Cash out'],[/communit|group|chat room/,'comm','Chat'],[/\bfeed\b|news ?feed/,'feed','Feed'],[/\bfriends\b|followers|following|follow people/,'friends','Friends'],[/\bwork\b|portfolio|jobs?\b/,'work','Work'],[/mentor|coach/,'mentor','Mentor'],[/profile|account/,'profile','your profile'],[/setting/,'settings','Settings'],[/daily|practice/,'daily','Daily practice'],[/\bhome\b/,'home','Home'],[/course/,'courses','Courses']];
 function goTo(v,label,after){say('bot','Opening '+label+'.');setTimeout(function(){toggleChat(false);go(v);if(after)after();bubble('Here is '+label+'.',3500);robo('wave')},600)}
 function qzPool(){var ids=Object.keys(D).map(Number),own=owned.length?ids.filter(function(i){return owned.indexOf(i)>-1}):ids,out=[];
   own.forEach(function(id){var mx=owned.length?Math.min(3,prog[id]||0):0;for(var l=0;l<=mx;l++)(D[id][l]||[]).forEach(function(s){if(s.indexOf('|')>0)out.push(s)})});return out}
@@ -1063,7 +1084,53 @@ $('cmsgs').addEventListener('click',function(e){var b=e.target.closest('[data-qa
   var ok=b.dataset.qa===qzCur.a;b.classList.add(ok?'ok':'no');if(!ok)Array.prototype.forEach.call(p.children,function(x){if(x.dataset.qa===qzCur.a)x.classList.add('ok')});
   qzS=ok?qzS+1:0;STT.qs=Math.max(STT.qs||0,qzS);saveP();var m=ok?(qzS>=3?'Correct! '+qzS+' in a row. You are on fire.':'Correct! Nice one.'):'Not quite. The answer is "'+qzCur.a+'". Try another!';
   setTimeout(function(){say('bot',m);robo(ok?'cheer':'hmm');speak(m)},300)});
+/* "open ...", "take me to ..." : every place a learner can ask the bot for. First match wins, so keep the specific ones first. */
+function tabCourses(t){return function(){ctab=t;drawCourses()}}
+function tabWork(t){return function(){WT=t;drawWork()}}
+function tabComm(t,f){return function(){CT=t;CG=null;CM=null;CKV='list';if(f)CP={f:f};drawComm()}}
+var PLACES=[
+ [/builder|weekly( builder)? challenge/,'build','Builder mode'],
+ [/library|books|reading list|something to read/,'courses','the Library',tabCourses('lib')],
+ [/free (course|class|lesson)/,'courses','the free courses',tabCourses('free')],
+ [/standard/,'courses','the Standard courses',tabCourses('std')],
+ [/premium/,'courses','the Premium courses',tabCourses('paid')],
+ [/my (learning|courses?)/,'mylearn','your courses'],
+ [/\bcart\b|basket/,'mine','your cart'],
+ [/certificate/,'certs','your certificates'],
+ [/refer|friend code/,'refer','Refer and earn'],
+ [/cash ?out|withdraw/,'cash','Cash out'],
+ [/deposit|add money|top ?up/,'deposit','Deposit'],
+ [/wallet|balance/,'wallet','your wallet'],
+ [/become a merchant|merchant (application|form)/,'mapply','the merchant application'],
+ [/\bchats?\b|messages?|inbox|\bdms?\b/,'comm','your messages',tabComm('people','chats')],
+ [/find people|^people$/,'friends','Friends'],
+ [/groups?|chat rooms?/,'comm','Groups',tabComm('groups')],
+ [/communit/,'comm','Chat',tabComm('people')],
+ [/market ?place/,'work','the Marketplace',tabWork('mk')],
+ [/\bsell(ing)?\b/,'work','Sell',tabWork('sell')],
+ [/portfolio/,'work','your portfolio',tabWork('pf')],
+ [/talent/,'work','Talent',tabWork('talent')],
+ [/post (a )?(work|job)/,'work','Post work',tabWork('post')],
+ [/\bjobs?\b/,'work','Jobs',tabWork('jobs')],
+ [/\bwork\b/,'work','Work'],
+ [/mentor|coaching/,'mentor','Mentor'],
+ [/setting/,'settings','Settings'],
+ [/profile|account/,'profile','your profile'],
+
+ [/daily/,'daily','Daily practice'],
+ [/practi[cs]e|\bquiz\b/,'practice','Practice'],
+ [/\bhome\b|dashboard/,'home','Home'],
+ [/search/,'search','Search'],
+ [/\babout\b/,'about','About us'],
+ [/courses?/,'courses','Courses',tabCourses('paid')]];
+function placeIn(q){
+  var m=String(q).toLowerCase().trim().match(/^(?:(?:hey |hi )?(?:ova|bot)[, ]+)?(?:(?:please|pls|can you|could you|will you|would you|kindly)\s+)*(?:(?:i want to|i wanna|let me|let's|lets)\s+)?(?:open up|open|go to|go|take me to|take me|show me|show|navigate to|bring me to|bring up|visit|see|view)\s+(?:the |my (?!stor|course|learning))?(.+?)(?:\s+(?:for me|please|pls|page|screen|tab|section))*\s*[?.!]*$/);
+  if(!m||/^(how|what|why|when|an? example|examples?)\b/.test(m[1])||m[1].split(/\s+/).length>5)return null;
+  for(var i=0;i<PLACES.length;i++)if(PLACES[i][0].test(m[1]))return PLACES[i];
+  return null}
+window.isOpenCmd=function(q){return !!placeIn(q)};
 function act(q){var t=q.toLowerCase().trim();
+  var P=placeIn(t);if(P){goTo(P[1],P[2],P[3]);return true}
   if(/\b(install|add to home|home screen|download the app)\b/.test(t)){
     if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){say('bot','You are already using the installed app. Nice!');return true}
     say('bot','Let me run the install check for you.');setTimeout(function(){toggleChat(false);window.lvInstall&&window.lvInstall()},700);return true}
@@ -1072,7 +1139,6 @@ function act(q){var t=q.toLowerCase().trim();
   if(/\b(tell me a story|read me a story|story|stories|library|books to read|reading list|something to read|good book|read a book)\b/.test(t)&&!/\b(success story|story of)\b/.test(t)){goTo('courses','the Library',function(){ctab='lib';drawCourses()});return true}
   if(/\b(dance|celebrate|party)\b/.test(t)){say('bot','Watch this!');robo('cheer');return true}
   if(/\bfree (course|class|lesson)s?\b/.test(t)){goTo('courses','the free courses',function(){ctab='free';drawCourses()});return true}
-  if(/\bgames?\b|play something|i want to play|let me play/.test(t)){goTo('games','the games');return true}
   var m=t.match(/^(?:please )?(?:open|go to|go|take me to|take me|show me|show|navigate to)\s+(?:the |my )?(.+)$/);
   if(m){for(var i=0;i<NAV.length;i++)if(NAV[i][0].test(m[1])){var v=NAV[i][1];goTo(v,NAV[i][2],v==='courses'?function(){ctab='paid';drawCourses()}:null);return true}}
   return false}
@@ -1191,7 +1257,7 @@ function welcomeOnce(){
 setInterval(wander,7000);setInterval(showTip,32000);setTimeout(function(){if(!window.LNAPI)welcomeOnce()},1200);
 function buyReal(){
   var ids=cart.map(function(k){return +String(k).split(':')[0]});if(!ids.length){toast('Add a course first');return}
-  wapi('/api/buy',{ids:ids}).then(function(r){owned=r.owned;EARN=r.balance;showBal();cart=[];drawCart();drawCourses();drawHome();toast('Purchased! Find it under Courses.')}).catch(function(e){toast(e.message)});
+  wapi('/api/buy',{ids:ids,std:stdIds()}).then(function(r){owned=r.owned;EARN=r.balance;showBal();cart=[];drawCart();drawCourses();drawHome();toast('Purchased! Find it under Courses.')}).catch(function(e){toast(e.message)});
 }
 function drawDeposit(){
   $('deposit').innerHTML=banner('coins','Deposit','Add money to your wallet to buy courses')+'<div id="db"><div class="mute">Loading...</div></div>';
@@ -1294,8 +1360,8 @@ function classClick(d){
   return false;
 }
 function drawComm(){
-  stopPoll();var inChat=(CT==='groups'&&CG!==null)||(CT==='people'&&CM)||(CT==='classes'&&(CK||CKV!=='list'));
-  $('comm').innerHTML=(inChat?'':banner('mentor','Community','Find people, then chat in your groups','c')+`<div class='chips'>${[['people','People'],['groups','Groups'],['classes','Classes'],['live','Live']].map(function(x){return `<button class='chip${CT===x[0]?' on':''}' data-ct='${x[0]}'>${x[1]}</button>`}).join('')}</div>`)+`<div id='cb2'><div class='mute'>Loading...</div></div>`;
+  stopPoll();if(CT!=='groups')CT='people';var inChat=(CT==='groups'&&(CG!==null||CGV!=='list'))||(CT==='people'&&CM);
+  $('comm').innerHTML=(inChat?'':`<div class='sc-head'><h2>Chat</h2></div><div class='seg' style='margin-bottom:14px'>${[['people','Chats'],['groups','Groups']].map(function(x){return `<button class='${CT===x[0]?'on':''}' aria-pressed='${CT===x[0]}' data-ct='${x[0]}'>${x[1]}</button>`}).join('')}</div>`)+`<div id='cb2'><div class='mute'>Loading...</div></div>`;
   cload();
 }
 function msgHtml(m){return `<div class='bub${m.mine?' me':''}'>${m.mine?'':`<div class='who'>${avh(m.av,m.name,{size:20,cls:'avs'})}${esc2(m.name)}</div>`}${m.mine&&m.tag?`<div class='who'>${esc2(m.name)}</div>`:''}${m.tag?`<div class='gtag'>${esc2(m.tag)}</div>`:''}${esc2(m.text)}<div class='tm'>${ago(m.at)}${m.mine?'':` <button class='rp' data-rm='${m.at}'>Report</button>`}</div></div>`}
@@ -1327,7 +1393,7 @@ function openRoom(){
 }
 function pollRoom(first){wapi('/api/c/room',{group:CG}).then(function(d){paint('rmsgs',d.msgs.length?d.msgs.map(msgHtml).join(''):`<div class='mute' style='text-align:center;padding:20px'>No messages yet. Say hello!</div>`,first)}).catch(function(e){if(first)cerr(e)})}
 function openThread(){
-  $('cb2').innerHTML=`<div style='display:flex;align-items:center;gap:8px'><button class='chip' data-cback='1'>Back</button>${avh(CM.av,CM.nm,{size:28,cls:'avs'})}<h3 style='margin:0'>${esc2(CM.nm||'Chat')}</h3></div><div id='tmsgs' class='rbox' aria-live='polite'></div><div id='tacc'></div><div class='cin2'><textarea id='dm' class='fld' rows='1' maxlength='400' placeholder='Write a message' aria-label='Message'>${esc2(CM.draft||'')}</textarea><button class='mini' data-csend='1'>Send</button></div>`;
+  $('cb2').innerHTML=`<div style='display:flex;align-items:center;gap:8px'><button class='chip' data-cback='1'>Back</button>${avh(CM.av,CM.nm,{size:28,cls:'avs'})}<h3 style='margin:0;flex:1;min-width:0;overflow-wrap:anywhere'>${esc2(CM.nm||'Chat')}</h3><button class='chip' data-urep='${at2(CM.id)}'>Report</button></div><div id='tmsgs' class='rbox' aria-live='polite'></div><div id='tacc'></div><div class='cin2'><textarea id='dm' class='fld' rows='1' maxlength='400' placeholder='Write a message' aria-label='Message'>${esc2(CM.draft||'')}</textarea><button class='mini' data-csend='1'>Send</button></div>`;
   pollThread(true);CPoll=setInterval(function(){pollThread(false)},5000);
 }
 function pollThread(first){wapi('/api/c/dm/open',{with:CM.id}).then(function(d){if(d.av&&CM.av!==d.av){CM.av=d.av;var hd=document.querySelector('#cb2 .avs');if(hd)hd.outerHTML=avh(d.av,CM.nm,{size:28,cls:'avs'})}
@@ -1353,11 +1419,12 @@ function cload(){
   }
   if(CT==='people'){
     if(CM){openThread();return}
-    Promise.all([wapi('/api/c/me'),CP.f==='chats'?wapi('/api/c/dm/list'):wapi('/api/c/people',{filter:CP.f})]).then(function(r){
-      var m=r[0],n=m.net||{},filters=`<div class='chips'>${[['chats','Chats'],['all','Find people'],['mentors','Mentors'],['partners','Partners']].map(function(x){return `<button class='chip${CP.f===x[0]?' on':''}' data-cf='${x[0]}'>${x[1]}</button>`}).join('')}</div>`;
-      var partner=m.partner?`<div class='hero' style='margin-bottom:12px'><h2 style='display:flex;align-items:center;gap:8px'>${avh(m.partner.av,m.partner.name,{size:30})}Your accountability partner</h2><p>${esc2(m.partner.name)} has passed ${m.partner.levels} levels and you have passed ${m.levels}. Check in on each other every week.</p><button class='btn dark' data-cmsg='${at2(m.partner.id)}' data-nm='${at2(m.partner.name)}'>Chat with ${esc2(m.partner.name)}</button><div style='height:8px'></div><button class='chip' data-cend='1'>End partnership</button></div>`:'';
-      if(CP.f==='chats'){b.innerHTML=filters+partner+(r[1].list.length?r[1].list.map(function(x){return `<button class='row' style='width:100%;border:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer' data-cmsg='${at2(x.id)}' data-nm='${at2(x.name)}'>${avh(x.av,x.name)}<div style='min-width:0;flex:1;overflow:hidden'><b>${esc2(x.name)}</b><span class='pv'>${esc2(x.last).slice(0,60)}</span></div><span class='mute' style='margin-left:auto'>${ago(x.at)}</span></button>`}).join(''):`<div class='row'><span>No chats yet. Tap Find people to say hello.</span></div>`);return}
-      b.innerHTML=filters+(CP.f==='all'?`<div class='lesson'><b>Your networking profile</b><input id='cg' class='fld' placeholder='Your goal, e.g. get a design job' value='${at2(n.goal||'')}' aria-label='Goal'>${chk('cv','Show me to other students',n.visible)}${chk('cm','I can mentor beginners'+(m.canMentor?'':' (finish a course first)'),n.mentor)}${chk('cpo','I want an accountability partner',n.partnerOpen)}<div style='height:10px'></div><button class='btn' data-cprof='1'>Save profile</button></div>`:'')+partner+(r[1].people.length?r[1].people.map(person).join(''):`<div class='row'><span>Nobody here yet. Turn on Show me to other students and invite friends.</span></div>`);
+    Promise.all([wapi('/api/c/dm/list'),wapi('/api/feed/me')]).then(function(r){
+      if(CT!=='people'||CM||!b.isConnected)return;
+      var have={},row=function(id,av,name,sub,when){return `<button class='sc-card sc-row' data-cmsg='${at2(id)}' data-nm='${at2(name)}'>${avh(av,name,{size:46})}<span class='sc-mid'><b>${esc2(name)}</b><span>${esc2(sub)}</span></span>${when?`<em>${when}</em>`:''}</button>`};
+      var chats=r[0].list.map(function(x){have[x.id]=1;return row(x.id,x.av,x.name,(x.mine?'You: ':'')+String(x.last).slice(0,60),ago(x.at))});
+      var more=r[1].following.filter(function(p){return !have[p.uid]}).map(function(p){return row(p.uid,p.av,p.name,'Tap to say hello','')});
+      b.innerHTML=chats.join('')+(more.length?`<p class='mute'>People you follow</p>`+more.join(''):'')+(chats.length||more.length?'':`<div class='sc-card'>Follow people to start chatting with them.</div>`)+`<button class='btn' data-cfind='1'>Find people to follow</button>`;
     }).catch(cerr);return;
   }
   if(CT==='classes'){classesLoad();return}
@@ -1390,7 +1457,9 @@ $('comm').addEventListener('click',function(e){
   if(d.ct){CT=d.ct;CM=null;CG=null;CK=null;CKD=null;CKV='list';CGV='list';drawComm();return}
   if(d.cg!==undefined){CG=+d.cg;drawComm();return}
   if(d.cf){CP.f=d.cf;CM=null;drawComm();return}
-  if(d.cback!==undefined){CM=null;CG=null;drawComm();return}
+  if(d.cfind){if(window.findPeople)findPeople();return}
+  if(d.urep){rep('user',d.urep);return}
+  if(d.cback!==undefined){var from=CM&&CM.from;CM=null;CG=null;if(from){goBack();return}drawComm();return}
   if(d.rsend!==undefined){sendRoom();return}
   if(d.rm){rep('msg',CG+':'+d.rm);return}
   if(d.crpu){rep('user',d.crpu);return}
@@ -1525,7 +1594,7 @@ function drawSettings(){
   };
   if(SETPG&&P[SETPG]){$('settings').innerHTML=`<button class='chip' data-setpg=''>Back to settings</button><h1>${P[SETPG][0]}</h1>${P[SETPG][1]}`;return}
   SETPG='';
-  $('settings').innerHTML=`<button class='chip' data-go='home'>Back</button><h1>Settings</h1><div class='sm-list'>${item('appearance','ap','Appearance','Theme, text size and motion',cap(ST.theme))}${item('notifications','nt','Notifications','Reminders and updates',ST.nOn?'On':'Off')}${item('bot','bt','Bot','learnOVA helper, voice and greetings',ST.robo?'On':'Hidden')}</div><button class='btn dark' data-setreset='1' style='margin-top:20px'>Reset to defaults</button>`;
+  $('settings').innerHTML=`<button class='chip' data-go='home'>Back</button><h1>Settings</h1><button class='btn dark' data-go='profile' style='margin-bottom:14px'>Your profile: name and picture</button><div class='sm-list'>${item('appearance','ap','Appearance','Theme, text size and motion',cap(ST.theme))}${item('notifications','nt','Notifications','Reminders and updates',ST.nOn?'On':'Off')}${item('bot','bt','Bot','learnOVA helper, voice and greetings',ST.robo?'On':'Hidden')}</div><button class='btn dark' data-setreset='1' style='margin-top:20px'>Reset to defaults</button>`;
 }
 $('settings').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.setpg!==undefined){SETPG=d.setpg;drawSettings();window.scrollTo(0,0);return}
@@ -1697,7 +1766,7 @@ var owned=[],prog={},cur=null,DN={},PRA={},CN='',AV='',RV={},NT={};
 function openC(id){cur={id:id,lv:Math.min(prog[id]||0,3),m:(prog[id]||0)>3?'c':'o'};go('player');drawP()}
 function shuf(a){return a.sort(function(){return Math.random()-.5})}
 function drawP(){
-  var c=courses.filter(function(x){return x.id===cur.id})[0],p=prog[c.id]||0,L=D[c.id][cur.lv].filter(function(s){return s.indexOf('|')<0}),h=cover(c,' rnd')+'<h1>'+c.e+' '+c.t+'</h1><button class="chip" data-pb="1">Back to courses</button><div class="steps2" style="margin-top:14px">';
+  var c=courses.filter(function(x){return x.id===cur.id})[0],p=prog[c.id]||0,L=D[c.id][cur.lv].filter(function(s){return s.indexOf('|')<0}),h=cover(c,' rnd')+'<h1>'+c.e+' '+c.t+'</h1><button class="chip" data-pb="1">Back</button><div class="steps2" style="margin-top:14px">';
   LV.forEach(function(n,i){h+='<button class="lvl'+(i===cur.lv?' on':(i<p?' done':''))+'" data-pl="'+i+'"'+(i>p?' disabled':'')+'>'+'Day '+(i+1)+': '+n+(i>p?' (locked)':(i<p?' (passed)':''))+'</button>'});
   h+='</div>';
   if(cur.m==='o'){h+=dayCard(L,p)+outline(c,L,p)+vids(c)}else if(cur.m==='l'){h+='<div class="lesson"><b>Level '+(cur.lv+1)+': '+LV[cur.lv]+'</b> · Topic '+((cur.li||0)+1)+' of '+L.length+'<br>'+L[cur.li||0].replace(/^@/,'')+'</div>'+extra(L[cur.li||0])+rvb(cur.id+':'+cur.lv+':'+(cur.li||0))+(L[cur.li||0][0]==='@'?'<textarea id="pr" rows="5" aria-label="Your practical report" placeholder="Describe what you did and what you found (at least 30 characters)" style="width:100%;border:0;border-radius:16px;background:var(--card);color:var(--text);font-size:15px;font-family:inherit;padding:14px;margin-bottom:12px">'+(PRA[cur.id+':'+cur.lv+':'+(cur.li||0)]||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea>':'')+'<button class="btn" data-pc="1">'+(L[cur.li||0][0]==='@'?'Submit practical':'Complete topic')+'</button><div style="height:10px"></div><button class="btn dark" data-po2="1">Back to outline</button>'}
@@ -1716,7 +1785,7 @@ function dayCard(L,p){
 $('player').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var d=b.dataset,keepY=window.pageYOffset;
   if(d.vid){openVid(d.vid,d.vt);return}
-  if(d.pb){go('courses');drawCourses();return}
+  if(d.pb){goBack();drawCourses();return}
   if(d.pl!==undefined){cur.lv=+d.pl;cur.m='o';cur.li=0}
   else if(d.pt){cur.q=D[cur.id][cur.lv].filter(function(s){return s.indexOf('|')>0}).map(function(s){var a=s.split('|');return{t:a[0],a:a[1],o:shuf(a.slice(1))}});cur.sel=[];cur.m='t'}
   else if(d.po){var a=d.po.split(':');cur.sel[+a[0]]=+a[1]}
@@ -1740,8 +1809,9 @@ var S=[{t:'1-on-1 Coaching / Mentorship',d:'Personal feedback and accountability
 function drawS(){$('sv').innerHTML=S.map(function(s,i){var o=s.o[sel[i]];return '<div class="course"><div class="cb"><h3>'+s.t+'</h3><div class="meta" style="line-height:1.5">'+s.d+'</div><div class="steps2">'+s.o.map(function(x,j){return '<button class="lvl'+(j===sel[i]?' on':'')+'" data-sv="'+i+':'+j+'">'+x[0]+'</button>'}).join('')+'</div><div class="buy"><div class="price">'+o[1]+'</div><button class="mini" data-sb="'+i+'">'+(s.q?'Request quote':'Book now')+'</button></div></div></div>'}).join('')}
 $('sv').addEventListener('click',function(e){var v=e.target.closest('[data-sv]');if(v){var a=v.dataset.sv.split(':');sel[+a[0]]=+a[1];drawS();return}var sb=e.target.closest('[data-sb]');if(sb){var si=+sb.dataset.sb;if(DB)DB.collection('requests').add({uid:UID,service:S[si].t,option:S[si].o[sel[si]][0],at:Date.now()}).catch(function(){});toast('Request sent. We will message you to confirm.')}});
 drawS();
+function stdPrice(c){return Math.max(5,Math.min(15,Math.round(5+(c.p-7)*10/38)))}
 function price(c,l){return c.p}
-function item(k){var a=k.split(":"),c=courses.filter(function(x){return x.id===+a[0]})[0],l=+a[1];return {c:c,l:l,p:price(c,l)}}
+function item(k){var a=k.split(":"),c=courses.filter(function(x){return x.id===+a[0]})[0],l=+a[1];return {c:c,l:l,p:a[1]==="s"?stdPrice(c):price(c,l)}}
 var FREE=[{"id": 101, "t": "Study Skills That Stick", "e": "🧠", "bg": "#ab4e11", "m": "5 topics · 5 videos", "topics": [{"t": "Active recall", "x": "Active recall means testing yourself instead of rereading. Close the book, ask what you remember, then check your answer. The effort of remembering is what builds memory.", "do": "Read one page, close the book and write down everything you remember.", "v": ["qv2RsTSoyHI", "How to Do Active Recall Effectively (Study Less, Remember More)"]}, {"t": "Spaced repetition", "x": "You forget most new material within days unless you revisit it. Spaced repetition means reviewing at growing gaps: tomorrow, in three days, next week. Short reviews beat one long cram.", "do": "Pick one topic and schedule three short reviews on your calendar.", "v": ["cVf38y07cfk", "Spaced Repetition in Learning Theory"]}, {"t": "Flashcards that work", "x": "Good flashcards hold one idea each and ask a question you must answer from memory. Keep them short, mix old and new cards, and say the answer out loud before you flip.", "do": "Make five flashcards from your last lesson and quiz yourself.", "v": ["mzCEJVtED0U", "How to Study Effectively with Flash Cards"]}, {"t": "Focus with Pomodoro", "x": "The Pomodoro technique splits work into 25 minute focus blocks with 5 minute breaks. Put your phone away during a block. After four blocks, take a longer break.", "do": "Run one full 25 minute focus block with no phone, then rest for 5.", "v": ["msb6EkgX4sk", "The Pomodoro Technique Explained"]}, {"t": "Plan your time", "x": "Time management starts with deciding what matters today. Write down your top three tasks, give each a time slot and protect that slot. Review your plan each evening.", "do": "Write tomorrow's top three tasks and when you will do each.", "v": ["xwsLuxlbY2w", "How to Stop Wasting Time: 5 Useful Time Management Tips"]}]}, {"id": 102, "t": "Money Basics", "e": "💵", "bg": "#2f6f4e", "m": "5 topics · 5 videos", "topics": [{"t": "What financial literacy is", "x": "Financial literacy is knowing how money works: earning, spending, saving, borrowing and investing. You do not need a finance degree, only a few habits practised often.", "do": "Write down where your money went in the last week.", "v": ["Wq1f8hawUZc", "Financial Literacy For Beginners 101"]}, {"t": "Budget, save and manage debt", "x": "A budget tells your money where to go before you spend it. A popular split is 50% needs, 30% wants and 20% savings and debt repayment. Build a small emergency fund first.", "do": "Draft a simple monthly budget with needs, wants and savings.", "v": ["j2EWJcWlJzo", "Financial Literacy Made Simple: Budget, Save, Manage Debt"]}, {"t": "Investing and the stock market", "x": "Investing means putting money to work so it can grow over time. Shares are small pieces of a company. Spreading money across many investments lowers risk, and prices can go down as well as up.", "do": "Write one reason diversifying is safer than buying one stock.", "v": ["2dN2WmORaXI", "Stock Market For Beginners (Full Course)"]}, {"t": "Crypto in plain words", "x": "Cryptocurrency is digital money recorded on a shared ledger called a blockchain. Prices can swing wildly, so never put in money you cannot afford to lose, and watch out for scams.", "do": "List three warning signs of a crypto scam.", "v": ["f-c9wI0Gz_c", "Cryptocurrency for Beginners, Simply Explained"]}, {"t": "Earning extra income", "x": "More income gives you more to save. Freelancing lets you sell a skill you already have, such as writing, design or tutoring. Start small, get a first client and ask for reviews.", "do": "Name one skill you could offer and who might pay for it.", "v": ["sVVUTyV526E", "How to Start Freelancing in 2026: The Ultimate Guide for Beginners"]}]}, {"id": 103, "t": "Digital Skills Starter", "e": "💻", "bg": "#7a3a8a", "m": "5 topics · 5 videos", "topics": [{"t": "Excel basics", "x": "A spreadsheet is a grid of cells. You type numbers and use formulas, such as =SUM(A1:A5), to calculate. Learn to sort, filter and make a simple chart.", "do": "Make a small expense table and total it with SUM.", "v": ["taPGd5Z1whQ", "Excel for Beginners Full Course (1 Hour)"]}, {"t": "Design with Canva", "x": "Canva lets you make posters, social posts and slides from templates. Pick a template, change the text, keep fonts and colors consistent, and leave space around your content.", "do": "Design one simple poster with a title, one image and a call to action.", "v": ["jzWxBuvwuwQ", "Master Canva in 15 Minutes: Canva Tutorial For Beginners"]}, {"t": "Staying safe online", "x": "Use a different strong password for each account and turn on two step login. Be careful with links and attachments, because phishing messages pretend to be people you trust.", "do": "Turn on two step login on your email account.", "v": ["2xljJIWUTFQ", "What Is Cybersecurity? Viruses, Malware and Phishing Explained"]}, {"t": "Using AI tools well", "x": "AI tools answer better when your prompt is clear. Say who the answer is for, what you want and what format you need. Always check important facts yourself.", "do": "Write one clear prompt for a task you do this week.", "v": ["zLDyNkfjdMw", "The Complete Beginner’s Guide To AI Prompting"]}, {"t": "Business basics", "x": "Every business solves a problem for customers, earns more than it spends and keeps records. Good managers plan, organise, lead and check results.", "do": "Describe a small business idea in one sentence: who it helps and how.", "v": ["6QM0a8OwVmk", "Business Management for Beginners (12 Minutes)"]}]}, {"id": 105, "t": "Business Basics", "e": "🏪", "bg": "#7a4e1d", "m": "6 topics · 6 videos", "topics": [{"t": "What a business is", "x": "A business offers a product or service that solves a problem for customers, and earns more than it spends. A product is something you sell. A service is work you do for someone. Businesses can be run by one person (sole trader), partners or a company.", "do": "Describe a small business idea in one sentence: who it helps and what problem it solves.", "v": ["6QM0a8OwVmk", "Business Management for Beginners (12 Minutes)"]}, {"t": "Customers and value", "x": "Customers buy when they see value: the benefit is greater than the price. Talk to real customers, ask what they struggle with and listen. A simple way to start is to test your idea with ten people before you spend money.", "do": "Ask three possible customers what they would pay for your idea and write down their answers.", "v": ["1wyYJl5etEQ", "What is a Customer Value Proposition?"]}, {"t": "Money in and money out", "x": "Revenue is the money you receive from sales. Costs are what you spend. Profit is revenue minus costs. Fixed costs (rent) stay the same, while variable costs (materials) change with how much you sell. Price high enough to cover your costs and leave profit.", "do": "For one product, write the price, the cost to make it, and the profit per sale.", "v": ["6HqeuC5XQlQ", "Revenue vs. Expenses vs. Profit: What's the Difference?"]}, {"t": "Marketing and selling", "x": "Marketing is how people find out about you. Selling is how they decide to buy. Start with word of mouth, a clear message, social media and good service. Ask happy customers for referrals and reviews.", "do": "Write a two sentence message that tells a customer what you offer and why it is useful.", "v": ["-qLLsgD1Kbc", "Small Business Basics: Marketing"]}, {"t": "Records and simple planning", "x": "Write down every sale and every expense, keep receipts and separate business money from personal money. A one page plan names your customer, your offer, your price, your costs and your first three actions. Review it every month.", "do": "Set up a simple table with date, item, money in and money out, and fill in this week.", "v": ["lKhzOfcfAJY", "Quick Start on Small Business Bookkeeping Basics"]}, {"t": "People, rules and growth", "x": "Good businesses treat customers and staff fairly, keep promises and follow local rules for registration, tax and safety. Grow step by step: improve what already sells, hire or partner only when you are busy and save part of your profit for slow months.", "do": "List three rules or registrations you need to check for a business in your area.", "v": ["gkcGcffqqWs", "How to Start a Small Business (Step-by-Step for Beginners)"]}]}],FP={},ctab="paid",fcur=null;
 function freeCards(){
   return FREE.map(function(c){var d=(FP[c.id]||[]).length,n=c.topics.length,pc=Math.round(100*d/n);
@@ -1752,7 +1822,7 @@ function freeCards(){
 }
 function openF(id){fcur={id:id,i:null};go('fplayer');drawF()}
 function drawF(){
-  var c=FREE.filter(function(x){return x.id===fcur.id})[0],done=FP[c.id]||[],h=cover(c,' rnd')+'<h1>'+c.e+' '+c.t+'</h1><button class="chip" data-fb="1">Back to courses</button><div style="height:12px"></div>';
+  var c=FREE.filter(function(x){return x.id===fcur.id})[0],done=FP[c.id]||[],h=cover(c,' rnd')+'<h1>'+c.e+' '+c.t+'</h1><button class="chip" data-fb="1">Back</button><div style="height:12px"></div>';
   if(fcur.i===null){
     h+='<div class="lesson"><b>Free course</b><br>'+done.length+' of '+c.topics.length+' topics complete'+(done.length>=c.topics.length?'. Well done, you finished this course!':'. Watch each video, then mark the topic complete.')+'<div style="height:8px;background:#ab4e1122;border-radius:9px;overflow:hidden;margin-top:8px"><i style="display:block;height:100%;width:'+Math.round(100*done.length/c.topics.length)+'%;background:#ab4e11"></i></div></div>';
     h+=c.topics.map(function(t,i){var ok=done.indexOf(i)>-1;return '<button class="opt'+(ok?' on':'')+'" data-fi="'+i+'">'+(i+1)+'. '+t.t+(ok?' (done)':'')+'</button>'}).join('');
@@ -1770,7 +1840,7 @@ function drawF(){
 $('fplayer').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var d=b.dataset,c=FREE.filter(function(x){return x.id===fcur.id})[0];
   if(d.fv){openVid(d.fv,d.vt);return}
-  if(d.fb){go('courses');drawCourses();return}
+  if(d.fb){goBack();drawCourses();return}
   if(d.fo2){fcur.i=null}
   else if(d.fi!==undefined){fcur.i=+d.fi}
   else if(d.fd!==undefined){var a=FP[c.id]||(FP[c.id]=[]),ix=+d.fd,isN=a.indexOf(ix)<0;if(isN)a.push(ix);saveP();
@@ -1847,7 +1917,7 @@ $("clist").addEventListener("click",function(e){
   if(s){var a=s.dataset.lv.split(":");lv[a[0]]=+a[1];drawCourses();return}
   var b=e.target.closest("[data-add]");if(!b)return;
   var k=b.dataset.add,i=cart.indexOf(k);
-  if(i>-1){cart.splice(i,1)}else{cart.push(k);toast("Added to cart. It is now at the top.");robo("cheer");bubble("Nice pick! I moved it to the top of your list.",4000)}
+  if(i>-1){cart.splice(i,1)}else{cart=cart.filter(function(x){return x.split(":")[0]!==k.split(":")[0]});cart.push(k);toast("Added to cart. It is now at the top.");robo("cheer");bubble("Nice pick! I moved it to the top of your list.",4000)}
   drawCourses();drawCart();if(i<0){var y=$("clist").getBoundingClientRect().top+window.pageYOffset-110;window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}
 });
 function drawCart(){
@@ -1949,6 +2019,9 @@ $("rtrack").onclick=function(){$("rlisthead").scrollIntoView({behavior:"smooth",
   window.lvInstall=function(){go("home");ic.hidden=false;doInstall(icn);try{ic.scrollIntoView({behavior:"smooth",block:"center"})}catch(x){}};
   $("installbtn").onclick=function(){doInstall(note)};
   var q=new URLSearchParams(location.search).get("ref");if(q&&$("rin"))$("rin").value=q.toUpperCase().slice(0,20);
+  /* When a new version takes over, reload once so no old files stay on screen. Never after the learner has started using the page. */
+  if("serviceWorker"in navigator&&navigator.serviceWorker.controller){var used=false,done=false;["pointerdown","keydown"].forEach(function(t){addEventListener(t,function(){used=true},{capture:true,once:true})});
+    navigator.serviceWorker.addEventListener("controllerchange",function(){if(!used&&!done){done=true;location.reload()}})}
   if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){})});
 })();
 var DB=null,UID=null,CODE='',PR=null;
@@ -2003,5 +2076,8 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="merchant-apply.js"></script>
 <script src="order-chat.js"></script><script src="pay-page.js"></script><script src="pay-choose.js"></script><script src="welcome-tour.js"></script><script src="bot-teacher.js"></script>
 <script src="builder.js"></script>
+<script src="practice.js"></script>
+<script src="home-dash.js"></script>
+<script src="social-menu.js"></script>
 </body>
 </html>
