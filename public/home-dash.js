@@ -17,7 +17,7 @@ function greetCard(){
   var CAP='<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/>',PLAY='<path d="M8 5l11 7-11 7z"/>',BARS='<path d="M6 20v-6M12 20V9M18 20V4"/>';
   var top=el('div',null,'dh-top');top.appendChild(el('span',(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(name?', '+name:''),'dh-hi'));
   var s=btn('dh-search',function(){go('search');find()});s.setAttribute('aria-label','Search courses');s.innerHTML=ic('<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>');top.appendChild(s);c.appendChild(top);
-  var t=el('h2','Learn Anytime,');t.appendChild(el('b','Anywhere'));c.appendChild(t);
+  var t=el('h2','Learn Anytime, ');t.appendChild(el('b','Anywhere'));c.appendChild(t);
   var mid=el('div',null,'dh-mid'),left=el('div',null,'dh-left');
   left.appendChild(el('p','Explore courses, build real skills and reach your goals.'));
   var go_=btn('dh-go',function(){ctab='paid';go('courses')});go_.textContent=owned.length?'Continue':'Start Learning';go_.appendChild(el('span',' \u2192'));left.appendChild(go_);mid.appendChild(left);

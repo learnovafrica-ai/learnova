@@ -36,7 +36,13 @@
   var frag = document.createDocumentFragment();
   parts.forEach(function (n) { if (n) frag.appendChild(n); });
   menu.insertBefore(frag, menu.firstChild);
-  var prof = old('[data-go="profile"]'); if (prof) prof.remove();     /* opened from Settings instead */
+  /* your profile stands alone as the first thing in the menu, next to the close button */
+  var prof = old('[data-go="profile"]');
+  prof.className = 'dr-me'; top.insertBefore(prof, top.firstChild);
+  function paintMe() {
+    var name = (typeof CN === 'string' && CN.trim()) || 'Your name';
+    prof.innerHTML = (window.avh ? avh(window.MYAV, name, { size: 48 }) : '') + '<span><b>' + esc2(name) + '</b><small>View profile</small></span>';
+  }
   menu.classList.add('drawer');
   menu.setAttribute('aria-label', 'Menu');
 
@@ -50,6 +56,7 @@
     basePop(o);
     document.body.classList.toggle('menu-open', o);
     if (o) {
+      paintMe();
       var cur = (document.querySelector('.view.on') || {}).id;
       menu.querySelectorAll('[data-go]').forEach(function (b) { b.classList.toggle('on', b.dataset.go === cur); });
       menu.scrollTop = 0;
@@ -63,11 +70,11 @@
   function face(p, size) { return window.avh ? avh(p.av, p.name, { size: size || 42 }) : '<div class="av">' + esc2(p.name.charAt(0)) + '</div>'; }
 
   /* ---------- Feed ---------- */
-  var posts = [], opened = {}, picked = null, imgs = {};
+  var posts = [], opened = {}, picked = [], imgs = {};
   $('feed').innerHTML = '<div class="sc-head"><h2>Feed</h2><small>PUBLIC</small></div>' +
     '<div class="sc-card"><textarea id="fdtext" class="fld" rows="2" maxlength="1000" placeholder="Share something with the community..." aria-label="Write a post"></textarea>' +
-    '<div class="sc-bar" style="margin-top:10px;justify-content:space-between"><button class="chip" data-fpick="1">Add picture</button><button class="mini" data-fpost="1">Post</button></div>' +
-    '<input type="file" id="fdfile" accept="image/*" hidden></div><div id="fdlist" aria-live="polite"></div>';
+    '<div id="fdprev" class="sc-prev"></div><div class="sc-bar" style="margin-top:10px;justify-content:space-between"><button class="chip" data-fpick="1">Add pictures</button><button class="mini" data-fpost="1">Post</button></div>' +
+    '<input type="file" id="fdfile" accept="image/*" multiple hidden></div><div id="fdlist" aria-live="polite"></div>';
 
   function fileLink(f) {
     return /^image\//.test(f.mime)
@@ -78,7 +85,7 @@
     var cm = opened[p.id] ? p.comments.map(function (c) { return '<div class="sc-cm"' + (c.parent ? ' style="margin-left:18px"' : '') + '><b>' + esc2(c.name) + '</b> ' + esc2(c.text) + '</div>'; }).join('') : '';
     return '<article class="sc-card" data-post="' + p.id + '"><div class="sc-who">' + face(p) + '<div><b>' + esc2(p.name) + '</b><span>' + new Date(p.at).toLocaleDateString() + '</span></div>' +
       (p.me ? '' : '<button class="chip" data-ffol="' + at2(p.uid) + '">' + (p.following ? 'Following' : 'Follow') + '</button>') + '</div>' +
-      (p.text ? '<div class="sc-text">' + esc2(p.text) + '</div>' : '') + p.files.map(fileLink).join('') +
+      (p.text ? '<div class="sc-text">' + esc2(p.text) + '</div>' : '') + (p.files.length > 1 ? '<div class="sc-grid">' + p.files.map(fileLink).join('') + '</div>' : p.files.map(fileLink).join('')) +
       '<div class="sc-bar"><button class="chip" data-flike="' + p.id + '" aria-pressed="' + p.liked + '">' + (p.liked ? '♥' : '♡') + ' ' + p.likes + '</button>' +
       (p.comments.length ? '<button class="chip" data-fcm="' + p.id + '" aria-expanded="' + !!opened[p.id] + '">' + (opened[p.id] ? 'Hide' : 'View') + ' comments (' + p.comments.length + ')</button>' : '') +
       '<button class="chip" data-fshare="' + p.id + '">Share</button>' +
@@ -120,16 +127,32 @@
       img.src = url;
     });
   }
-  function pickLabel() { $('feed').querySelector('[data-fpick]').textContent = picked ? 'Remove picture' : 'Add picture'; }
-  $('fdfile').onchange = function () { var f = this.files[0]; this.value = ''; if (f) shrink(f).then(function (p) { picked = p; pickLabel(); toast('Picture added'); }).catch(fail); };
+  var MAX = 5, adding = false;
+  function paintPicked() {
+    $('fdprev').innerHTML = picked.map(function (p, i) {
+      return '<span><img src="data:image/jpeg;base64,' + p.data + '" alt="Picture ' + (i + 1) + '"><button type="button" data-fx="' + i + '" aria-label="Remove picture ' + (i + 1) + '">×</button></span>';
+    }).join('');
+    var b = $('feed').querySelector('[data-fpick]');
+    b.textContent = picked.length ? 'Add pictures (' + picked.length + '/' + MAX + ')' : 'Add pictures';
+    b.disabled = adding || picked.length >= MAX;
+  }
+  $('fdfile').onchange = function () {
+    var all = Array.prototype.slice.call(this.files), list = all.slice(0, MAX - picked.length); this.value = '';
+    if (all.length > list.length) toast('A post can have up to ' + MAX + ' pictures');
+    if (!list.length) return;
+    adding = true; paintPicked();
+    var post = $('feed').querySelector('[data-fpost]'); post.disabled = true;
+    Promise.all(list.map(shrink)).then(function (got) { picked = picked.concat(got); }).catch(fail).then(function () { adding = false; post.disabled = false; paintPicked(); });
+  };
 
   $('feed').addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return; var d = t.dataset;
     function send(path, body, after) { t.disabled = true; wapi(path, body).then(function () { if (after) after(); return loadFeed(); }).catch(fail).then(function () { t.disabled = false; }); }
-    if (d.fpick) { if (picked) { picked = null; pickLabel(); } else $('fdfile').click(); return; }
+    if (d.fpick) { $('fdfile').click(); return; }
+    if (d.fx) { picked.splice(+d.fx, 1); paintPicked(); return; }
     if (d.fpost) {
-      var text = $('fdtext').value.trim(); if (!text && !picked) { toast('Write something or add a picture'); return; }
-      send('/api/feed/post', { text: text, files: picked ? [picked] : [] }, function () { $('fdtext').value = ''; picked = null; pickLabel(); toast('Posted'); });
+      var text = $('fdtext').value.trim(); if (!text && !picked.length) { toast('Write something or add a picture'); return; }
+      send('/api/feed/post', { text: text, files: picked }, function () { $('fdtext').value = ''; picked = []; paintPicked(); toast('Posted'); });
       return;
     }
     if (d.flike) { send('/api/feed/like', { id: d.flike }); return; }
