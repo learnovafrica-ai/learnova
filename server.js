@@ -191,7 +191,7 @@ function verified(u){
 }
 // ---- Builder mode helpers: a build is stored per user and course in db.docs['builds/<uid>'][course]
 const buildsOf=u=>db.docs['builds/'+u]||{};
-const builtList=u=>{const b=buildsOf(u);const a=Object.keys(b).filter(c=>b[c]&&b[c].pass&&PROJECTS[c]).map(c=>({c:+c,title:PROJECTS[c].title,course:COURSE_T[c]||'',link:b[c].link||''}));const d=challsOf(u);Object.keys(d).forEach(w=>{const ch=d[w]&&d[w].pass&&CHALL.find(x=>x.id===d[w].cid);if(ch)a.push({c:0,title:ch.title,course:'Weekly Builder Challenge',link:d[w].link||''})});return a};
+const builtList=u=>{const b=buildsOf(u);const a=Object.keys(b).filter(c=>b[c]&&b[c].pass&&PROJECTS[c]).map(c=>({c:+c,title:PROJECTS[c].title,course:COURSE_T[c]||'',link:b[c].link||''}));const d=challsOf(u);Object.keys(d).forEach(w=>{const ch=d[w]&&d[w].pass&&CHALL.find(x=>x.id===d[w].cid);if(ch)a.push({c:0,title:ch.title,course:'Monthly Challenge',link:d[w].link||''})});return a};
 const buildPub=(c,p)=>({c:+c,course:COURSE_T[c]||'Course',title:p.title,kind:p.kind,blurb:p.blurb,deliverable:p.deliverable,time:p.time,steps:p.steps,fields:p.fields,checks:p.checks.map(x=>x.t),starter:p.starter||''});
 // Rejects filler: long text made of the same few words repeated over and over.
 function repeated(t){const w=String(t||'').toLowerCase().match(/[\p{L}\p{N}']+/gu)||[];return w.length>=15&&new Set(w).size/w.length<0.4}
@@ -364,6 +364,15 @@ function ringRoom(room,starter){
 }
 const levelsOf=u=>Object.values((db.docs['data/users/'+u+'/profile']||{}).prog||{}).reduce((a,v)=>a+Math.min(4,+v||0),0);
 const KINDS=['update','question','achievement','idea'];
+// ---- Weekly challenge: two practical tasks, answered with PDFs that only the admin can open ----
+const WEEKLY=[
+ [[1,'Design and build a one-page website for a local business with a header, three services and a contact section. Submit screenshots on phone and computer, your code, and a short note on your choices.'],[3,'Plan a 7-day social media campaign for that business. Include the audience, goal, seven ready-to-post captions, one post design and how you would measure results.']],
+ [[13,'Build a monthly budget and sales sheet with at least 20 rows, totals, averages, one IF formula and one chart. Submit screenshots showing the sheet and the formulas.'],[11,'Write a one-page plan for a small business: the problem, the customer, costs, price, and the first month of tasks with who does each.']],
+ [[14,'Create a poster, a logo and a social post for a school event. Submit all three and explain your colours and fonts.'],[18,'Write and storyboard a 60-second video teaching one useful skill: hook, script, shot list and caption.']],
+ [[2,'Write a program that records expenses, shows the total and finds the biggest one. Submit the code and screenshots of it running with five entries.'],[12,'Do a safety check of your own phone or computer: passwords, two-step sign-in, updates and backups. Report what you found and fixed, hiding all private details.']]];
+const chWeek=()=>Math.floor((Date.now()/864e5+3)/7);
+const weekTasks=w=>(db.docs['weeklyset/'+w]||WEEKLY[w%WEEKLY.length].map(t=>({id:t[0],q:t[1]}))).map(t=>({id:t.id,q:t.q,course:COURSE_T[t.id]||'Course '+t.id}));
+const weeklyAll=()=>Object.keys(db.docs).filter(k=>k.startsWith('weekly/')).map(k=>db.docs[k]);
 const rl={};function limited(u,max=15){const n=Date.now(),a=(rl[u]=(rl[u]||[]).filter(t=>n-t<60000));if(a.length>=max)return true;a.push(n);return false}
 const pkey=(a,b)=>[a,b].sort().join('_');
 const AUTO=(+process.env.AUTO_RELEASE_DAYS||3)*864e5;
@@ -381,13 +390,13 @@ const brain=require('./bot-brain').createBrain({titles:COURSE_T,prices:PRICES,
 // ---- Builder mode: a capstone project for every course (builder-projects.json). Students build, then OVA reviews the work against the checklist.
 let PROJECTS={};try{PROJECTS=JSON.parse(fs.readFileSync(path.join(__dirname,'builder-projects.json'),'utf8'))}catch(e){console.log('Builder projects not loaded: '+e.message)}
 
-// ---- Projects library categories and the Weekly Builder Challenge (challenges.json, one mission per week, rotating)
+// ---- Projects library categories and the Monthly Challenge (challenges.json, one mission per week, rotating)
 const LIBCATS={app:[2,19,30,6,8,12,35],business:[3,4,9,11,13,16,5,7,17,31,32,29],website:[1,14,18,20,15],electronics:[24,25,33],life:[10,23,26,36,34,28,21,22,27]};
 const catOf=c=>{for(const k in LIBCATS)if(LIBCATS[k].includes(+c))return k;return 'life'};
 let CHALL=[];try{CHALL=JSON.parse(fs.readFileSync(path.join(__dirname,'challenges.json'),'utf8'))}catch(e){console.log('Challenges not loaded: '+e.message)}
 const WEEK0=Date.UTC(2024,0,1),WEEKMS=7*864e5;
-const weekNo=()=>Math.floor((Date.now()-WEEK0)/WEEKMS);
-const weekEnds=()=>WEEK0+(weekNo()+1)*WEEKMS;
+const weekNo=()=>{const d=new Date();return d.getUTCFullYear()*12+d.getUTCMonth()}; // the challenge now changes monthly
+const weekEnds=()=>{const d=new Date();return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)};
 const challOf=n=>CHALL.length?CHALL[((n%CHALL.length)+CHALL.length)%CHALL.length]:null;
 const challsOf=u=>db.docs['challenges/'+u]||{};
 const challDone=u=>{const d=challsOf(u);return Object.keys(d).filter(k=>d[k]&&d[k].pass).length};
@@ -397,7 +406,7 @@ function addChallengeToPortfolio(id,ch,b){
   d.items=Array.isArray(d.items)?d.items:[];
   const title=('Challenge: '+ch.title).slice(0,80);
   if(d.items.some(i=>i.title===title)||d.items.length>=8)return false;
-  d.items.push({title,desc:tx('Weekly Builder Challenge. '+((b.f||{}).what||ch.mission),600),link:b.link||''});return true;
+  d.items.push({title,desc:tx('Monthly Challenge. '+((b.f||{}).what||ch.mission),600),link:b.link||''});return true;
 }
 const BOT_PER_MIN=+process.env.BOT_PER_MIN||10,BOT_PER_DAY=+process.env.BOT_PER_DAY||150,botDay=new Map();
 function botCount(id){const d=new Date().toISOString().slice(0,10),k=id+':'+d;if(!botDay.has(k)){for(const x of botDay.keys())if(!x.endsWith(d))botDay.delete(x)}const n=(botDay.get(k)||0)+1;botDay.set(k,n);return n}
@@ -923,6 +932,28 @@ function api(q,r,j){
     });
     return send(r,200,{pending:1});
   }
+  if(u==='/api/weekly'||u==='/api/weekly/submit'){
+    const w=chWeek(),k='weekly/'+w+'_'+id,e=db.docs[k];
+    if(u==='/api/weekly/submit'){
+      const n=Number(j.task),t=weekTasks(w)[n];
+      if(!t||Number(j.week)!==w)return send(r,400,{error:'This challenge has changed. Close it and open it again.'});
+      if(weeklyAll().some(x=>x.week===w&&x.prize))return send(r,400,{error:'This week\u2019s winner has been picked. A new challenge opens on Monday.'});
+      if(limited('weekly:'+id,6))return send(r,429,{error:'Too many tries. Wait a minute.'});
+      const f=takeFile(j.data,4000000,['application/pdf']);
+      if(typeof f==='string')return send(r,400,{error:'Upload a PDF file up to 4 MB.'});
+      if((db.docs['data/users/'+id+'/profile']?.owned||[]).map(Number).includes(t.id)&&!stdOf(id).includes(t.id))return send(r,400,{error:'You already own '+t.course+'. Choose the other task.'});
+      const d=db.docs[k]=e||{uid:id,week:w,files:{}};
+      Object.values(d.files).forEach(x=>fileDrop(x.f));d.files={}; // one entry: the course you want to win
+      d.files[n]={f:newFile(id,'weekly',f.mime,f.buf),id:t.id,course:t.course,q:t.q,name:tx(j.name,80)||'answer.pdf',at:Date.now()};
+      save();
+      notify('Weekly challenge answer',[['User',emailOf(id)],['Course',t.course],['Where','Admin page, Weekly tab']]);
+    }
+    const d=db.docs[k];
+    // result of the latest decided week this learner entered (winner or not)
+    const all=weeklyAll(),mine=all.filter(x=>x.uid===id&&x.week>=w-2&&all.some(y=>y.week===x.week&&y.prize)).sort((a,b)=>b.week-a.week)[0];
+    const result=mine?{week:mine.week,won:!!mine.prize,course:mine.prize?COURSE_T[mine.prize]||'your course':''}:null;
+    return send(r,200,{week:w,ends:((w+1)*7-3)*864e5,tasks:weekTasks(w),sent:d?Object.keys(d.files).map(Number):[],result});
+  }
   if(u==='/api/buy'){
     const k='data/users/'+id+'/profile',pr=db.docs[k]=db.docs[k]||{},have=pr.owned||[];
     const todo=[...new Set((Array.isArray(j.ids)?j.ids:[]).map(Number))].filter(n=>PRICES[n]&&(!have.includes(n)||stdOf(id).includes(n)));
@@ -1266,6 +1297,25 @@ function api(q,r,j){
   if(u.startsWith('/api/admin/')){
     if(!ADMIN||db.users[id].email!==ADMIN)return send(r,403,{error:'Admin only'});
     if(u==='/api/admin/bottest'){brain.diag().then(x=>send(r,200,x)).catch(e=>send(r,200,{ok:false,problem:String(e&&e.message||e).slice(0,200),steps:[]}));return}
+    if(u==='/api/admin/weekly'){
+      const w=chWeek();
+      if(Array.isArray(j.tasks)){const t=j.tasks.slice(0,2).map(x=>({id:Number(x&&x.id),q:tx(x&&x.q,600)}));
+        if(t.length!==2||t.some(x=>!PRICES[x.id]||!x.q)||t[0].id===t[1].id)return send(r,400,{error:'Choose two different courses and write both questions.'});db.docs['weeklyset/'+w]=t;save()}
+      return send(r,200,{week:w,tasks:weekTasks(w),entries:weeklyAll().sort((a,b)=>b.week-a.week).map(d=>({key:d.week+'_'+d.uid,week:d.week,email:emailOf(d.uid),prize:d.prize||0,files:Object.entries(d.files).map(([n,f])=>({task:+n,id:f.id,course:f.course,q:f.q,name:f.name}))}))});
+    }
+    if(u==='/api/admin/weekly/file'){
+      const d=db.docs['weekly/'+String(j.key)],x=d&&d.files[Number(j.task)];
+      if(!x)return send(r,404,{error:'File not found'});
+      fileLoad(x.f).then(b=>b?send(r,200,{data:b.toString('base64')}):send(r,404,{error:'File not found'}));return;
+    }
+    if(u==='/api/admin/weekly/win'){
+      const d=db.docs['weekly/'+String(j.key)],n=d&&Number(Object.values(d.files)[0]?.id);
+      if(!d||!PRICES[n]||!Object.hasOwn(db.users,d.uid))return send(r,400,{error:'Entry not found.'});
+      if(weeklyAll().some(x=>x.week===d.week&&x.prize))return send(r,400,{error:'That week already has a winner.'});
+      const k='data/users/'+d.uid+'/profile',pr=db.docs[k]=db.docs[k]||{},have=(pr.owned||[]).map(Number),std=stdOf(d.uid);
+      if(have.includes(n)&&!std.includes(n))return send(r,400,{error:'The learner already owns that course. Choose another.'});
+      pr.owned=[...new Set([...have,n])];pr.std=std.filter(x=>x!==n);d.prize=n;save();return send(r,200,{ok:1});
+    }
     if(u==='/api/admin/overview'){
       const users=[],practicals=[];let purchases=0,referrals=0;
       for(const uid in db.users){
@@ -1439,7 +1489,7 @@ function api(q,r,j){
 
 const server=http.createServer((q,r)=>{
   if(q.url.startsWith('/api/')){
-    const lim=/^\/api\/(avatar\/upload|class\/(msg|post)|homepdf\/post|feed\/post|admin\/homepdf\/set)(\?|$)/.test(q.url)?7e6:1e6;
+    const lim=/^\/api\/(avatar\/upload|class\/(msg|post)|homepdf\/post|feed\/post|weekly\/submit|admin\/homepdf\/set)(\?|$)/.test(q.url)?7e6:1e6;
     let b='',big=false;q.on('data',d=>{if(big)return;b+=d;if(b.length>lim){big=true;send(r,413,{error:'Request too large'});q.destroy()}});
     q.on('end',()=>{if(big)return;let j={};try{j=JSON.parse(b||'{}')}catch(e){}if(!j||typeof j!=='object'||Array.isArray(j))j={};try{api(q,r,j)}catch(e){console.error(e);if(!r.headersSent)send(r,500,{error:'Server error'});else r.end()}});return;
   }
