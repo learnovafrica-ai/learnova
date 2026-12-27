@@ -25,11 +25,12 @@
       var qref=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().slice(0,30);
       var mode=qref?'up':'in',resetting=false;
       var o=document.createElement('div');
-      o.style.cssText='position:fixed;inset:0;z-index:99;background:#0f1d36;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;color:#fff;overflow-y:auto';
+      o.style.cssText='position:fixed;inset:0;z-index:99;background:#0f1d36;display:flex;justify-content:center;padding:20px;font-family:system-ui,sans-serif;color:#fff;overflow-y:auto';
       var f='width:100%;padding:16px;border-radius:16px;border:0;background:#fff;color:#152643;font-size:16px;margin-bottom:10px;box-sizing:border-box';
       var tab='flex:1;padding:12px;border:0;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;';
       var bot='';
-      o.innerHTML='<div style="width:100%;max-width:380px">'+bot+'<img src="/img/logo-card.jpg" alt="learnOVA" style="display:block;width:min(78vw,320px);height:auto;margin:0 auto 26px;border-radius:20px">'+
+      o.innerHTML='<div style="width:100%;max-width:380px;margin:auto 0;height:max-content">'+bot+'<img src="/img/logo-card.jpg" alt="learnOVA" style="display:block;width:min(56vw,240px);height:auto;margin:0 auto 18px;border-radius:20px">'+
+        '<h1 style="font-size:22px;line-height:1.3;text-align:center;margin:0 0 8px">Practical online courses from learnOVA Africa</h1><p style="text-align:center;line-height:1.5;margin:0 0 18px">Learn new skills step by step, build real projects and earn certificates.</p>'+
         '<div role="group" aria-label="Sign in or sign up" style="display:flex;gap:6px;background:#ffffff33;border-radius:999px;padding:4px;margin-bottom:16px"><button id="tin" style="'+tab+'">Sign in</button><button id="tup" style="'+tab+'">Sign up</button></div>'+
         '<p id="lt" style="color:#fff;margin:0 0 16px;text-align:center;line-height:1.5"></p>'+
         '<input id="le" type="email" autocomplete="email" placeholder="Email" aria-label="Email" style="'+f+'">'+
