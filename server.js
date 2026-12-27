@@ -151,7 +151,7 @@ function migrateUnmerge(){
 migrateUnmerge();
 const hash=(p,s)=>crypto.scryptSync(p,s,32).toString('hex');
 const send=(r,c,o)=>{r.writeHead(c,{'Content-Type':'application/json'});r.end(JSON.stringify(o))};
-const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.json':'application/json'};
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.json':'application/json','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8'};
 
 
 // Fallback app icons: if the PNG files were not uploaded, draw simple ones so Chrome can still install the app.
