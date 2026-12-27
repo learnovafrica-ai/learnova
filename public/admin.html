@@ -73,7 +73,7 @@ function drawCodes(){
 function draw(){
   app.textContent='';var s=D.stats;
   app.appendChild(h('div',{class:'grid'},[['Learners',s.users],['Course purchases',s.purchases],['Referrals',s.referrals],['Booking requests',s.requests],['Practicals to review',s.pending],['Deposits to approve',s.pendingDeposits],['Merchant applications',(D.mapps||[]).filter(function(m){return m.status==='pending'}).length]].map(function(x){return h('div',{class:'stat'},[h('b',{text:x[1]}),h('span',{class:'mute',text:x[0]})])}).concat([h('button',{class:'stat',style:'border:2px solid #e97022;cursor:pointer;font:inherit;color:inherit',on:function(){tab='active';draw()}},[h('b',{text:D.biz.active3}),h('span',{class:'mute',text:'Active learners (3 days) - tap to see'})])])));
-  app.appendChild(h('div',{class:'tabs'},['business','codes','active','deposits','lessons','market','reports','live','payouts','practicals','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Library':t==='bot'?'Bot AI':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
+  app.appendChild(h('div',{class:'tabs'},['business','codes','active','deposits','lessons','market','reports','live','payouts','practicals','weekly','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Library':t==='bot'?'Bot AI':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
   if(tab==='business')drawBusiness();
   if(tab==='active')drawActive();
   if(tab==='codes')drawCodes();
@@ -192,6 +192,23 @@ function draw(){
       if(o.status==='submitted'||o.status==='awaiting')k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'Confirm payment',on:function(){if(confirm('Confirm the merchant received $'+o.amount+'?'))dec('confirmed')}}),h('button',{class:'no',text:'Reject',on:function(){dec('rejected')}})]));
       app.appendChild(h('div',{class:'card'},k));
     });
+  }
+  if(tab==='weekly'){
+    var box=h('div',{});app.appendChild(box);
+    var fail=function(e){alert(e.message)},show=function(d){
+      box.textContent='';
+      var f=d.tasks.map(function(t,i){var c=h('select',{'aria-label':'Course '+(i+1)},Object.keys(N).map(function(k){return h('option',{value:k,text:N[k]})})),q=h('textarea',{rows:'4','aria-label':'Question '+(i+1)});c.value=t.id;q.value=t.q;return{c:c,q:q}});
+      box.appendChild(h('div',{class:'card'},[h('b',{text:'This week\u2019s questions'}),f[0].c,f[0].q,f[1].c,f[1].q,h('button',{class:'pri',text:'Save questions',on:function(){api('/api/admin/weekly',{tasks:f.map(function(x){return{id:+x.c.value,q:x.q.value}})}).then(show).catch(fail)}})]));
+      if(!d.entries.length)box.appendChild(h('p',{class:'mute',text:'No answers yet.'}));
+      d.entries.forEach(function(x){
+        var k=[h('b',{text:x.email}),h('div',{class:'mute',text:(x.week===d.week?'This week':'Earlier week')+(x.files[0]?' - wants: '+x.files[0].course:'')})];
+        x.files.forEach(function(a){k.push(h('div',{class:'mute',text:a.course+': '+a.q}),h('button',{text:'Download '+a.name,on:function(){api('/api/admin/weekly/file',{key:x.key,task:a.task}).then(function(r){var l=document.createElement('a');l.href='data:application/pdf;base64,'+r.data;l.download=a.name;document.body.appendChild(l);l.click();l.remove()}).catch(fail)}}))});
+        if(x.prize)k.push(h('div',{text:'Winner: '+N[x.prize]}));
+        else k.push(h('button',{class:'ok',text:'Make winner and give this course',on:function(){if(confirm('Give '+x.email+' '+x.files[0].course+' for free?'))api('/api/admin/weekly/win',{key:x.key,}).then(function(){return api('/api/admin/weekly')}).then(show).catch(fail)}}));
+        box.appendChild(h('div',{class:'card'},k));
+      });
+    };
+    api('/api/admin/weekly').then(show).catch(fail);
   }
   if(tab==='practicals'){
     var L=D.practicals.slice().sort(function(a,b){return (a.review?1:0)-(b.review?1:0)});

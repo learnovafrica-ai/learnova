@@ -90,7 +90,7 @@
   function challCard() {
     var d = S.chal; if (!d) return '';
     var c = d.ch, b = d.build || {};
-    return '<button class="bchal" id="bchal"><span class="btag ok">Weekly Builder Challenge</span><span class="btag">' + esc(c.level) + '</span>' + (b.pass ? '<span class="btag ok">Done &#10003;</span>' : '') +
+    return '<button class="bchal" id="bchal"><span class="btag ok">Monthly Challenge</span><span class="btag">' + esc(c.level) + '</span>' + (b.pass ? '<span class="btag ok">Done &#10003;</span>' : '') +
       (c.img ? '<img src="' + esc(c.img) + '" alt="">' : '<div class="bem" aria-hidden="true">' + c.em + '</div>') +
       '<h3>' + esc(c.title) + '</h3><div class="bmeta"><span>' + esc(c.mission) + '</span></div><div class="bmeta" style="margin-top:6px"><span>' + daysLeft(d.ends) + '</span><span>&bull; ' + d.done + ' completed so far</span></div></button>';
   }
@@ -270,7 +270,7 @@
   }
 
 
-  /* ---------- Weekly Builder Challenge ---------- */
+  /* ---------- Monthly Challenge ---------- */
   function openChallenge() {
     window.scrollTo(0, 0); S.P = null;
     var d = S.chal; if (!d) return;
@@ -278,7 +278,7 @@
     var bk = ls('ln_chal_' + d.ch.w), loc = null; try { loc = bk ? JSON.parse(bk) : null; } catch (e) { }
     if (loc && loc.at > 0 && !d.build.pass && !Object.keys(S.ch.f).some(function (k) { return S.ch.f[k]; })) { S.ch.f = loc.f || {}; S.ch.link = loc.link || ''; S.ch.days = loc.days || []; }
     var c = d.ch, B = d.build, h = '<button class="bback" id="cback">&lsaquo; All builds</button>';
-    h += '<span class="btag ok">Weekly Builder Challenge</span><span class="btag">' + esc(c.level) + '</span>' + (B.pass ? '<span class="btag ok">Done &#10003;</span>' : '');
+    h += '<span class="btag ok">Monthly Challenge</span><span class="btag">' + esc(c.level) + '</span>' + (B.pass ? '<span class="btag ok">Done &#10003;</span>' : '');
     if (c.img) h += '<img src="' + esc(c.img) + '" alt="" style="display:block;width:100%;height:170px;object-fit:cover;border-radius:18px;margin:12px 0 0">';
     h += '<h2 class="bt" style="margin-top:12px">' + esc(c.title) + '</h2><p class="mute" style="margin:0 0 4px;line-height:1.5"><b style="color:var(--text)">Mission:</b> ' + esc(c.mission) + '</p>';
     h += '<div class="bmeta" style="margin:6px 0 10px"><span>' + daysLeft(d.ends) + '</span><span>&bull; Open to everyone</span></div>';

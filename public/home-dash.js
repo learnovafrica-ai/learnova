@@ -67,7 +67,7 @@ var ig=null;
 function paint(){
   var done=dtoday().a.filter(function(x){return x>=0}).length;
   ig=$('igfollow')||ig;box.textContent='';
-  [greetCard(),ig,statCards(done),challengeCard(done),cards,el('h3','Quick actions'),quick(),mine()].forEach(function(n){if(n)box.appendChild(n)});
+  [greetCard(),ig,statCards(done),window.weeklyCard&&window.weeklyCard(),challengeCard(done),cards,el('h3','Quick actions'),quick(),mine()].forEach(function(n){if(n)box.appendChild(n)});
 }
 function safePaint(){try{paint();keepCards()}catch(e){console.error(e)}}
 var base=window.drawHome;window.drawHome=function(){base.apply(this,arguments);safePaint()};

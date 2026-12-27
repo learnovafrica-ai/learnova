@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://learnovafrica.com/sitemap.xml
+Sitemap: https://www.learnovafrica.com/sitemap.xml

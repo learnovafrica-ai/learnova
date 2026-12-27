@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v167';
+var VERSION = 'learnova-v174';
 var SHELL = [
   '/',
   '/index.html','/home-learn.js',
