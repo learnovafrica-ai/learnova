@@ -39,7 +39,7 @@
         '<div id="lr" style="display:none"><input id="lc" type="text" autocomplete="off" placeholder="Friend code (optional)" aria-label="Friend code, optional" style="'+f+';text-transform:uppercase;letter-spacing:1px;margin-bottom:6px"><div style="font-size:13px;line-height:1.4;margin:0 4px 10px;color:#fff">Optional. Got a code from a friend? Enter it for 15% off your first course. You can skip this.</div></div>'+
         '<div id="lx" role="alert" style="color:#fff;font-weight:700;min-height:22px;font-size:14px"></div>'+
         '<button id="lgo" style="width:100%;padding:16px;border:0;border-radius:999px;background:#fff;color:#ab4e11;font-weight:800;font-size:16px;margin-top:6px;cursor:pointer"></button>'+
-        '<button id="lf" style="width:100%;padding:12px;border:0;background:none;color:#fff;font-weight:700;font-size:14px;margin-top:6px;cursor:pointer;text-decoration:underline">Forgot password? Use a reset code</button>'+
+        '<button id="lf" style="width:100%;padding:12px;border:0;background:none;color:#fff;font-weight:700;font-size:14px;margin-top:6px;cursor:pointer;text-decoration:underline">Forgot password? Email me a code</button>'+
         '<a href="/terms.html" style="display:block;text-align:center;color:#fff;font-size:13px;margin-top:8px">Terms and refund policy</a></div>';
       document.body.appendChild(o);
       /* welcome screen first: the waving bot, "Welcome to learnOVA", then the sign up page (tap to skip) */
@@ -101,8 +101,12 @@ var EYE='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="cur
       $('lgo').onclick=submit;
       o.addEventListener('keydown',function(ev){if(ev.key==='Enter')submit()});
       $('lf').onclick=function(){
+        var em=$('le').value.trim(),note=$('lx');
+        if(!/^\S+@\S+\.\S+$/.test(em)){note.textContent='Type your email above, then tap Forgot password again.';$('le').focus();return}
+        note.textContent='Sending your code...';
+        post('/api/forgot',{email:em}).then(function(){note.textContent='If that email has an account, a code is on its way. Check your inbox and spam.'}).catch(function(x){note.textContent=x.message});
         var c=document.createElement('input');resetting=true;
-        c.id='lrc';c.placeholder='Reset code from the merchant';c.setAttribute('aria-label','Reset code');c.style.cssText=$('le').style.cssText;
+        c.id='lrc';c.placeholder='Reset code from your email';c.setAttribute('aria-label','Reset code');c.style.cssText=$('le').style.cssText;
         $('lp').placeholder='New password (6+ characters)';$('lw').before(c);$('lgo').textContent='Reset password';this.style.display='none';
       };
       $('lc').value=qref;

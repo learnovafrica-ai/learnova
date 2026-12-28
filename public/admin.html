@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>learnOVA Admin</title>
+<link rel="manifest" href="/admin.webmanifest"><meta name="theme-color" content="#0f1c31">
+<link rel="apple-touch-icon" href="/img/admin-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LN Admin">
 <style>
 :root{--bg:#0f1c31;--card:#172948;--text:#f8f8f8;--mute:#94a3b8;--amber:#ab4e11;--orange:#e97022;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:900px;margin:0 auto}
@@ -232,4 +234,6 @@ function draw(){
   }
 }
 if(tok)load();else login();
-</script></body></html>
+</script>
+<script src="admin-alerts.js"></script>
+<script src="admin-install.js"></script></body></html>

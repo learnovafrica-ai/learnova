@@ -3,7 +3,7 @@
 'use strict';
 var mode='all',view='grid',pending=false,lastBought=[];
 var E=esc2;
-function money(n){return '$'+Number(n).toFixed(2)}
+function money(n){return window.money(n)}
 function has(id){return owned.indexOf(id)>-1}
 function progress(id){return Math.min(100,Math.max(0,(prog[id]||0)*25))}
 function cartIds(){return cart.map(function(k){return Number(k.split(':')[0])})}

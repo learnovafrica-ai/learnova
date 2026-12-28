@@ -1,0 +1,37 @@
+{
+ "id": "/admin.html",
+ "name": "learnOVA Admin",
+ "short_name": "LN Admin",
+ "start_url": "/admin.html",
+ "scope": "/admin.html",
+ "display": "standalone",
+ "background_color": "#0f1c31",
+ "theme_color": "#0f1c31",
+ "lang": "en",
+ "icons": [
+  {
+   "src": "/img/admin-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/img/admin-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/img/admin-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/img/admin-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
