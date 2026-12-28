@@ -1,3 +1,13 @@
+# No old layout on refresh
+
+- A loading screen now stays up until the app has finished arranging itself, so the older 5-tab bar no longer flashes. Cache `learnova-v180`.
+
+# Icons and admin install
+
+- Learner app icons now show the full learnOVA logo (they were cropped). New `favicon.ico` for search results.
+- Admin app uses the supplied "Learn Spanish" picture.
+- The learner app now lives at `/app` (same app id), so it no longer covers `/admin.html` and both can be installed. Cache `learnova-v179`.
+
 # Install the admin page
 
 - The admin page can be installed as its own app ("LN Admin"): `public/admin.webmanifest`, `public/admin-install.js`, `public/img/admin-192.png`, `admin-512.png`. Cache `learnova-v178`.

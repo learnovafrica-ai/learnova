@@ -1564,7 +1564,7 @@ const server=http.createServer((q,r)=>{
     return fileLoad(fm[1]).then(b=>{if(!b){r.writeHead(404);return r.end('Not found')}r.writeHead(200,{'Content-Type':m.mime,'Content-Length':b.length,'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'});r.end(b)});
   }
   let f;try{f=decodeURIComponent(q.url.split('?')[0])}catch(e){r.writeHead(400);return r.end('Bad request')}
-  if(f==='/')f='/index.html';
+  if(f==='/'||f==='/app')f='/index.html';
   if(f.indexOf('\0')>=0){r.writeHead(400);return r.end()}
   const exam=f==='/practice-bank.json';   // exam questions for the Practice tab, shared with the bot
   const p=exam?path.join(__dirname,'bot-pq.json'):path.join(PUB,path.normalize(f));
@@ -1572,7 +1572,7 @@ const server=http.createServer((q,r)=>{
   fs.readFile(p,(e,d)=>{
     if(e){const g=iconFallback(f);if(g){r.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'});return r.end(g)}r.writeHead(404);return r.end('Not found')}
     const h={'Content-Type':types[path.extname(p)]||'application/octet-stream','X-Content-Type-Options':'nosniff'};
-    const b=path.basename(p);if(b==='sw.js'||b==='manifest.webmanifest'||b==='index.html'){h['Cache-Control']='no-cache';if(b==='sw.js')h['Service-Worker-Allowed']='/'}
+    const b=path.basename(p);if(b==='sw.js'||b==='manifest.webmanifest'||b==='admin.webmanifest'||b==='index.html'){h['Cache-Control']='no-cache';if(b==='sw.js')h['Service-Worker-Allowed']='/'}
     /* code files: always check with the server, and answer "not changed" (304) so phones do not download them again */
     if(/\.(html|js|mjs|css|json|webmanifest)$/.test(p)){
       const tag='"'+require('crypto').createHash('sha1').update(d).digest('base64')+'"';h['Cache-Control']='no-cache';h.ETag=tag;
