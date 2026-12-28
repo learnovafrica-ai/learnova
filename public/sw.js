@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v178';
+var VERSION = 'learnova-v180';
 var SHELL = [
   '/',
   '/index.html','/home-learn.js',
@@ -131,8 +131,9 @@ self.addEventListener('push', function (e) {
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || '/', call = !!(e.notification.data && e.notification.data.call);
+  if (url === '/' || url.indexOf('/?') === 0) url = '/app' + url.slice(1);   // stay inside the installed app
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
-    for (var i = 0; i < cs.length; i++) { if (url === '/admin.html' && cs[i].url.indexOf('/admin.html') < 0) continue; if ('focus' in cs[i]) { if (call) cs[i].postMessage({ ln: 'ring' }); return cs[i].focus(); } }
+    for (var i = 0; i < cs.length; i++) { if (url === '/admin.html' ? cs[i].url.indexOf('/admin.html') < 0 : cs[i].url.indexOf('/admin.html') > -1) continue; if ('focus' in cs[i]) { if (call) cs[i].postMessage({ ln: 'ring' }); return cs[i].focus(); } }
     return self.clients.openWindow(url);
   }));
 });

@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" type="image/png" href="/img/icon.png">
-<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/logo-icon-192.png">
+<link rel="apple-touch-icon" href="/img/logo-icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<!-- Loading screen: keeps the half-built page hidden until every script has arranged it. The timer is a safety net. -->
+<style>html.booting{background:#101f37}html.booting body{visibility:hidden}html.booting::after{content:'';position:fixed;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:22px;background:url(/img/logo-icon-192.png) center/cover;z-index:2147483647}</style>
+<script>document.documentElement.classList.add('booting');setTimeout(function(){document.documentElement.classList.remove('booting')},12000)</script>
+<script>/* the learner app lives at /app, so the admin page can be installed separately */if(location.pathname==='/'||location.pathname==='/index.html')history.replaceState(history.state,'','/app'+location.search+location.hash)</script>
 <script>window.__dip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__dip=e;try{dispatchEvent(new Event("lv-installready"))}catch(x){}});</script>
 <meta name="theme-color" content="#101f37">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2105,5 +2109,6 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="weekly.js"></script>
 <script src="home-dash.js"></script>
 <script src="social-menu.js"></script>
+<script>document.documentElement.classList.remove('booting')</script>
 </body>
 </html>
