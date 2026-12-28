@@ -167,8 +167,8 @@ function iconFallback(f){const m=f.match(/^\/img\/icon(?:-(180|512)|-maskable-(1
 const slug=u=>String(u).slice(0,8);
 const nameOf=u=>(db.docs['data/users/'+u+'/profile']||{}).name||'Learner';
 const stdOf=u=>((db.docs['data/users/'+u+'/profile']||{}).std||[]).map(Number);
-// Standard tier: $5-$15, scaled from the Premium price ($7-$45). No Builder mode.
-const stdPrice=n=>Math.max(5,Math.min(15,Math.round(5+(PRICES[n]-7)*10/38)));
+// Standard tier: $4.50-$15 in 50 cent steps, scaled from the Premium price ($12-$45). No Builder mode.
+const stdPrice=n=>Math.max(4.5,Math.min(15,Math.round((4.5+(PRICES[n]-12)*10.5/33)*2)/2));
 const buildDone=u=>done(u).filter(c=>!stdOf(u).includes(c));
 // Feed: pictures and documents only. The type is checked from the bytes, so a renamed video is refused.
 function feedType(name,b){
@@ -428,6 +428,36 @@ function addPdf(uid,j){
   l.sort((a,b)=>b.at-a.at);l.slice(100).forEach(x=>fileDrop(x.f));db.docs['homepdfs']=l.slice(0,100);
   save();return e;
 }
+const cediRate=()=>(db.settings&&db.settings.cedi)||11.97; // Bank of Ghana mid rate, 14 Dec 2026
+// Everything the admin should know about, read straight from the data so nothing is missed. act = waiting for the admin.
+function adminItems(){
+  const out=[],now=Date.now(),WEEK=7*864e5,add=(k,tab,t,d,at,act)=>out.push({k,tab,t,d:String(d||''),at:at||0,act:!!act});
+  for(const id in db.users){const x=db.users[id];if(x.email!==ADMIN&&now-(x.created||0)<WEEK)add('join:'+id,'learners','New learner joined',x.email,x.created)}
+  for(const key in db.docs){
+    const x=db.docs[key],i=key.indexOf('/'),kind=key.slice(0,i),code=key.slice(i+1);if(!x)continue;
+    if(kind==='payouts'&&x.status==='pending')add(key,'payouts','Withdrawal request: $'+x.amount,emailOf(x.uid),x.at,1);
+    else if(kind==='deposits'&&x.status==='submitted')add(key,'deposits','Deposit to approve: $'+x.amount,emailOf(x.uid),x.paidAt||x.at,1);
+    else if(kind==='lessons'&&x.status==='submitted')add(key,'lessons','Lesson payment to confirm: $'+x.amount,emailOf(x.uid),x.paidAt||x.at,1);
+    else if(kind==='mapps'&&x.app&&x.status==='pending'&&!isMer(code))add(key+':'+(x.submittedAt||0),'merchants','Merchant application to approve',emailOf(code),x.submittedAt,1);
+    else if(kind==='jobs'&&x.status==='pending')add(key,'jobs','Job post to approve: '+x.title,emailOf(x.owner),x.at,1);
+    else if(kind==='gigs'&&x.status==='pending')add(key,'market','Service to approve: '+x.title,emailOf(x.uid),x.at,1);
+    else if(kind==='morders'&&x.status==='disputed')add(key+':d','market','Order dispute',emailOf(x.buyer),x.at,1);
+    else if(kind==='reports')add(key,'reports','New report',emailOf(x.by),x.at,1);
+    else if(kind==='requests'&&now-(x.at||x.created||now)<WEEK)add(key,'bookings','Booking request',emailOf(x.uid),x.at||x.created);
+    else if(kind==='weekly'&&x.at&&now-x.at<WEEK)add(key,'weekly','Weekly challenge entry',emailOf(x.uid),x.at);
+    else if(kind==='data'){const m=/^data\/users\/([^/]+)\/profile$/.exec(key);if(!m||!db.users[m[1]])continue;const rv=db.docs['reviews/'+m[1]]||{};
+      for(const t in (x.pra||{}))if(!rv[t])add('pra:'+m[1]+':'+t,'practicals','Practical to review',emailOf(m[1]),0,1)}
+  }
+  return out.sort((a,b)=>(b.act-a.act)||(b.at-a.at));
+}
+// Phone alerts for the admin: send anything not sent before.
+setInterval(()=>{
+  const a=db.adminPush;if(!a||!a.subs||!a.subs.length)return;
+  const items=adminItems(),had=new Set(a.sent||[]),fresh=items.filter(x=>!had.has(x.k));
+  a.sent=items.map(x=>x.k);if(!fresh.length)return;save();
+  const m=JSON.stringify({title:fresh.length===1?fresh[0].t:fresh.length+' new admin alerts',body:fresh.length===1?fresh[0].d:fresh.slice(0,3).map(x=>x.t).join(', '),url:'/admin.html',tag:'learnova-admin'});
+  a.subs.slice().forEach(sb=>push.send(sb,m).then(c=>{if(c===404||c===410){a.subs=a.subs.filter(x=>x!==sb);save()}}).catch(()=>{}));
+},+process.env.ADMIN_ALERT_MS||15000).unref();
 function api(q,r,j){
   const u=q.url.split('?')[0];
   if(u==='/api/signup'||u==='/api/login'){
@@ -449,13 +479,32 @@ function api(q,r,j){
     db.users[id].seen=Date.now();const token=crypto.randomBytes(24).toString('hex');db.sessions[token]=id;save();
     return send(r,200,{token,id});
   }
+  if(u==='/api/forgot'){ // the code goes only to the learner's own sign-up address
+    const email=String(j.email||'').trim().toLowerCase();
+    if(!/^\S+@\S+\.\S+$/.test(email))return send(r,400,{error:'Enter the email you signed up with.'});
+    if(!RKEY)return send(r,503,{error:'Email is not set up yet. Ask the admin for a reset code.'});
+    const us=db.users[Object.keys(db.users).find(k=>db.users[k].email===email)],now=Date.now();
+    if(us){
+      const recent=(us.resetSent||[]).filter(t=>now-t<864e5);
+      if(recent.length<5&&!recent.some(t=>now-t<6e4)){
+        const code=String(crypto.randomInt(100000,1000000));
+        us.reset={code,exp:now+30*6e4};us.resetSent=[...recent,now];save();
+        mailUser(email,'Your learnOVA password reset code','Reset your password',['Your reset code is '+code+'.','It works for 30 minutes. Enter it on the sign in screen with your new password.','If you did not ask for this, ignore this email. Your password has not changed.']);
+      }
+    }
+    return send(r,200,{ok:1}); // same answer whether or not the account exists
+  }
   if(u==='/api/reset'){
     const email=String(j.email||'').trim().toLowerCase(),uid=Object.keys(db.users).find(k=>db.users[k].email===email),us=db.users[uid];
-    if(!us||!us.reset||us.reset.code!==String(j.code||'').trim()||us.reset.exp<Date.now()||String(j.password||'').length<6)return send(r,400,{error:'Invalid or expired reset code, or password too short'});
+    if(!us||!us.reset||us.reset.code!==String(j.code||'').trim()||us.reset.exp<Date.now()||String(j.password||'').length<6){
+      if(us&&us.reset&&us.reset.code!==String(j.code||'').trim()){us.reset.tries=(us.reset.tries||0)+1;if(us.reset.tries>=5)delete us.reset;save()} // stop guessing
+      return send(r,400,{error:'Invalid or expired reset code, or password too short'});
+    }
     us.salt=crypto.randomBytes(16).toString('hex');us.hash=hash(String(j.password),us.salt);delete us.reset;
     for(const t in db.sessions)if(db.sessions[t]===uid)delete db.sessions[t];
     save();return send(r,200,{ok:1});
   }
+  if(u==='/api/rate')return send(r,200,{rate:cediRate()});
   if(u==='/api/portfolio/public'){
     const sl=String(j.slug||'');const uid=sl.length>=6&&Object.keys(db.users).find(k=>k.startsWith(sl)),p=uid&&!db.users[uid].banned&&pub(uid);
     return p?send(r,200,p):send(r,404,{error:'Portfolio not found'});
@@ -469,6 +518,14 @@ function api(q,r,j){
   if(!me0.seen||Date.now()-me0.seen>36e5){me0.seen=Date.now();save()}
   SEEN.set(id,Date.now());
   // ---- Homepage PDFs: the admin uploads PDFs only; every signed-in learner sees them on Home (second card) and reads them right there.
+  // ---- Full lessons: Premium only. Files live outside public/, so Standard learners and visitors cannot fetch them.
+  if(u==='/api/lessons'){
+    const c=Number(j.c),l=Number(j.l);
+    if(!Number.isInteger(c)||!Number.isInteger(l)||c<1||l<0||l>3)return send(r,400,{error:'Unknown lesson'});
+    const boss=!!ADMIN&&db.users[id].email===ADMIN;
+    if(!boss&&(!ownedOf(id).includes(c)||stdOf(id).includes(c)))return send(r,403,{error:'Full lessons are part of the Premium course.'});
+    return fs.readFile(path.join(__dirname,'premium-lessons',c+'-'+l+'.json'),'utf8',(e,t)=>{let d;try{d=JSON.parse(t)}catch(x){}return d?send(r,200,d):send(r,404,{error:'No full lessons for this level yet'})});
+  }
   if(u.startsWith('/api/feed/')||u==='/api/tiers'){
     if(u==='/api/tiers')return send(r,200,{std:stdOf(id)});
     const F=db.docs.feed=db.docs.feed||[],boss=!!ADMIN&&db.users[id].email===ADMIN;
@@ -963,7 +1020,7 @@ function api(q,r,j){
     if(!todo.length)return send(r,400,{error:'Nothing to buy'});
     let total=todo.reduce((a,n)=>a+cost(n),0);if(pr.used&&!have.length)total=Math.round(total*85)/100;
     const bal=wallet(id);
-    if(total>bal)return send(r,400,{error:'Your wallet has $'+bal.toFixed(2)+' but this costs $'+total.toFixed(2)+'. Tap Deposit on Home to add money first.'});
+    if(total>bal)return send(r,400,{error:'Your wallet has GH\u20b5'+(bal*cediRate()).toFixed(2)+' ($'+bal.toFixed(2)+') but this costs GH\u20b5'+(total*cediRate()).toFixed(2)+' ($'+total.toFixed(2)+'). Tap Deposit on Home to add money first.'});
     db.docs['buys/BUY-'+crypto.randomBytes(3).toString('hex').toUpperCase()]={uid:id,ids:todo,total,at:Date.now()};
     pr.owned=[...new Set([...have,...todo])];pr.std=[...std.filter(n=>!todo.includes(n)),...todo.filter(n=>asStd.includes(n))];save();
     return send(r,200,{owned:pr.owned,std:pr.std,balance:wallet(id)});
@@ -1296,6 +1353,14 @@ function api(q,r,j){
   }
   if(u.startsWith('/api/admin/')){
     if(!ADMIN||db.users[id].email!==ADMIN)return send(r,403,{error:'Admin only'});
+    if(u==='/api/admin/alerts')return send(r,200,{items:adminItems(),rate:cediRate()});
+    if(u==='/api/admin/rate'){const v=Math.round(Number(j.rate)*100)/100;if(!(v>=5&&v<=50))return send(r,400,{error:'Enter how many cedis make 1 dollar (5 to 50).'});db.settings=Object.assign({},db.settings,{cedi:v});save();return send(r,200,{rate:v})}
+    if(u==='/api/admin/push'){
+      const sb=j.sub||{},ep=String(sb.endpoint||''),k=sb.keys||{};
+      if(!push.okEndpoint(ep)||typeof k.p256dh!=='string'||typeof k.auth!=='string'||k.p256dh.length>200||k.auth.length>100)return send(r,400,{error:'This device cannot receive notifications'});
+      const a=db.adminPush=db.adminPush||{subs:[]};a.subs=a.subs.filter(x=>x.endpoint!==ep).concat({endpoint:ep,keys:{p256dh:k.p256dh,auth:k.auth}}).slice(-5);
+      a.sent=adminItems().map(x=>x.k);save();return send(r,200,{ok:1});
+    }
     if(u==='/api/admin/bottest'){brain.diag().then(x=>send(r,200,x)).catch(e=>send(r,200,{ok:false,problem:String(e&&e.message||e).slice(0,200),steps:[]}));return}
     if(u==='/api/admin/weekly'){
       const w=chWeek();

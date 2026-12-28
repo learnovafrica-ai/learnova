@@ -1,3 +1,26 @@
+# Install the admin page
+
+- The admin page can be installed as its own app ("LN Admin"): `public/admin.webmanifest`, `public/admin-install.js`, `public/img/admin-192.png`, `admin-512.png`. Cache `learnova-v178`.
+
+# Admin notifications and cedi prices
+
+- Admin page: a Notifications panel (refreshes every 20s) with everything waiting for approval and new learners, plus optional phone notifications. New file `public/admin-alerts.js`.
+- Prices and wallet show in cedis by default, with a Cedis/Dollars switch on Courses and Cart. New file `public/currency.js`.
+- The cedi rate is set on the admin page (starts at 11.97). Prices are still stored and charged in dollars. Cache `learnova-v177`.
+
+# Emailed reset codes and new Standard prices
+
+- "Forgot password" now emails a 6 digit code to the learner's own sign-up address (new route `/api/forgot`). Codes last 30 minutes; 5 wrong tries cancel a code. Admin-made codes still work.
+- Needs `RESEND_API_KEY`, and `MAIL_FROM` on a domain verified in Resend. Resend's test sender only reaches the Resend account owner.
+- Standard prices now run from $4.50 to $15 in 50 cent steps. Premium prices unchanged. Cache `learnova-v176`.
+
+# Full lessons in Premium courses
+
+- 54 levels of long-form lessons added in `premium-lessons/` (one file per course level). Upload this folder with the app.
+- Premium owners see a "Full lesson" under each topic and "Read the full lessons for this level" in the level outline. New file: `public/full-lessons.js`.
+- Locked on the server: new route `/api/lessons` answers only Premium owners (and the admin). Standard courses are unchanged.
+- All four levels: courses 1, 2, 3, 4, 5, 7, 8, 11, 12, 13, 14, 18, 20. Levels 1-2 only: course 6. Cache `learnova-v175`.
+
 # Side menu, Feed and Friends
 
 - The bottom bar is Home, Practice, Courses, Work. Tapping the avatar on Home opens a side menu with Social, Learn and Wallet groups. New files: `public/social-menu.js` and `public/social-menu.css`.
