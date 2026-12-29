@@ -911,14 +911,14 @@ function wload(){
     drawItems();
   }).catch(werr);
   if(WT==='post')wapi('/api/jobs/mine').then(function(d){
-    b.innerHTML='<div class="lesson">Post work you need done or a role you are hiring for. Posts go live after approval.</div><select id="jy" class="fld" aria-label="Type of work">'+JT.map(function(t){return '<option value="'+t[0]+'">'+t[1]+'</option>'}).join('')+'</select><input id="jt" class="fld" placeholder="Title, e.g. Website for my bakery" aria-label="Title"><textarea id="jd" class="fld" rows="4" placeholder="What needs to be done, deadline, skills needed" aria-label="Description"></textarea><input id="jb" class="fld" placeholder="Budget, e.g. $150 or Negotiable" aria-label="Budget"><input id="jc" class="fld" placeholder="Contact email or phone (shown to applicants)" aria-label="Contact"><button class="btn" data-wpost="1">Submit for approval</button><h3>Your posts</h3>'+(d.posts.length?d.posts.map(function(x){return '<div class="course"><div class="cb"><b>'+esc2(x.title)+'</b> <span class="tag">'+x.status+'</span>'+x.apps.map(function(a){return '<div class="row" style="display:block"><span style="display:inline-flex;align-items:center;gap:6px">'+avh(a.av,a.name,{size:22,cls:'avs'})+'<b>'+esc2(a.name)+'</b></span>'+(a.verified?' <span class="tag ok">Verified</span>':'')+'<br><span>'+esc2(a.msg)+'</span>'+(a.slug?'<br><a style="color:#e97022" target="_blank" rel="noopener" href="/portfolio.html?u='+a.slug+'">View portfolio</a>':'')+'</div>'}).join('')+'</div></div>'}).join(''):'<div class="mute">No posts yet.</div>');
+    b.innerHTML='<div class="lesson">Post work you need done or a role you are hiring for. Posts go live after approval.</div><select id="jy" class="fld" aria-label="Type of work">'+JT.map(function(t){return '<option value="'+t[0]+'">'+t[1]+'</option>'}).join('')+'</select><input id="jt" class="fld" placeholder="Title, e.g. Website for my bakery" aria-label="Title"><textarea id="jd" class="fld" rows="4" placeholder="What needs to be done, deadline, skills needed" aria-label="Description"></textarea><input id="jb" class="fld" placeholder="Budget, e.g. $150 or Negotiable" aria-label="Budget"><input id="jc" class="fld" placeholder="Contact email or phone (shown to applicants)" aria-label="Contact"><button class="btn" data-wpost="1">Submit for approval</button><h3>Your posts</h3>'+(d.posts.length?d.posts.map(function(x){return '<div class="course"><div class="cb"><b>'+esc2(x.title)+'</b> <span class="tag">'+x.status+'</span>'+x.apps.map(function(a){return '<div class="row" style="display:block"><span style="display:inline-flex;align-items:center;gap:6px">'+avh(a.av,a.name,{size:22,cls:'avs'})+'<b>'+esc2(a.name)+'</b></span>'+(a.verified?' <span class="tag ok">Verified</span>':'')+'<br><span>'+esc2(a.msg)+'</span>'+(a.slug?'<br><a style="color:#e97022" target="_blank" rel="noopener" href="/portfolio.html?u='+a.slug+'">View portfolio</a>':'')+'<br><button class="mini" data-gm="'+att(a.id)+'" data-nm="'+att(a.name)+'">Message</button></div>'}).join('')+'</div></div>'}).join(''):'<div class="mute">No posts yet.</div>');
   }).catch(werr);
 }
 $('work').addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;var d=t.dataset;
   if(workExtra(d))return;
   if(d.wt){WT=d.wt;drawWork();return}
-  if(d.apply){wapi('/api/jobs/apply',{code:d.apply,msg:$('m-'+d.apply).value}).then(function(r){toast('Applied. Contact: '+(r.contact||'the business will reach you'));wload()}).catch(function(x){toast(x.message)});return}
+  if(d.apply){wapi('/api/jobs/apply',{code:d.apply,msg:$('m-'+d.apply).value}).then(function(r){toast('Applied and message sent. Contact: '+(r.contact||'the business will reach you'));wload()}).catch(function(x){toast(x.message)});return}
   if(d.addp){syncItems();if(WD.items.length<8)WD.items.push({title:'',desc:'',link:''});drawItems();return}
   if(d.delp){syncItems();WD.items.splice(+d.delp,1);drawItems();return}
   if(d.imp){var k=$('imp').value;if(!k)return;syncItems();var a=k.split(':');if(WD.items.length<8)WD.items.push({title:cn(a[0])+' - '+LV[+a[1]]+' practical',desc:WD.pra[k],link:''});drawItems();return}
@@ -1239,9 +1239,9 @@ function chatListen(){
   if(!SR){toast('Voice input is not supported on this browser. Open learnOVA in Chrome to talk.');return}
   if(crec){try{crec.abort()}catch(x){}crec=null;b.classList.remove('on');return}
   clearTimeout(cwait);stopSpeak();if(document.activeElement===$('cin'))$('cin').blur();
-  rec=crec=new SR();rec.lang='en-US';rec.interimResults=false;b.classList.add('on');
-  rec.onresult=function(e){ask(e.results[0][0].transcript);replyByVoice()};
-  rec.onend=function(){if(crec===rec)crec=null;b.classList.remove('on')};
+  rec=crec=new SR();rec.lang='en-US';rec.interimResults=true;var heard='',got=false;b.classList.add('on');
+  rec.onresult=function(e){var x=e.results[e.results.length-1];heard=x[0].transcript;if(x.isFinal){got=true;ask(heard);replyByVoice()}};
+  rec.onend=function(){var live=crec===rec;if(live)crec=null;b.classList.remove('on');if(live&&!got&&heard){ask(heard);replyByVoice()}};
   rec.onerror=function(e){if(crec===rec)crec=null;b.classList.remove('on');if(e&&e.error!=='aborted')toast(micWhy(e.error))};
   try{rec.start()}catch(x){crec=null;b.classList.remove('on')}
 }
@@ -1501,7 +1501,7 @@ function wjobs(){
   var b=$('wb');
   wapi('/api/jobs/list').then(function(d){
     var L=d.jobs.filter(function(x){return JF==='all'||x.type===JF});
-    b.innerHTML=`<div class='chips'>${[['all','All']].concat(JT).map(function(t){return `<button class='chip${JF===t[0]?' on':''}' data-jf='${t[0]}'>${t[1]}</button>`}).join('')}</div>`+(L.length?L.map(function(x){return `<div class='course'><div class='cb'><span class='lp' style='background:#9b4411;color:#e97022'>${esc2(jtn(x.type))}</span><h3>${esc2(x.title)}</h3><div class='meta' style='display:flex;align-items:center;gap:6px'>${x.av?avh(x.av,x.by,{size:22,cls:'avs'}):''}${esc2(x.by)} - ${esc2(x.budget||'Budget on request')}</div><div style='margin-bottom:10px;line-height:1.5'>${esc2(x.desc)}</div>${x.applied?`<span class='tag ok'>Applied</span>`:`<textarea id='m-${x.code}' class='fld' rows='2' aria-label='Message' placeholder='Why you are a good fit and what you built'></textarea><button class='mini' data-apply='${x.code}'>Apply with my portfolio</button>`}</div></div>`}).join(''):`<div class='row'><span>Nothing here yet. Check back soon.</span></div>`);
+    b.innerHTML=`<div class='chips'>${[['all','All']].concat(JT).map(function(t){return `<button class='chip${JF===t[0]?' on':''}' data-jf='${t[0]}'>${t[1]}</button>`}).join('')}</div>`+(L.length?L.map(function(x){return `<div class='course'><div class='cb'><span class='lp' style='background:#9b4411;color:#e97022'>${esc2(jtn(x.type))}</span><h3>${esc2(x.title)}</h3><div class='meta' style='display:flex;align-items:center;gap:6px'>${x.av?avh(x.av,x.by,{size:22,cls:'avs'}):''}${esc2(x.by)} - ${esc2(x.budget||'Budget on request')}</div><div style='margin-bottom:10px;line-height:1.5'>${esc2(x.desc)}</div>${x.mine?`<span class='mute'>Your post. Applications arrive in your messages.</span>`:x.applied?`<span class='tag ok'>Applied</span>`:`<textarea id='m-${x.code}' class='fld' rows='2' aria-label='Message' placeholder='Why you are a good fit and what you built'></textarea><button class='mini' data-apply='${x.code}'>Apply with my portfolio</button>`}</div></div>`}).join(''):`<div class='row'><span>Nothing here yet. Check back soon.</span></div>`);
   }).catch(werr);
 }
 function wmarket(){
@@ -2130,6 +2130,7 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="final-task.js"></script>
 <script src="home-dash.js"></script>
 <script src="social-menu.js"></script>
+<script src="bot-riddles.js"></script>
 <script>document.documentElement.classList.remove('booting')</script>
 </body>
 </html>

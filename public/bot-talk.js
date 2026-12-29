@@ -101,14 +101,22 @@
     if (window.ovaShowBusy && window.ovaShowBusy()) { clearTimeout(pollT); pollT = setTimeout(listenSoon, 800); return; }   // do not hear the bot's own show
     if (!SRx) { status('This browser cannot hear you. Open learnOVA in Chrome, or tap the keyboard.'); return; }
     stopListen();
-    var r = new SRx(), got = false; rec = r; r.lang = 'en-US'; r.interimResults = false;
-    r.onresult = function (e) { got = true; submit(e.results[0][0].transcript); };
+    var r = new SRx(), got = false; rec = r; r.lang = 'en-US'; r.interimResults = true; var heard = '';
+    r.onresult = function (e) {
+      var x = e.results[e.results.length - 1]; heard = x[0].transcript;
+      if (x.isFinal) { got = true; submit(heard); } else status(heard);
+    };
     r.onerror = function (e) {
       var err = e && e.error;
       if (err === 'no-speech' || err === 'aborted') status('Tap the mic to talk');
       else status(window.micWhy ? micWhy(err) : 'Could not hear you. Tap the mic.');   // stay on voice: no keyboard unless asked
     };
-    r.onend = function () { if (rec === r) { rec = null; listening = false; micB.classList.remove('on'); if (!got && st.textContent === 'Listening...') status('Tap the mic to talk'); } };
+    r.onend = function () {
+      if (rec !== r) return;
+      rec = null; listening = false; micB.classList.remove('on');
+      if (got) return;
+      if (heard) submit(heard); else if (st.textContent === 'Listening...') status('I did not hear anything. Tap the mic to talk.');
+    };
     try { r.start(); listening = true; micB.classList.add('on'); status('Listening...'); } catch (x) { rec = null; status('Tap the mic to talk'); }
   }
   // wait until the bot has finished speaking so it does not hear itself
@@ -122,7 +130,8 @@
       var speaking = false;
       try { speaking = !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)); } catch (e) { }
       var spokenByVisual = (typeof VOICE !== 'undefined' && !VOICE) && Date.now() - t0 < Math.min(5000, Math.max(1200, len * 55));
-      if ((speaking || spokenByVisual || Date.now() - t0 < 500) && Date.now() - t0 < 20000) { pollT = setTimeout(poll, 150); return; }
+      if ((speaking || spokenByVisual || Date.now() - t0 < 500) && Date.now() - t0 < Math.min(20000, 2500 + len * 90)) { pollT = setTimeout(poll, 150); return; }
+      if (speaking) { try { speechSynthesis.cancel(); } catch (e) { } }
       pollT = setTimeout(listen, 250);
     })();
   }
@@ -170,7 +179,7 @@
     var m = /^(i am|i'm|im|my name is|my name's|this is|call me|it's|its|name's|they call me)\s+/i, had = m.test(s);
     s = s.replace(m, '').replace(/[^\p{L}\p{M}' -]/gu, ' ').replace(/\s+/g, ' ').trim();
     var w = s.split(' ').filter(Boolean);
-    if (!w.length || (!had && w.length > 3) || w.length > 4) return '';
+    if (!w.length || (!had && /^(what|how|why|who|when|where|can|could|is|are|do|does|tell|teach|help|explain|show|i)\b/i.test(s)) || (!had && w.length > 3) || w.length > 4) return '';
     s = w.slice(0, 2).join(' ').slice(0, 24);
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
