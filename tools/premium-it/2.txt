@@ -1,0 +1,128 @@
+#
+O: Explain how devices share data ;; Tell a modem, router and switch apart
+W: Internet problems are among the most common complaints, and a simple map of the network shows where to look.
+U: A network is two or more devices that can exchange data. A home network is a local area network (LAN). The internet joins huge numbers of networks. Data travels in small packets. ;; A modem connects to your provider. A router passes packets between your network and others, and usually provides Wi-Fi. A switch adds more wired ports. One home box often does all three jobs.
+R: At Kojo's house one phone has no internet but the others do, so the line and router are probably fine. He forgets the Wi-Fi on that phone and joins again.
+B: If every device fails, check the router and provider. If one fails, check that device.
+K: LAN = local network ;; Router = device that sends data between networks ;; Packet = small piece of data
+S: Find your modem or router ;; List the devices connected to it ;; Mark each as wired or wireless ;; Draw the path from a phone to the internet
+M: Restarting a device repeatedly when all are offline = Check the router and provider status ;; Leaving the router's default admin password = Change it
+E: Sketch your home, school or office network.
+A: Internet, modem and router, then a wired desktop and two phones on Wi-Fi.
+Q: What are the small pieces data travels in? = Packets
+#
+O: Explain IP addresses and DNS ;; Test a connection step by step
+W: These two ideas explain why one site fails while others work, and they are basic questions in IT interviews.
+U: An IP address identifies a device's connection on a network. Home devices usually get a private address from the router automatically, using DHCP. The router has a public address seen by the internet. ;; DNS is like a contacts list: it turns a name such as example.com into an address. If a number responds but names do not, DNS is a likely cause.
+R: Ama can ping an outside IP address but no website name opens. After restarting the router, DNS answers again and pages load.
+B: Test the router, then an outside address, then a name.
+K: IP address = number identifying a network connection ;; DNS = system turning names into addresses ;; DHCP = automatic address assignment
+C: ipconfig\nip addr\nping example.com
+D: ipconfig on Windows and ip addr on Linux show your addresses. ping sends small test messages and reports replies, though some sites do not answer ping at all.
+S: Find your device's IP address ;; Find the router address, often called the default gateway ;; Ping the router ;; Ping a website name and compare
+M: Assuming no ping reply means the site is down = Try it in a browser too ;; Posting your network details publicly = Share only with someone helping you
+E: Run the tests and write what each result tells you.
+A: The router replied, so my Wi-Fi works. The website name replied, so DNS works.
+Q: What gives devices addresses automatically? = DHCP
+#
+O: Choose between wireless and cable ;; Improve and secure a home network
+W: A weak or open network is slow and can let strangers in.
+U: Ethernet cable is usually faster and steadier, with no walls or neighbours interfering. Wi-Fi is convenient. The 2.4 GHz band reaches farther but is slower and crowded, while 5 GHz is faster over shorter distances. ;; Protect Wi-Fi with WPA3, or WPA2 if that is what you have, and a long password. Change the router's admin password, update its firmware and avoid old WEP security.
+R: Yaw's video calls freeze in the bedroom. Moving the router from behind a metal cabinet to a central shelf improves the signal without buying anything.
+B: Use cable for steady work, place the router centrally and lock it with strong security.
+K: Ethernet = wired networking ;; WPA3 = current Wi-Fi security standard ;; Band = radio frequency range Wi-Fi uses
+S: Measure speed beside the router ;; Measure where you usually sit ;; Move the router into the open and test again ;; Check the security type and password
+M: Hiding the router in a cupboard = Place it high and central ;; Using a phone number as the Wi-Fi password = Use a long unrelated phrase
+N: Only test or change networks you own or have permission to manage.
+E: Compare speed in two places and explain the difference.
+A: 45 Mbps near the router and 12 Mbps through two walls, so walls weaken the signal.
+Q: Which band usually reaches farther? = 2.4 GHz
+#
+O: Separate system software, applications and utilities ;; Read what a licence allows
+W: Knowing the type of software and its licence keeps you out of legal and security trouble.
+U: System software, including the operating system and drivers, runs the machine. Applications help you do tasks, such as writing or editing. Utilities maintain and protect, such as backup and antivirus tools. ;; A licence is the permission to use software. Some is paid, some is free, and open source software lets people read and change the code under stated conditions. Free does not always mean free for business use.
+R: A small office wants a word processor on five computers without buying licences. They choose a well known open source office suite from its official site.
+B: Know what a program is for and what you are allowed to do with it.
+K: Application = program for a user task ;; Utility = maintenance or protection tool ;; Licence = terms for using software
+S: List ten programs on a computer ;; Sort them into three types ;; Check the licence of two ;; Remove one you no longer need
+M: Installing cracked software = It is unlawful in most places and often carries malware ;; Running two full antivirus programs = They can conflict, so keep one
+E: Find a free alternative to one paid program and state its licence.
+A: LibreOffice is an open source office suite that can replace a paid one for many tasks.
+Q: What kind of software is a backup tool? = A utility
+#
+O: Install software from trusted sources ;; Keep programs updated and remove unused ones
+W: Fake downloads and out-of-date programs are common ways computers get infected.
+U: Use the system's app store or the maker's official website. Watch for adverts that imitate the download button, and read each installer screen so that extra programs are not added. ;; Updates fix faults and security holes. Turn automatic updates on where you can. Before a large update, save your work, connect power and keep a backup.
+R: Efua searches for a free video player and the first result is an advert leading to a copy site. She checks the address, goes to the maker's own site and installs from there.
+B: Get software from the source and keep it current.
+K: Installer = file that sets up a program ;; Update = newer version with fixes ;; Administrator = account allowed to change the system
+S: Confirm you need the program ;; Download from the official source ;; Read each screen and untick extras ;; Update it and remove the installer
+M: Clicking Next without reading = Decline bundled extras ;; Approving an unexpected administrator prompt = Choose No and find out what asked
+E: Check one computer for pending updates and unused programs.
+A: Two updates were waiting and one old game was removed.
+Q: Why should updates be installed? = To fix faults and security holes
+#
+O: Move around folders by typing ;; Create and copy files safely
+W: Servers, developers and support technicians use commands because they are precise and repeatable.
+U: A terminal accepts typed commands. PowerShell or Command Prompt are used on Windows, and a shell is used on Linux and macOS. You always have a current folder, and commands act there unless you give another path. ;; Read a command before pressing Enter. Deleting from a terminal usually skips the recycle bin.
+R: Kwame needs the same five folders for every new project. He saves five mkdir commands in a note and sets up each project in seconds.
+B: Know which folder you are in before you change anything.
+K: Terminal = window for typing commands ;; Directory = another word for folder ;; Argument = extra information given to a command
+C: mkdir practice\ncd practice\necho hello > note.txt\ndir\nls\ncd ..
+D: These make a folder, enter it, write a small file, list the contents and go back. dir is for Windows and ls is for Linux and macOS, although PowerShell accepts both.
+S: Open a terminal ;; Run the commands one at a time ;; Check the result in your file manager ;; Explain each line in your own words
+M: Pasting commands you do not understand = Look up every part first ;; Forgetting that > replaces a file = Use a new name in practice
+N: Never run delete or format commands copied from a message or an unknown website.
+E: Make a folder called study with a file called plan.txt using commands only.
+A: mkdir study, cd study, then echo my plan > plan.txt.
+Q: Which command makes a new folder? = mkdir
+#
+O: Apply the 3-2-1 backup rule ;; Prove that a backup can be restored
+W: Drives fail, phones are stolen and files get deleted. A backup turns a disaster into an inconvenience.
+U: The 3-2-1 rule means three copies of your data, including the original, on two different kinds of storage, with one copy away from home or office, for example in the cloud. ;; Syncing is not the same as backup, because a deletion can sync everywhere. Keep older versions, and keep one backup disconnected so that ransomware cannot reach it.
+R: Abena's laptop is stolen. Her project is on the laptop, on an external drive at home and in cloud storage, so she continues on a borrowed computer the same day.
+B: A backup you have never restored is only a hope.
+K: Backup = separate copy for recovery ;; Restore = bringing files back ;; Off-site = stored in another place
+S: Choose the files you cannot replace ;; Copy them to an external drive ;; Add an off-site copy ;; Restore one file to check it opens
+M: Keeping the backup in the laptop bag = Store a copy elsewhere ;; Never testing = Restore a file every month
+E: Write a backup plan stating what, where and how often.
+A: School files copied to a drive every Friday and to cloud storage daily, with a monthly restore test.
+Q: Why is syncing alone not enough? = A deletion can spread to every copy
+#
+O: Explain virtual machines ;; Practise safely inside one
+W: A virtual machine lets you try another system without risking your main one, which makes it a cheap IT lab.
+U: A program called a hypervisor runs a guest computer inside your host computer. The guest borrows processor time, memory and disk space, so the host needs enough of each. ;; A snapshot saves the guest's state so you can return to it after a mistake. Virtualisation may need enabling in firmware. A virtual machine is separated from the host but is not a perfect safety wall, especially with shared folders.
+R: Fiifi wants to learn Linux but needs Windows for school. He installs it in a virtual machine, breaks a setting and restores a snapshot in a minute.
+B: Experiment in the guest, take snapshots and keep the host clean.
+K: Host = your real computer ;; Guest = the virtual computer ;; Snapshot = saved state you can return to
+S: Check free memory and disk space ;; Install a reputable free hypervisor ;; Create a guest with a Linux image from its official site ;; Take a snapshot before experimenting
+M: Giving the guest nearly all the memory = Leave enough for the host ;; Treating it as safe for running malware = Do not run malware at all
+E: Plan a guest's memory and disk size for your computer.
+A: My computer has 8 GB, so the guest gets 2 to 4 GB of memory and 25 GB of disk.
+Q: What saves a guest's state for later? = A snapshot
+#
+O: Recognise common attacks ;; Build layers of defence
+W: Every IT role carries some security duty, and most attacks start with a person being tricked.
+U: Common threats are phishing, reused passwords, unpatched software and harmful downloads. Ransomware locks files and demands payment. ;; No single tool is enough. Combine updates, unique passwords, two-step sign-in, limited administrator rights, security software and tested backups. If something goes wrong, disconnect the affected device from the network and tell the responsible person quickly.
+R: A worker receives an email from the boss asking for urgent gift cards. The sender's address is slightly wrong. She confirms by phone using a number she already has, and reports it.
+B: Slow down, verify through a second route and keep several layers of protection.
+K: Malware = harmful software ;; Ransomware = malware that locks files for money ;; Least privilege = only the access a job needs
+N: Accessing accounts, networks or devices without permission is a crime. Practise only on your own equipment or with written permission.
+S: Check the sender and the link before clicking ;; Use a standard account for daily work ;; Keep protection and updates on ;; Know whom to tell if something happens
+M: Hiding a mistake after clicking = Report it at once so damage can be limited ;; Trusting caller ID = Call back on a known number
+E: List three warning signs in a suspicious message.
+A: Pressure to act now, a strange sender address and a request for a code or money.
+Q: What should you do first with a device you think is infected? = Disconnect it from the network
+#
+O: Design a small network and safety plan ;; Present it clearly to its users
+W: This project joins networking, software, backup and security into something a household or small shop can use.
+U: Your plan needs a diagram, a list of devices and who uses them, Wi-Fi settings without the actual passwords, an update routine, a backup schedule and steps for when something fails. ;; Ask the users what matters most to them. Keep it to two pages and set a date to review it.
+R: Kofi plans for his mother's shop. He puts customers on a guest Wi-Fi network, keeps the sales computer separate and schedules a daily backup of records.
+B: A plan works when the people using it understand it and actually follow it.
+K: Guest network = separate Wi-Fi for visitors ;; Inventory = list of devices ;; Review date = when you check the plan again
+S: Interview the users ;; Draw the network and list devices ;; Write safety, update and backup routines ;; Walk the users through it and revise
+M: Writing passwords in the plan = Say where they are safely kept ;; Making it too technical = Use plain steps
+J: These skills support help desk, field technician and junior network or systems support roles. Entry certificates such as CompTIA A+ or Network+ are recognised by many employers, though requirements differ and exams cost money. Small technicians often charge per visit or per job. Agree the work and price beforehand, get permission, and protect the client's data.
+E: Produce a two-page plan for a real or imagined household.
+A: One router with WPA2, a guest network, weekly updates, daily phone photo backup and a quarterly review.
+Q: Who should be able to follow the plan? = The people using the network

@@ -1,0 +1,128 @@
+#
+O: Turn a need into a parts list ;; Keep within a budget
+W: Planning from the job prevents the two common errors of overspending and buying parts that cannot work together.
+U: Write what the PC must do, the programs it will run, the monitor you have and the total budget. Include everything: monitor, keyboard, mouse, operating system licence and power protection if you need them. ;; A common order is processor, motherboard, memory, storage, graphics if needed, power supply, case and cooler. Keep a little money for price changes. Compare with a ready-made or used computer, because building is not always cheaper.
+R: Esi wants to study and edit short videos. She writes that down, sets a limit and drops a costly case light to afford more memory.
+B: Job first, budget second, parts third.
+K: Requirement = something the PC must do ;; Budget = most you will spend ;; Peripheral cost = money for items outside the case
+S: Write the job in one sentence ;; Set the total budget ;; List every item including extras ;; Put money where your programs need it
+M: Forgetting the monitor and licence = Include them from the start ;; Spending most on looks = Pay for performance and reliability first
+E: Make a parts list with prices from one trusted shop.
+A: A study PC with a processor with built-in graphics, 16 GB memory, a 500 GB SSD, a trusted power supply and a simple case.
+Q: What should you write down before choosing parts? = The job the PC must do
+#
+O: Check that every part works with the others ;; Use maker information to confirm
+W: One mismatched part can stop the whole build and cost return fees.
+U: Check processor against motherboard socket and support list, memory generation against the board, board size against the case, cooler height and graphics card length against case space, and power supply wattage and connectors. ;; Online checkers help but can miss things such as firmware version. Confirm important points on the makers' pages.
+R: Kwesi's checker passes his list, yet the cooler's page shows it is 5 mm too tall for the case. He changes it before ordering.
+B: Check socket, memory, size, clearance and power, then confirm with the maker.
+K: Compatibility = ability of parts to work together ;; Clearance = physical space for a part ;; Form factor = standard size of a board or supply
+S: Run your list through a checker ;; Confirm the CPU support list ;; Compare heights and lengths with the case limits ;; Count power and drive connectors
+M: Trusting the checker completely = Verify on maker pages ;; Buying old stock memory for a new board = Match the generation exactly
+E: Write a compatibility table with a tick and source for each check.
+A: Socket matches, DDR5 matches, micro ATX fits, cooler and card fit, supply has the needed cables.
+Q: Name one physical clearance to check. = Cooler height (graphics card length is also correct)
+#
+O: Spot unsafe deals ;; Keep proof and warranty details
+W: Fake and faulty parts are sold online, and a warranty is only useful if you can prove the purchase.
+U: Buy from established shops and check the seller, not just the marketplace. Read return and warranty terms before paying. Very low prices are a warning. ;; For used parts, ask to see them working, check serial numbers where possible and pay with a method that offers protection. A used power supply of unknown history is a poor saving.
+R: A seller offers a graphics card at a third of the usual price and wants a mobile money transfer first. Yaw declines and buys from a shop with a written return policy.
+B: If you cannot verify the seller or return the part, be ready to walk away.
+K: Warranty = maker's or seller's promise to repair or replace ;; Return window = time allowed to send goods back ;; Receipt = proof of purchase
+S: Compare at least three sellers ;; Read the warranty and return terms ;; Save receipts and serial numbers ;; Inspect parts and test them soon after delivery
+M: Paying a stranger before seeing anything = Use protected payment or meet safely ;; Throwing away boxes at once = Keep them until the parts are tested
+N: If you meet a seller, choose a busy public place and take someone with you.
+E: Compare one part at three shops: price, warranty and returns.
+A: The middle price won because it had a two year warranty and a clear return policy.
+Q: What should you keep as proof of purchase? = The receipt
+#
+O: Prepare a safe work area ;; Protect yourself and the parts
+W: Static, spills and dropped screws can destroy parts before the computer is ever switched on.
+U: Work on a large, clean, dry, non-carpeted surface with good light. Have a Phillips screwdriver, a small container for screws and the manuals. ;; Keep the computer unplugged. Use an antistatic wrist strap, or touch bare grounded metal often. Hold boards by their edges and leave parts in antistatic bags until needed.
+R: Akosua clears the dining table, moves drinks away, puts screws in a labelled cup and reads the board manual's diagrams before unpacking anything.
+B: A calm, clean, unpowered workspace prevents most build damage.
+K: Static discharge = sudden spark of static electricity ;; Wrist strap = band that drains static ;; Standoff = small support that holds the board off the case
+N: Never open the power supply. Do not work on a PC that is plugged in. Watch for sharp metal edges in cheap cases.
+S: Clear and dry the surface ;; Lay out tools and manuals ;; Ground yourself ;; Unpack one part at a time
+M: Building on carpet = Use a hard table ;; Using the antistatic bag as a powered test surface = Use the cardboard motherboard box
+E: Photograph your prepared workspace and list your tools.
+A: Table, lamp, screwdriver, wrist strap, screw cup, cable ties and manuals.
+Q: How should you hold a circuit board? = By its edges
+#
+O: Fit the processor, cooler, memory and M.2 drive ;; Avoid bending pins
+W: These are the most delicate steps, and doing them gently protects the most expensive parts.
+U: Open the socket, line up the triangle or notches, and set the processor down without force. Close the latch. Fit the cooler following its manual. If paste is not already applied, a small pea-sized dot is a common amount, and remove any plastic film from the cooler base. ;; Put memory in the slots the manual names, often the second and fourth for two sticks, and press until the latches click. Insert the M.2 drive at an angle and secure it.
+R: Ekow's first start shows no picture. One memory stick is not fully seated. He unplugs, presses it until it clicks and the screen appears.
+B: Line up, never force and follow the manual for your exact parts.
+K: Socket latch = lever that holds the processor ;; Thermal paste = heat transfer compound ;; Seating = pushing a part fully into place
+N: Do not touch the processor's contacts or the pins in the socket. A bent pin can ruin a board.
+S: Fit the processor ;; Attach the cooler and plug its fan into CPU_FAN ;; Seat the memory ;; Fit the M.2 drive and its screw or latch
+M: Leaving the plastic film on the cooler = Peel it off before fitting ;; Putting both sticks side by side by habit = Use the slots in the manual
+E: Write your own order of steps for the core parts using your board manual.
+A: Processor, M.2 drive, memory, then cooler, checking that the cooler does not block anything.
+Q: Where does the CPU cooler fan usually plug in? = The CPU_FAN header
+#
+O: Mount the board and power supply ;; Connect power and front panel cables
+W: A missed or wrong cable is the usual reason a new build does nothing.
+U: Fit the rear port plate if it is separate, place standoffs to match the board's holes and screw the board down gently. Mount the power supply with its fan facing a vent. ;; Connect the main 24-pin cable, the CPU power near the processor and any graphics card power. Then add drives, fans and the small front panel wires using the manual's diagram.
+R: Kobby's fans stay still when he presses the button. The front panel power wires are on the wrong pins. He moves them after checking the diagram.
+B: Every cable has one correct place, so match the labels and push fully in.
+K: 24-pin = main motherboard power ;; CPU power = separate 4 or 8 pin connector ;; Front panel header = pins for case buttons and lights
+N: Use only the cables made for your power supply. Push graphics power connectors fully in without sharp bends beside the plug.
+S: Install standoffs and board ;; Mount the power supply ;; Connect board, CPU and graphics power ;; Connect front panel wires and tidy the cables
+M: Extra standoff under the board = Fit them only where there are holes, to avoid a short circuit ;; Forgetting CPU power = Check it before closing the case
+E: Make a cable checklist for your build.
+A: 24-pin, CPU power, graphics power, drive cables, case fans, power button and USB.
+Q: What holds the board away from the metal case? = Standoffs
+#
+O: Carry out a first start ;; Diagnose a PC that shows no picture
+W: The first start tells you whether the build works, and calm checking avoids damage.
+U: Check for loose screws, plug in the monitor, keyboard and power, switch the power supply on and press the button. Enter UEFI and confirm the processor, all memory, the drives and a sensible temperature. ;; With no picture, check monitor input and cable, then memory seating, CPU power and graphics. Board lights or beep codes, explained in the manual, point to the failing stage. The very first start can take a few minutes while memory is tested.
+R: Adjoa sees a lit memory indicator on her board. She reseats one stick in the recommended slot and the setup screen appears.
+B: Read the clues, unplug before touching anything and change one thing at a time.
+K: POST = self test run at power on ;; Debug light = lamp showing which check failed ;; Temperature = how hot a part is
+N: If you smell burning or see smoke, switch off at the wall only if safe and do not restart until the cause is found.
+S: Do a final visual check ;; Power on and watch fans and lights ;; Enter setup and read the detected parts ;; Note temperatures and memory size
+M: Reseating parts with power on = Switch off and unplug first ;; Plugging the screen into the board when a card is fitted = Use the card's port
+E: Write a flow of checks for no display.
+A: Monitor on and right input, cable in the card, memory seated, CPU power connected, then check board lights.
+Q: Where do you find the meaning of beep codes? = In the board manual
+#
+O: Install an operating system from a USB stick ;; Complete drivers, updates and security
+W: Hardware does nothing useful until the system is installed and set up properly.
+U: On a working computer, create the installer with the official tool or image. It erases the stick. Boot the new PC from it, choose the correct drive and install. Windows needs a licence, and Windows 11 has requirements such as TPM 2.0. Many Linux systems are free. ;; Afterwards install updates and chipset, network and graphics drivers, keep security protection on and set up backups. Then watch temperatures during a demanding task.
+R: Nana disconnects an old data drive before installing, so she cannot format it by mistake. She reconnects it after the system is ready.
+B: Get the image from the official source and check the target drive twice.
+K: Installer image = file used to create installation media ;; Partition = section of a drive ;; Licence key = code proving a right to use
+N: Installing can erase a drive completely. Back up anything on it first.
+S: Create the USB installer ;; Boot from it ;; Select the right drive and install ;; Update, add drivers and set up backup
+M: Downloading a system from an unofficial site = Use the maker's page ;; Using a driver updater tool of unknown origin = Get drivers from the part makers
+E: List what you will install on the first day and from where.
+A: System updates, chipset and graphics drivers from the makers, a browser, an office suite and backup.
+Q: What happens to files on the USB stick when you make an installer? = They are erased
+#
+O: Keep a PC clean, cool and current ;; Plan upgrades sensibly
+W: Simple care extends a computer's life and protects your files.
+U: Every few months, shut down, unplug and remove dust with short bursts of compressed air, holding fans still so they do not spin fast. Keep vents clear. ;; Install updates, check drive health and free space, and test your backup. Protect against power cuts and surges with a surge protector, and a UPS where outages are common. Replace thermal paste only if temperatures show a problem or you remove the cooler.
+R: In the dry season Fiifi's PC collects dust quickly. He sets a monthly reminder to check the filters.
+B: Small regular care is cheaper than repair.
+K: Surge protector = device that limits voltage spikes ;; UPS = battery that keeps power on briefly ;; Drive health = condition reported by a drive
+N: Keep liquids away, unplug before cleaning and do not use a household vacuum on the boards.
+S: Record normal temperatures ;; Clean filters and fans ;; Run updates and a backup test ;; Note any upgrade you need and why
+M: Cleaning while the PC runs = Shut down and unplug first ;; Upgrading with no measured need = Monitor use first
+E: Write a maintenance calendar for one year.
+A: Monthly filter check and backup test, quarterly dust cleaning and a yearly review of upgrades.
+Q: What keeps a PC running briefly during a power cut? = A UPS
+#
+O: Document a complete build or build plan ;; Present your skills honestly
+W: A finished report shows an employer or client what you can actually do, more clearly than a list of topics.
+U: Include the purpose and budget, the parts and why you chose them, compatibility checks, build photos, problems and fixes, test results and a maintenance plan. ;; If you could not buy parts, present a full plan and say so clearly. A virtual machine can show system installation. Never present someone else's photos as your own.
+R: Abena cannot afford parts, so she submits a costed plan, a compatibility table and a system installed in a virtual machine. She labels each piece for what it is.
+B: Show your reasoning, your tests and what you learned.
+K: Portfolio = evidence of your work ;; Test result = what you measured ;; Honest labelling = saying whether it was built or planned
+S: Gather your notes from all levels ;; Write the report in the order you worked ;; Present it to someone in five minutes ;; Answer questions and improve it
+M: Showing only finished photos = Explain choices, problems and tests ;; Claiming skills you have not practised = State what was planned and what was done
+J: Possible next roles include IT support technician, computer repair and assembly, network support and, with further study, systems, security or cloud work. Some people earn by building or upgrading PCs for clients, charging for labour on top of parts. Margins can be small and you may be asked to support what you build, so agree price, warranty and responsibility in writing. Pay varies by place and experience, and business registration rules may apply.
+E: Finish your report and give your five minute presentation.
+A: My report covers the need, parts, checks, build or plan, tests, one problem solved and a care schedule.
+Q: What must you say if the PC was only planned? = That it is a plan and not a finished build

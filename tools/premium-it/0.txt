@@ -1,0 +1,127 @@
+#
+O: Explain what information technology is ;; Sort any device into hardware, software and data
+W: Almost every job now touches a computer. Knowing the three basic pieces lets you describe a problem clearly and learn everything else faster.
+U: Information technology means using computers, software and networks to store, move and protect information. A shop that records sales on a tablet and sends the total to the owner is using IT. ;; Hardware is anything you can touch, such as a screen or a chip. Software is the set of instructions that tells hardware what to do. Data is the information they work on, such as photos, names and prices. A fault can sit in any of the three, so naming the right one saves time.
+R: Ama says her phone is broken because a photo will not open. The screen and buttons work, so the hardware looks fine. The gallery app opens other photos, so the software works too. The problem is the data: that one file was only half downloaded.
+B: Hardware does the work, software gives the orders and data is what gets worked on.
+K: Hardware = physical parts ;; Software = instructions the computer follows ;; Data = information being stored or processed
+S: Pick one device you use daily ;; List three hardware parts you can see ;; List three apps on it ;; Name two kinds of data it holds
+M: Calling the whole computer the CPU = The CPU is one chip inside the case ;; Blaming the hardware first = Check whether an app or a file is the cause
+E: Choose five IT devices at home or school and write one hardware part, one piece of software and one kind of data for each.
+A: Phone: camera (hardware), messaging app (software), chat history (data).
+Q: Which of the three is a saved photo? = Data
+#
+O: Explain why computers use 1s and 0s ;; Read file and storage sizes correctly
+W: Sizes appear everywhere, on data bundles, drives and downloads. If you can read them, you will not run out of space or buy the wrong drive.
+U: Inside a computer, tiny electronic switches are either on or off, written as 1 and 0. One of these values is a bit. Eight bits make a byte, which can hold one plain English letter. ;; Larger sizes go kilobyte, megabyte, gigabyte, terabyte. Drive makers count 1,000 per step, while Windows counts 1,024 per step, which is why a drive sold as 1 TB shows about 931 GB. Internet speed is usually given in megabits (Mb) per second, so divide by 8 to get megabytes (MB).
+R: Kojo has a 40 Mbps connection and wonders why a 500 MB file takes well over a minute. Dividing 40 by 8 gives 5 MB each second, so 500 MB needs about 100 seconds. Nothing is wrong.
+B: A lowercase b means bits, a capital B means bytes, and eight bits make one byte.
+K: Bit = a single 1 or 0 ;; Byte = eight bits ;; Mbps = megabits per second
+S: Find the size of a photo, a song and a video on your device ;; Write each with its unit ;; Work out how many of each fit in 1 GB ;; Check how much free space you have
+M: Reading Mbps as megabytes = Divide by 8 first ;; Thinking a drive is faulty because it shows less space = Makers and Windows count the steps differently
+E: Your connection is 16 Mbps. Estimate how long a 100 MB file takes.
+A: 16 divided by 8 is 2 MB per second, so about 50 seconds.
+Q: How many MB per second is 80 Mbps? = 10
+#
+O: Compare desktops, laptops, phones, tablets and servers ;; Match a device to a job
+W: People waste money buying a machine that does not suit their work. Comparing types first prevents that.
+U: All these devices have a processor, memory, storage and a way to take input and show output. What differs is size, power, price and how easily they can be changed. ;; A desktop gives the most performance for the money and is easiest to repair. A laptop is portable but often has parts soldered in place. Phones and tablets are light and last long on battery. A server is a computer that provides a service, such as a website or shared files, to other computers.
+R: Efua edits wedding videos at home and takes payments at events. She uses a desktop for editing, where heat and speed matter, and her phone for payments, where portability matters.
+B: Choose the device from the job, the place you work and your budget.
+K: Desktop = stays on a desk and is easy to upgrade ;; Laptop = portable computer with a built-in screen ;; Server = computer that serves other computers
+S: Write the main job the device must do ;; Say where it will be used ;; Set a budget ;; Pick the type that fits all three
+M: Buying a gaming laptop only for typing = A basic machine does that job for less ;; Assuming every laptop can be upgraded = Check the model's manual before buying
+E: Recommend a device for a student, a graphic designer and a market trader, with one reason each.
+A: Student: laptop, to carry to class. Designer: desktop, for power and a large screen. Trader: phone, for quick payments on the move.
+Q: What do we call a computer that provides files to other computers? = A server
+#
+O: Describe the input, process, output and storage cycle ;; Sort devices into these roles
+W: This cycle is a simple map of every computer. When something fails, you can check each stage in turn.
+U: Input brings information in, from a keyboard, mouse, microphone or camera. Processing is the work done on it, mainly by the processor using memory. ;; Output shows the result on a screen, speaker or printer. Storage keeps it for later. A touchscreen is both input and output, because it shows pictures and also senses your finger.
+R: Yaw types a letter and nothing appears. He checks input first and finds the wireless keyboard switched off. The rest of the computer was working.
+B: Every task goes in, gets processed, comes out and may be saved.
+K: Input = information going in ;; Output = results coming out ;; Storage = keeping information for later
+S: Choose a task such as sending a voice note ;; Name the input device ;; Say what gets processed ;; Name the output and where it is saved
+M: Calling a monitor an input device = An ordinary monitor only gives output ;; Forgetting to save = Unsaved work sits in memory and is lost if power fails
+E: Trace the four stages for paying at a shop with a card.
+A: Input: card and PIN. Process: the terminal and bank check the funds. Output: approved message and receipt. Storage: the transaction record.
+Q: Is a microphone input or output? = Input
+#
+O: Name the main parts inside a PC ;; Say what each one does
+W: You cannot choose, upgrade or repair a computer until you know what is inside it.
+U: The motherboard is the large circuit board that links everything. The processor (CPU) runs instructions, memory (RAM) holds work in progress, and a drive keeps files when power is off. ;; The power supply turns wall electricity into the voltages the parts need. Coolers and fans remove heat. A graphics card draws images, though many processors have simpler graphics built in. The case holds and protects it all.
+R: Adjoa thinks of a kitchen. The processor is the cook, memory is the worktop, the drive is the cupboard and the motherboard is the floor plan that connects them.
+B: Each part has one main job, and the motherboard connects them.
+K: CPU = processor that runs instructions ;; RAM = short-term working memory ;; PSU = power supply unit
+N: Shut down and unplug before opening any computer. Never open the power supply itself, even when it is unplugged.
+S: Find a picture of an open desktop ;; Label the eight parts in this lesson ;; Write one job beside each ;; Cover the labels and name them again
+M: Saying memory when you mean storage = Memory is temporary and storage keeps files ;; Pulling parts out to look = Practise on photos or a dead computer
+E: Draw a simple diagram of a PC with arrows showing which parts connect to the motherboard.
+A: CPU, RAM, drives, graphics card and power supply all connect to the motherboard, with a cooler on the CPU.
+Q: Which part turns wall power into power for the parts? = The power supply
+#
+O: Explain what an operating system does ;; Find your system name and version
+W: The operating system decides which apps you can run and whether you still get security updates.
+U: The operating system starts when you switch on. It shares the processor and memory between apps, organises files, controls who can sign in and talks to hardware through small programs called drivers. ;; Common systems are Windows, macOS, Linux, Android and iOS. Each version is supported for a limited time. Windows 10, for example, reached the end of free support in October 2025. An unsupported system is riskier to use online.
+R: Kwame's new printer is detected but prints nothing. Installing the maker's driver from its official website solves it, because the system now knows how to talk to that model.
+B: The operating system is the manager between you, your apps and the hardware.
+K: Operating system = main software that runs the device ;; Driver = software that controls one piece of hardware ;; Version = which release you have
+C: winver\nuname -a
+D: On Windows, winver opens a box showing your version. On Linux and macOS, uname -a prints details about the system.
+S: Open your device's About screen ;; Note the system name and version ;; Check whether updates are waiting ;; Look up the maker's end-of-support date
+M: Ignoring updates for months = Install them when the device is charged and connected ;; Downloading drivers from random sites = Use Windows Update or the maker's site
+E: Record the system, version and last update date of two devices.
+A: Laptop: Windows 11, updated last week. Phone: Android 14, updated last month.
+Q: Name one operating system made for phones. = Android (iOS is also correct)
+#
+O: Organise files so you can find them later ;; Recognise common file types
+W: Good organisation saves time every day and makes backups simple.
+U: A file is a named piece of data. A folder holds files and other folders, and the full route to a file is its path, such as Documents/School/Term1/notes.docx. ;; The extension after the last dot shows the type: .jpg for pictures, .mp4 for video, .pdf for documents, .zip for compressed bundles and .exe for Windows programs. Renaming an extension does not convert the file.
+R: Akosua has 300 files called scan or new document. She makes folders by subject and names files with the date first, such as 2026-03-14 maths test. Now they sort in order and she finds them in seconds.
+B: Use clear names, a shallow folder tree and one place for each kind of file.
+K: Folder = container for files ;; Path = route to a file ;; Extension = ending that shows the file type
+S: Create a main folder for your work ;; Add a few subfolders by topic ;; Rename five files with clear names ;; Empty the downloads folder of what you do not need
+M: Saving everything on the desktop = Keep it in named folders ;; Opening an unexpected .exe file = Delete it unless you know and trust the source
+N: A file such as invoice.pdf.exe is a program pretending to be a document. Turn on the option to show file extensions.
+E: Design a folder tree for a student with three subjects.
+A: School, then Maths, English and Science, each with Notes and Assignments inside.
+Q: What type of file ends in .pdf? = A document
+#
+O: Set strong sign-ins ;; Build habits that prevent common attacks
+W: Losing one email account can give a thief your other accounts, your photos and your money.
+U: Use a long passphrase and a different password for every important account, stored in a password manager. Turn on two-step sign-in, ideally with an authenticator app or passkey. ;; Keep your system and apps updated, lock your screen and keep a second copy of important files. Treat urgent messages asking for codes, passwords or money as suspicious, even when they look as if they come from someone you know.
+R: Nana gets a message saying her account closes today unless she sends a code. She does not reply. She opens the official app herself and finds nothing wrong.
+B: Unique passwords, two-step sign-in, updates and backups stop most common trouble.
+K: Passphrase = long password made of several words ;; Two-step sign-in = a second proof besides the password ;; Phishing = a fake message that tries to steal information
+N: A real support worker does not need your password or one-time code. Never share either.
+S: Change your email password to a long unique one ;; Turn on two-step sign-in ;; Save the recovery codes somewhere safe ;; Set a screen lock
+M: Using one password everywhere = Use a different one for each account ;; Trusting a link because it looks official = Type the address yourself
+E: List your five most important accounts and tick which have two-step sign-in. Do not write any passwords.
+A: Email yes, bank yes, social media no, so I will turn it on today.
+Q: What should you do with a one-time code someone asks for? = Keep it to yourself
+#
+O: Follow a clear method to find faults ;; Write down what fixed the problem
+W: A method beats guessing. It fixes things faster and stops you creating new problems.
+U: First define the problem: what happens, when it started and what changed. Then check the simple things, such as power, cables, volume, internet and a restart. ;; Form one idea about the cause, change one thing and test. If it does not help, undo it and try the next idea. Search the exact error message, and record the answer for next time.
+R: Fiifi's computer has no sound. He checks that it is not muted, then sees that output is set to a monitor without speakers. He switches to the headphones and notes the fix.
+B: Define, check the basics, change one thing, test and record.
+K: Symptom = what you see going wrong ;; Cause = why it happens ;; Restart = turning off and on to clear temporary faults
+N: If you smell burning or see smoke, sparks or a swollen battery, stop, disconnect power only if it is safe, and get a qualified repairer.
+S: Write the symptom in one sentence ;; Ask what changed recently ;; Check power, cables and settings, then restart ;; Test one idea at a time and note the result
+M: Changing five settings at once = You will not know what worked ;; Deleting files to fix a fault = Back up first and find the cause
+E: Write a troubleshooting note for a phone that will not charge.
+A: Tried another socket, then another cable. The second cable worked, so the first cable was faulty.
+Q: What should you ask before changing anything? = What changed recently
+#
+O: Combine Level 1 ideas in one guide ;; Explain technology in plain words
+W: Explaining something to a beginner shows whether you really understand it, and it is the core of IT support work.
+U: Your project is a one-page guide with four sections: what a computer is made of, how to look after files, how to stay safe and what to do when something fails. ;; Write for someone who has never studied IT. Use short steps and one picture. Then let a real person follow it while you watch quietly, and change every part where they hesitate.
+R: Abena gives her guide to her aunt, who does not understand the word peripheral. Abena changes it to things you plug in, and her aunt finishes without help.
+B: A guide is good when a beginner can follow it without asking you.
+K: Audience = the people you write for ;; User testing = watching someone try your work ;; Revision = improving after feedback
+S: Draft the four sections ;; Add one labelled picture ;; Ask someone to follow it ;; Fix what confused them
+M: Using unexplained technical words = Define them or use plain ones ;; Helping the tester too quickly = Wait and note where they get stuck
+J: These basics support work such as data entry clerk, help desk trainee, computer lab assistant and digital skills tutor. Employers usually pay a salary or hourly rate, while tutors may charge per session. Requirements and pay vary by place, so check local adverts. Your tested guide is a first piece of portfolio evidence.
+E: Produce your one-page guide and record two changes you made after testing.
+A: I replaced the word peripheral and added a picture of the power button.
+Q: Who should test your guide? = A beginner

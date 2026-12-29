@@ -1,0 +1,125 @@
+#
+O: Explain cores, threads and clock speed ;; Compare two processors sensibly
+W: The processor limits how quickly the computer can think, and it decides which motherboard you can use.
+U: The CPU fetches instructions, decodes them and carries them out billions of times a second. A core is a working unit, and some cores can handle two threads at once. Cache is a small, very fast memory on the chip. ;; Clock speed in GHz counts cycles per second, but a newer design can do more in each cycle. So GHz alone cannot compare different generations or brands. Look at tests of the programs you actually use.
+R: Kofi nearly buys an old processor because it shows a higher GHz. Comparing video export tests shows that a newer, slightly slower-clocked chip finishes much sooner for a similar price.
+B: Judge a processor by results in your tasks, not by one number.
+K: Core = a processing unit inside the CPU ;; Thread = a stream of instructions a core handles ;; Cache = very fast memory on the chip
+S: Open Task Manager or your system monitor ;; Note the CPU name, cores and threads ;; Search for its release year ;; Compare a benchmark for one program you use
+M: Comparing GHz across different generations = Use real tests ;; Buying the most expensive chip for browsing = A mid-range or entry chip is enough
+E: Write down your processor's name, cores, threads and base speed.
+A: A mid-range laptop chip with 6 cores, 12 threads and a base speed of about 2 GHz.
+Q: What is a small fast memory on the CPU called? = Cache
+#
+O: Describe what RAM does ;; Decide whether a computer needs more
+W: Too little memory is one of the most common reasons a computer feels slow.
+U: RAM holds the programs and files in use so the processor can reach them quickly. It empties when power goes off. When it fills up, the system moves data to the drive, which is far slower. ;; For basic study and office work, 8 GB is a workable minimum and 16 GB is comfortable. Editing large video may need 32 GB or more. RAM generations such as DDR4 and DDR5 do not fit each other's slots. Two matching sticks usually run faster together than one.
+R: Esi's laptop freezes with many browser tabs. Task Manager shows memory at 95 percent. Closing tabs helps at once, and adding memory later, after checking the slot type, solves it.
+B: RAM is the worktop: more space helps only when the current one is crowded.
+K: RAM = temporary working memory ;; DDR4 and DDR5 = memory generations that are not interchangeable ;; Dual channel = two sticks working together
+S: Open your system monitor during normal work ;; Note how much memory is used ;; Check the maximum your device supports ;; Upgrade only if usage is regularly near full
+M: Mixing DDR4 and DDR5 = Buy the generation your board supports ;; Assuming all laptop memory can be changed = Some is soldered, so check the manual
+E: Measure memory use with one app open and then with ten.
+A: With one app it used 4 GB of 8 GB, and with ten it used 7 GB.
+Q: What happens to RAM contents when power is off? = They are lost
+#
+O: Tell hard drives, SATA SSDs and NVMe SSDs apart ;; Choose storage for speed and space
+W: Moving from a hard drive to an SSD is often the upgrade people notice most on an older computer.
+U: A hard disk drive (HDD) stores data on spinning platters. It is cheap for large amounts but slow and easily harmed by knocks. A solid state drive (SSD) has no moving parts. ;; SATA SSDs use the older drive connection. NVMe SSDs use a faster route, usually through a small M.2 slot. M.2 describes the shape of the slot, and some M.2 drives are SATA, so check what your board accepts.
+R: Yaa's old laptop takes three minutes to start. After she backs up her files and a technician fits a SATA SSD, it starts in well under a minute.
+B: Put the system on an SSD and keep a second copy of files elsewhere.
+K: HDD = spinning disk storage ;; SSD = flash storage with no moving parts ;; NVMe = fast protocol for SSDs
+N: A drive that clicks, disappears or shows read errors may be failing. Copy important files off it at once.
+S: Find out which drive type you have ;; Check free space ;; Confirm which slots and connectors are available ;; Back up before replacing anything
+M: Thinking every M.2 slot takes every M.2 drive = Read the board manual ;; Keeping the only copy on one drive = Make a backup
+E: Compare the price per terabyte of an HDD and an SSD at one shop.
+A: The HDD cost less per terabyte, so I would use an SSD for the system and an HDD for old videos.
+Q: Which type has spinning platters? = A hard disk drive
+#
+O: Identify the socket, chipset and slots ;; Read a board's size and support list
+W: The motherboard decides what you can fit now and what you can upgrade later.
+U: The CPU socket must match the processor exactly. The chipset and the board's firmware decide which processors and features work, so a matching socket alone is not a guarantee. ;; The board also has RAM slots, PCIe slots for cards, M.2 and SATA for drives and ports at the back. Common sizes, from larger to smaller, are ATX, micro ATX and mini ITX. The case must accept the size you choose.
+R: Kwesi finds a cheap board with the right socket. The maker's support list shows his processor needs a newer firmware version than some boxes ship with, so he chooses a board that can update without a processor fitted.
+B: Check the maker's CPU support list before you buy a board.
+K: Socket = where the processor sits ;; Chipset = controller that sets supported features ;; PCIe slot = slot for expansion cards
+S: Choose the processor first ;; Filter boards by its socket ;; Read the maker's CPU support list ;; Check size, RAM type and ports
+M: Buying on socket alone = Confirm the support list and firmware ;; Forgetting the case size = Match ATX, micro ATX or mini ITX
+E: Pick one board online and record its socket, size, RAM type and number of M.2 slots.
+A: I recorded the socket named by the maker, micro ATX size, DDR5 memory and two M.2 slots.
+Q: Which list shows the processors a board supports? = The maker's CPU support list
+#
+O: Explain what a graphics processor does ;; Decide between built-in and separate graphics
+W: A graphics card can be the most expensive part, so know whether you need one.
+U: A GPU does many similar calculations at once, which suits drawing frames, video effects and some AI work. Integrated graphics are built into many processors and share system memory. ;; A separate card has its own video memory (VRAM) and much more power, and it needs space, cooling and often extra power cables. Not every processor has graphics built in, so check before building without a card.
+R: Akua mainly writes documents and watches lessons. She chooses a processor with integrated graphics and spends the saved money on an SSD and more memory.
+B: Buy a graphics card only when your games or work need it.
+K: GPU = processor for graphics and parallel work ;; VRAM = memory on a graphics card ;; Integrated graphics = graphics built into the processor
+S: List the games or creative apps you will run ;; Read their recommended requirements ;; Check whether your processor has graphics ;; Compare cards on tests of those programs
+M: Choosing a card by VRAM size only = Compare real performance too ;; Building without any display output = Confirm the CPU has graphics or add a card
+E: Find the recommended graphics for one program you want to use.
+A: The maker recommended a mid-range card with 6 GB of video memory, so integrated graphics would struggle.
+Q: What is memory on a graphics card called? = VRAM
+#
+O: Choose a suitable power supply ;; Explain how heat is removed
+W: Weak or poor quality power and overheating cause crashes and can damage parts.
+U: A power supply is rated in watts. Add up what your parts draw, pay close attention to the processor and graphics card, and leave sensible headroom. An 80 Plus rating describes efficiency, not overall quality, so read reviews and buy from a trusted maker. ;; Heat leaves through a heatsink on the processor with a fan or liquid cooler, then through case fans. Thermal paste fills tiny gaps between the chip and cooler.
+R: Ekow's PC shuts off during games. The vents are thick with dust and the processor is very hot. After unplugging and cleaning it, temperatures fall and the shutdowns stop.
+B: Give parts clean, adequate power and a clear path for air.
+K: Wattage = amount of power a supply can deliver ;; Heatsink = metal that draws heat away ;; Thermal paste = compound between chip and cooler
+N: Never open a power supply. It can hold a dangerous charge after it is unplugged. Replace a faulty one.
+S: Use a parts calculator to estimate power ;; Choose a trusted supply with headroom ;; Check which way each fan blows ;; Keep vents clear
+M: Buying an unknown cheap supply = Choose a well reviewed model with safety marks ;; Reusing modular cables from another supply = Use only the cables made for that model
+E: Estimate the power for a basic build using an online calculator.
+A: The estimate was about 300 W, so a quality 450 W supply leaves room.
+Q: Should you open a power supply to repair it? = No, replace it
+#
+O: Recognise common ports ;; Connect peripherals correctly
+W: Many reported faults are only a cable in the wrong port or an input not selected.
+U: USB-A is the flat rectangular port and USB-C is the small oval one that fits either way up. The shape does not tell you the speed or whether it carries video or charging, so read the specification. ;; HDMI and DisplayPort carry picture and sound to a screen. Ethernet connects a wired network. Peripherals are the devices you plug in, such as keyboard, mouse, printer and webcam.
+R: Maame's new monitor stays black because her cable is in the motherboard port while the PC has a graphics card. Moving the cable to the card brings the picture.
+B: Match the cable to the port, and on a PC with a graphics card plug the screen into the card.
+K: USB-C = reversible connector with varying abilities ;; DisplayPort = video and audio connection ;; Peripheral = device plugged into a computer
+S: Look at every port on one computer ;; Name each one ;; Note what is plugged in ;; Check the monitor's input setting
+M: Forcing a plug = It should slide in without force, so check the shape ;; Assuming all USB-C cables are equal = Check speed and charging rating
+E: Draw the back of a computer or the side of a laptop and label its ports.
+A: Two USB-A, one USB-C, one HDMI, one audio jack and a power port.
+Q: Which port gives a wired network connection? = Ethernet
+#
+O: Explain what BIOS and UEFI do ;; Change the boot order safely
+W: Firmware starts the computer, and you need it to install a system or enable security features.
+U: When you press power, the firmware checks the hardware and then finds a drive with an operating system. Modern computers use UEFI, though people still call it the BIOS. ;; Its setup screen is often opened with Delete or F2 as the computer starts. There you can see detected parts and temperatures, choose the boot order and turn features such as Secure Boot on or off. A firmware update fixes problems or adds processor support.
+R: Kobby's USB installer is ignored. In UEFI setup he finds the internal drive listed first. He picks the USB stick from the one-time boot menu and the installer starts.
+B: Change only settings you understand and note the old value first.
+K: UEFI = modern firmware that starts the computer ;; Boot order = which drive is tried first ;; Secure Boot = check that startup software is trusted
+N: Losing power during a firmware update can leave a board unable to start. Update only with stable power and the exact file for your model.
+S: Read the manual to find the setup key ;; Restart and press it ;; Look at detected memory and drives ;; Exit without saving if you changed nothing on purpose
+M: Flashing firmware for a similar model = Match the exact model and revision ;; Changing many settings at once = Change one and note it
+E: Find the setup key for your computer in its manual or on the maker's site.
+A: My laptop maker lists F2 for setup and F12 for the boot menu.
+Q: What does the firmware look for after checking hardware? = A drive with an operating system
+#
+O: Find the part that limits performance ;; Choose the upgrade that helps most
+W: Upgrading the wrong part costs money and changes nothing you can feel.
+U: A bottleneck is the part that is full or busy while others wait. It depends on the task: the same PC may be limited by the graphics card in a game and by memory with many apps. ;; Watch processor, memory, disk and graphics use while the slowness happens. Also check for low free space, too many startup programs, malware and heat before buying hardware.
+R: Serwaa plans a new processor. Her monitor shows the disk at 100 percent while the processor idles. An SSD is the better purchase.
+B: Measure first, then upgrade the part that is actually struggling.
+K: Bottleneck = slowest part holding the rest back ;; Utilisation = how busy a part is ;; Startup programs = apps that run when you sign in
+S: Repeat the slow task ;; Watch the system monitor ;; Note which part is near full ;; Try free fixes before buying
+M: Upgrading by guesswork = Measure during the slow task ;; Ignoring a nearly full drive = Free some space first
+E: Record four readings during your heaviest normal task.
+A: CPU 40 percent, memory 90 percent, disk 10 percent, so memory is the limit.
+Q: What should you do before buying an upgrade? = Measure which part is busy
+#
+O: Produce a clear specification sheet ;; Judge which jobs a computer suits
+W: Buyers, employers and repairers all rely on accurate specifications. Writing one proves you can read a machine.
+U: Choose one computer and record the processor, memory, storage type and size, graphics, screen, ports, operating system and age. Use system tools so you report facts, not guesses. ;; Finish with a short verdict: what it handles well, what it will struggle with and the one upgrade worth considering. Say when a part cannot be upgraded.
+R: Adwoa writes a sheet for a used laptop a friend wants to buy. It reveals a hard drive and only 4 GB of memory, so the friend bargains for a lower price and budgets for upgrades.
+B: A good sheet states facts, then says which job the machine suits.
+K: Specification = list of a device's parts and abilities ;; Verdict = your judgement with reasons ;; Upgrade path = what can be improved later
+N: Before passing on or selling a computer, back up your files, sign out of accounts and reset it properly.
+S: Gather readings from system tools ;; Fill in every line of the sheet ;; Write what it suits and what it does not ;; Name one upgrade and check that it is possible
+M: Copying a shop advert = Check the actual machine ;; Leaving out storage type = Say HDD or SSD
+J: Reading specifications helps in computer sales, stock recording, help desk work and judging used equipment. Sales staff are usually paid a wage, sometimes with commission, and some people charge a small fee for checking a used computer before purchase. Demand and rates differ by place, so ask locally and never claim tests you did not do.
+E: Write the sheet for one computer with a verdict of three sentences.
+A: It suits documents and online classes, struggles with video editing and would benefit from 8 GB more memory.
+Q: What should a verdict include besides your judgement? = Reasons
