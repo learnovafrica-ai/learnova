@@ -1,3 +1,112 @@
+# Mastery in Trading: full Premium lessons
+
+- Added `premium-lessons/41-0.json` to `41-3.json` (40 lessons). Listed in `public/full-lessons.js`. Cache `learnova-v216`.
+
+# GenAI and LLMs: full Premium lessons
+
+- Added `premium-lessons/40-0.json` to `40-3.json` (8 lessons). Listed in `public/full-lessons.js`. Cache `learnova-v215`.
+
+# Advanced AI Topics: full Premium lessons
+
+- Added `premium-lessons/39-0.json` to `39-3.json` (8 lessons). Listed in `public/full-lessons.js`. Cache `learnova-v214`.
+
+# Deep Learning: full Premium lessons
+
+- Added `premium-lessons/38-0.json` to `38-3.json` (8 lessons). Listed in `public/full-lessons.js`. Cache `learnova-v213`.
+
+# Machine Learning: full Premium lessons
+
+- Added `premium-lessons/37-0.json` to `37-3.json` (40 lessons). Listed in `public/full-lessons.js`. Cache `learnova-v212`.
+
+# Food and Nutrition: full Premium lessons
+
+- Added `premium-lessons/36-0.json` to `36-3.json` (40 lessons). Listed in `public/full-lessons.js`. Cache `learnova-v211`.
+
+# Anime Creation: full Premium lessons
+
+- Added `premium-lessons/35-0.json` to `35-3.json` (40 lessons). Listed in `public/full-lessons.js`. Cache `learnova-v210`.
+
+# Lifestyle and Daily Routines: full Premium lessons
+
+- Added `premium-lessons/34-0.json` to `34-3.json` (40 lessons). Listed in `public/full-lessons.js`. Cache `learnova-v209`.
+
+# Civil Engineering: Premium Level 1
+
+- Added `premium-lessons/33-0.json` (10 lessons) and `33-1.json` to `33-3.json` (40 lessons in all). Listed in `public/full-lessons.js`. Cache `learnova-v208`.
+
+# Agribusiness: full Premium lessons
+
+- Added `premium-lessons/32-0.json` to `32-3.json` (40 lessons, all four levels). Listed in `public/full-lessons.js`. Cache `learnova-v206`.
+
+# Agricultural Science: full Premium lessons
+
+- Added `premium-lessons/31-0.json` to `31-3.json` (40 lessons, all four levels). Listed in `public/full-lessons.js`. Cache `learnova-v205`.
+
+# Data Science: full Premium lessons
+
+- Added `premium-lessons/30-0.json` to `30-3.json` (40 lessons, all four levels). Listed in `public/full-lessons.js`. Cache `learnova-v204`.
+
+# Political Science: full Premium lessons
+
+- Added `premium-lessons/29-0.json` to `29-3.json` (40 lessons, all four levels). Listed in `public/full-lessons.js`. Cache `learnova-v203`.
+
+# Psychology: full Premium lessons
+
+- Added `premium-lessons/28-0.json` to `28-3.json` (40 lessons, all four levels). Listed in `public/full-lessons.js`. Cache `learnova-v202`.
+
+# Health & Pharmaceutical Science: full Premium lessons
+
+- Added `premium-lessons/26-0.json` to `26-3.json` (40 lessons, all four levels). Listed in `public/full-lessons.js`. Cache `learnova-v201`.
+
+# Plumbing Fundamentals: full Premium lessons
+
+- Added `premium-lessons/25-0.json` to `25-3.json` (40 lessons, all four levels). Listed in `public/full-lessons.js`. Cache `learnova-v200`.
+
+# Electrical Fundamentals: full Premium lessons
+
+- Added `premium-lessons/24-0.json` to `24-3.json` (40 lessons, all four levels). Listed in `public/full-lessons.js`. Cache `learnova-v199`.
+
+# Health & Wellbeing: full Premium lessons
+
+- Added `premium-lessons/23-0.json` to `23-3.json` (40 lessons, all four levels). Listed in `public/full-lessons.js`. Cache `learnova-v198`.
+
+# Master Spanish: 10 topics per level
+
+- Added 4 lessons to each level (16 in all), Standard text in `public/course-split.js` and full Premium lessons in `premium-lessons/27-*.json`. The practical stays last (topic 10). Test questions unchanged. Cache `learnova-v197`.
+
+# More core-subject practice questions
+
+- `bot-pq.json` grew from 276 to 625 questions. Senior High Core Mathematics (102), English Language (101), Integrated Science (103) and Social Studies (103). Cache `learnova-v187`.
+
+# Livelier Practice
+
+- New level "Fun and real life" (24 questions in 4 subjects). New question types: Quick fire and True or false.
+- Points, streaks, progress bar, one 50:50 per round, personal best, review and retry of missed questions.
+- learnOVA comments after every answer and on the final score, aloud or as text. Cache `learnova-v186`.
+
+# Three courses withdrawn
+
+- Network Marketing, Health and Safety and Crypto for Beginners are removed from the Standard and Premium lists, search, Practice and the bot's price list. The server refuses purchases, unlock codes and prizes for them.
+- Learners who already own one keep it under My courses. Cache `learnova-v185`.
+
+# Master Chinese: full Premium lessons
+
+- Added `premium-lessons/22-0.json` to `22-3.json` (40 lessons, all four levels). Listed in `public/full-lessons.js`. Cache `learnova-v184`.
+
+# AI Tools Essentials: Premium Levels 3 and 4
+
+- Added `premium-lessons/6-2.json` and `6-3.json` (11 full lessons each), so course 6 now has all four levels. Listed in `public/full-lessons.js`. Cache `learnova-v183`.
+
+# Talking to the bot
+
+- The keyboard no longer opens by itself when the bot opens or the microphone fails. In the full chat, after a spoken question the bot listens again when it finishes answering. Mic problems now say what is wrong. Cache `learnova-v182`.
+
+# Learner emails, E-books and verified badge
+
+- Learners are emailed for deposits, withdrawals, lesson payments, new courses, merchant applications, practical reviews, job and service approvals, marketplace orders and password changes (plus the existing sign up, reset code and course finished emails). Uses `RESEND_API_KEY` and `MAIL_FROM`.
+- Library is now E-books, with 11 designed covers in `public/img/covers/`, also used as page 1 of each PDF.
+- The verified mark is a blue badge on the profile picture, no longer a tick after the name. Cache `learnova-v181`.
+
 # No old layout on refresh
 
 - A loading screen now stays up until the app has finished arranging itself, so the older 5-tab bar no longer flashes. Cache `learnova-v180`.

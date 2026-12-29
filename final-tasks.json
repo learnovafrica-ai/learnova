@@ -1,0 +1,490 @@
+{
+ "1": {
+  "title": "Build your one-page business site",
+  "deliverable": "Your finished HTML and CSS page, plus a short note on what you built. In the PDF, include your code as text, a screenshot of it working and a short note.",
+  "steps": [
+   "Choose a small business you know, for example a tailor in Kumasi or a snack seller in Accra. Write its name, what it sells and where it is.",
+   "Decide on three sections: About, Services and Contact. Write one or two short lines for each.",
+   "Add one h1 with the business name and one h2 for each section. Put your text under them in p tags.",
+   "Add an img tag with a clear alt text. Use any image link you have the right to use.",
+   "Choose colors and a readable font. Use flexbox or grid to place your service cards side by side.",
+   "Add a media query so the layout becomes one column on small screens.",
+   "Add a link that opens WhatsApp, a phone call or email. Test every link on your phone."
+  ]
+ },
+ "2": {
+  "title": "Build a mobile money spending tracker",
+  "deliverable": "Your Python program that prints a spending report, plus a short note. In the PDF, include your code as text, a screenshot of it working and a short note.",
+  "steps": [
+   "Create a list called expenses. Add at least 6 items. Each item is a dictionary with a name, a category and an amount.",
+   "Put one item with a wrong amount, like the text abc, so you can test your error handling.",
+   "Write a function that goes through the list and adds the amount for each category into a dictionary.",
+   "Use try and except so a bad amount is skipped and a message is shown, instead of the program crashing.",
+   "Write a second function that returns the category with the highest total.",
+   "Use f-strings to print each category and its total in GHS, then the biggest category.",
+   "Run the program. Check the totals by hand with a calculator for at least one category."
+  ],
+  "starter": "# Mobile money spending tracker\n# Amounts are in Ghana cedis (GHS).\n\n# 1. Your data goes here. Add at least 6 records.\n#    Each record needs a name, a category and an amount.\nexpenses = []\n\n# 2. Write a function that returns the total for each category.\n\n\n# 3. Write a function that finds the category with the biggest total.\n\n\n# 4. Call your functions and show a clear report below.\n"
+ },
+ "19": {
+  "title": "Fix the market stall bill program",
+  "deliverable": "Your fixed Python program, plus a short bug report. In the PDF, include your code as text, a screenshot of it working and a short note.",
+  "steps": [
+   "Run the program as it is. Write down what it prints and what the correct bill should be when you work it out by hand.",
+   "Look at how one item's total is worked out. Compare it with Rice: 2 bags at 25.5 each.",
+   "Add a temporary print inside the loop to see how the total changes at each item.",
+   "Work out 10 percent of 200 by hand. Compare it with what the discount function returns.",
+   "Change one thing, run again, and check the result. Do not change several things together.",
+   "Delete the debug prints you added. Make sure the final bill is correct.",
+   "In your report, list each bug: what you saw, the cause, and the fix."
+  ],
+  "starter": "# Market stall bill program\n# Prices are in Ghana cedis (GHS).\n\nitems = [\n    {\"name\": \"Rice\", \"price\": 25.5, \"qty\": 2},\n    {\"name\": \"Tomatoes\", \"price\": 8, \"qty\": 5},\n    {\"name\": \"Gari\", \"price\": 12, \"qty\": 3},\n    {\"name\": \"Palm oil\", \"price\": 30, \"qty\": 1},\n]\n\n\ndef line_total(item):\n    return item[\"price\"] + item[\"qty\"]\n\n\ndef bill_total(items):\n    total = 0\n    for item in items:\n        total = line_total(item)\n    return total\n\n\ndef apply_discount(total, percent):\n    if total >= 200:\n        return total - total * percent\n    return total\n\n\ndef main():\n    total = bill_total(items)\n    final = apply_discount(total, 10)\n    print(\"Items:\", len(items))\n    print(\"Total before discount:\", total)\n    print(\"Total to pay:\", final)\n\n\nmain()\n"
+ },
+ "30": {
+  "title": "Analyse tomato prices in a market",
+  "deliverable": "Your Python analysis program, plus a short note on your finding. In the PDF, include your code as text, a screenshot of it working and a short note.",
+  "steps": [
+   "Question: in which month is tomato most expensive, and how much do prices change? Use the data in the starting code.",
+   "Two months have missing prices (None). Write a loop that builds a new clean list without them.",
+   "Calculate the mean and the median of the clean prices. Compare them and say which is better here.",
+   "Find the highest and lowest price and the month each one happened.",
+   "Subtract the lowest from the highest price to show how much prices move.",
+   "Use labelled print lines for each number. Add a last line that states your finding in plain words.",
+   "Work out the mean by hand for 3 months to be sure the program is right."
+  ],
+  "starter": "# Tomato prices at a market, price per basket in GHS\n# Some months have missing prices, shown as None.\n\ndata = [\n    (\"Jan\", 180), (\"Feb\", 160), (\"Mar\", None), (\"Apr\", 210),\n    (\"May\", 260), (\"Jun\", 300), (\"Jul\", None), (\"Aug\", 240),\n    (\"Sep\", 190), (\"Oct\", 170), (\"Nov\", 175), (\"Dec\", 200),\n]\n\n# Question: which month is tomato most expensive, and how much do prices move?\n\n# Step 1: build a clean list without the missing months.\n\n# Step 2: work out mean and median (you may import from statistics).\n\n# Step 3: find the highest and lowest price and their months.\n\n# Step 4: work out the spread (highest minus lowest).\n\n# Step 5: show labelled results and one plain-words finding.\n"
+ },
+ "6": {
+  "title": "Build your personal AI toolkit and safe-use plan",
+  "deliverable": "A completed toolkit and safe-use plan with one tested example",
+  "steps": [
+   "Write 3 real tasks where AI could help you, such as study notes, a CV draft, or translating a message.",
+   "For each task choose one AI tool. Note if it is free, and why it fits.",
+   "Try your best tool on one task. Use no private information in your test.",
+   "Check at least 3 facts from the AI answer with a trusted source, like a school book or an official website.",
+   "Write rules for privacy, copyright and honesty. Say what you will never paste into an AI tool.",
+   "Decide when you will review your toolkit again and what would make you stop using a tool."
+  ]
+ },
+ "8": {
+  "title": "Build and test your starter prompt library",
+  "deliverable": "A prompt library with 3 templates, one test record and a version note",
+  "steps": [
+   "Choose jobs you do often, such as a WhatsApp business reply, a study summary, or a product description.",
+   "Write a prompt with a role, a clear goal, the audience, the format and placeholders in square brackets, like [PRODUCT].",
+   "Do the same for two more jobs. Add one short example or one thing to avoid in at least one template.",
+   "Run your best template with two different inputs. Copy or describe each output.",
+   "Make a 3-point rubric, for example correct, clear, right tone. Score each output from 1 to 5.",
+   "Change the template to fix its weakest point. Save it as v2 and say what changed."
+  ]
+ },
+ "12": {
+  "title": "Audit and secure your own digital life",
+  "deliverable": "A personal security audit with a dated action plan",
+  "steps": [
+   "Write your 5 most important accounts, such as email, WhatsApp, Facebook, mobile money and school portal. Do not write passwords.",
+   "For each account, note if two-step login is on. Turn it on now where it is missing, starting with your email.",
+   "Say if you reuse passwords. Plan to use long passphrases and a password manager. Change the weakest one first.",
+   "Check your phone lock, SIM PIN, app updates and the apps that can see your location or contacts.",
+   "Say where your photos and important files are saved, and how you could recover them if the phone is lost.",
+   "Write what you will do if you get a fake message, a call asking for your mobile money PIN, or if an account is hacked.",
+   "List 5 actions with a date each. Do the first one today."
+  ]
+ },
+ "35": {
+  "title": "Plan your original anime pilot",
+  "deliverable": "A pilot plan with an original character, script, 6-shot storyboard and production plan",
+  "steps": [
+   "Write one sentence about a story from your life or culture. Keep it simple, with a hero, a want and a problem.",
+   "Describe your hero's name, look, personality and one flaw. Do not copy characters from any existing show.",
+   "Write 6 to 10 short lines of action and dialogue. Include a hook at the start and a clear ending.",
+   "List 6 shots. For each give the camera view (close-up, wide, over the shoulder), what happens, and sound.",
+   "Choose free software for drawing, animating, sound and editing. Say what you can do on a phone.",
+   "Plan your weeks. Use limited animation: hold drawings and move the camera to save work.",
+   "Say how you will use only your own art and free-to-use music, and credit any helper."
+  ]
+ },
+ "18": {
+  "title": "Build your 2-week content plan",
+  "deliverable": "A niche line, audience profile, content pillars, one script and a 2-week calendar",
+  "steps": [
+   "Finish this line: I help [who] to [do what] with [my way]. Keep it to one sentence.",
+   "Say who watches you: age, place, what they struggle with, and which platform they use most.",
+   "Pick 3 topics you will repeat, for example tips, stories and behind the scenes.",
+   "Write a hook of under 10 words and a 30-second script with a start, middle and a call to action.",
+   "Make a 2-week calendar. Give each post a day, a platform, a pillar and a format, like Reel or photo.",
+   "Pick 2 numbers to check after two weeks, such as views and saves, and say what you will change."
+  ]
+ },
+ "3": {
+  "title": "Build a one-page digital marketing plan",
+  "deliverable": "A one-page marketing plan with audience, goal, 2 weeks of content, and a small test budget in cedis.",
+  "steps": [
+   "Choose a real small business (yours, a friend's or a family member's). Write what it sells and where its customers are.",
+   "Write a short customer profile: age, town, phone use, and the main problem they want solved.",
+   "Choose one measurable goal for 30 days, like 20 WhatsApp enquiries or 100 new page followers.",
+   "Pick two channels (for example WhatsApp Status and Facebook) and say why your customer uses them.",
+   "List at least 8 posts with day, type (photo, video, text) and a caption idea.",
+   "Set a budget in cedis for a small ad or boost. Write two versions of one post to test.",
+   "Say which numbers you will check (reach, clicks, messages) and when you will review."
+  ]
+ },
+ "4": {
+  "title": "Write your first freelance proposal",
+  "deliverable": "A complete freelance proposal with niche, first message, scope, price, deposit and deadline.",
+  "steps": [
+   "Pick one skill people pay for (logo design, typing, tutoring, social media) and one type of client.",
+   "Describe a real or realistic client problem, such as a bakery needing 12 posts for its page.",
+   "Write a short 3-4 line message that greets the client and names their problem.",
+   "List exactly what you will deliver, how many revisions, and what is not included.",
+   "Work out your price from hours times your rate, and show the sum in cedis.",
+   "Ask for a deposit (for example 50 percent by mobile money) and give a written delivery date.",
+   "Mention one or more samples and end with a clear next step for the client."
+  ]
+ },
+ "15": {
+  "title": "Build your first online shop plan and listing",
+  "deliverable": "A product and margin check, one full product listing, message templates and policies.",
+  "steps": [
+   "Pick one product people in your town already buy and say why you think there is demand.",
+   "Write the cost price, delivery cost, platform fees and selling price, then work out your profit per item.",
+   "Pick one or two places (Instagram, WhatsApp, Jiji) and say how you will take payment safely.",
+   "Write a title, a clear description with size and colour, price in cedis and a photo plan.",
+   "Write delivery areas, fees, time, and a simple refund policy.",
+   "Write short replies for price questions, order confirmation and a scam warning sign.",
+   "Describe how you will record orders, stock and profit each week."
+  ]
+ },
+ "20": {
+  "title": "Plan an honest affiliate review post",
+  "deliverable": "A niche and program choice, a full honest review draft with disclosure, and a tracking plan.",
+  "steps": [
+   "Choose a topic you know and an audience you can help, such as students buying budget phones.",
+   "Pick one affiliate program. Note the commission, cookie length, payout method and its rules.",
+   "List 3 real strengths and 2 real weaknesses of the product after testing or careful research.",
+   "Write a helpful review that answers a buyer's question and gives an honest verdict.",
+   "Write a clear sentence saying you earn a commission, placed before the link.",
+   "Say where the link goes and where you will share it, following the program and platform rules.",
+   "Choose a link per post and decide what you will check weekly: clicks, sales, refunds."
+  ]
+ },
+ "11": {
+  "title": "Build an office admin system for a small business",
+  "deliverable": "A filing scheme, weekly plan, simple monthly budget and one step-by-step procedure.",
+  "steps": [
+   "Pick a real small business, church office, school club or your own side business and list its main admin tasks.",
+   "Create folder names for paper and phone files with a naming rule, such as 2025-03-Invoice-Supplier.",
+   "Write a weekly schedule with tasks, days, who does them and a daily priority.",
+   "Write 6-8 numbered steps for one repeated task, for example receiving and paying a supplier invoice.",
+   "List income, expenses and what is left in cedis. Check the totals.",
+   "Compare two supplier quotes by price, delivery and quality, then say which you choose and why.",
+   "Name one risk (lost documents, stock out) and one change to improve the process."
+  ]
+ },
+ "13": {
+  "title": "Design a working sales and profit tracker in Excel",
+  "deliverable": "A written description of your spreadsheet: layout, formulas used and sample data with results.",
+  "steps": [
+   "Pick a real use: shop sales, a monthly budget, a savings group or a class grade sheet.",
+   "Decide on sheets and column headings, such as Date, Item, Quantity, Price, Total.",
+   "Type at least 8 rows of sample numbers. Use a table and format money columns as cedis.",
+   "Use at least four formulas: a row total (=C2*D2), a SUM, one IF or SUMIFS, and one lookup or average.",
+   "Add data validation (a dropdown) or conditional formatting, for example to show low stock in red.",
+   "Build a summary with SUMIFS or a PivotTable and one chart. Note the results.",
+   "Check one result by hand. Write what you built and what each formula does."
+  ]
+ },
+ "14": {
+  "title": "Design a Canva promo poster for a real business",
+  "deliverable": "A written design brief and description of your finished Canva design, with a share link if you have one.",
+  "steps": [
+   "Choose a business and write who the design is for, the goal, and where it will be posted.",
+   "Write the headline, 2-3 short lines of detail, price in cedis and contact (WhatsApp number).",
+   "Pick 2-3 colours and 2 fonts (one for heading, one for body). Explain why they fit the brand.",
+   "Pick the right size (for example Instagram post 1080 x 1080) and plan where each item goes.",
+   "Make the design with alignment guides, enough spacing and good contrast. Keep one clear focus.",
+   "Check readability on a phone. Ask one person for feedback and make one change.",
+   "Export as PNG or PDF. Put a picture of your design and its Canva share link in your PDF."
+  ]
+ },
+ "16": {
+  "title": "Build your personal 12-month money plan",
+  "deliverable": "A monthly budget, savings and debt plan, scam check and a 12-month goal plan.",
+  "steps": [
+   "Write all money coming in each month in cedis, including allowance, wages or side income, and be honest.",
+   "Split into needs and wants. Include data, transport, food, and mobile money fees. Check your MoMo history.",
+   "Subtract expenses from income. Aim to pay yourself first by setting aside savings before spending.",
+   "Choose a target, for example one month of needs, and how much you save each month.",
+   "List any debts or loans with interest. Choose which to pay first and why.",
+   "Write 3 warning signs of money scams, such as promised high returns, and one offer you will avoid.",
+   "Set 3 goals with amounts and dates and say what you will do if your income drops."
+  ]
+ },
+ "5": {
+  "title": "Write a paper-trading plan and journal",
+  "deliverable": "A written paper-trading plan plus a 3-entry practice journal with a weekly review",
+  "steps": [
+   "Write one sentence saying this is practice with pretend money, not advice and not a promise of profit.",
+   "Pick a pretend account size, for example 1,000 dollars or 10,000 cedis, on a demo account or paper.",
+   "Choose a maximum risk per trade (1-2% of the account) and a maximum loss for the week.",
+   "Using your rule, work out the pretend amount at risk, the stop-loss distance and the position size for one example trade.",
+   "Write three journal entries: market, reason, entry, stop-loss, target, result and how you felt. Use a demo or pretend prices.",
+   "Look at your entries. Did you follow your rules? Write what to change next week."
+  ]
+ },
+ "7": {
+  "title": "Build my betting budget and safe limits plan",
+  "deliverable": "A one-page personal budget and risk-limits plan with help contacts",
+  "steps": [
+   "Write in your own words why betting is entertainment, not a way to earn income, and that no tip is guaranteed.",
+   "Write your monthly money in and your must-pay costs (food, transport, school, family). Only money left after these is ever considered.",
+   "Choose one fixed amount per week and per month that you accept losing completely. Once it is gone, you stop.",
+   "Pick a maximum time per day, a small stake size and the maximum number of legs on a slip.",
+   "Decide what you do after a loss or a bad mood: stop, walk away, wait 24 hours. Never chase losses.",
+   "List warning signs for you, tools like deposit limits or self-exclusion, and who you can talk to for help."
+  ]
+ },
+ "23": {
+  "title": "Create a weekly wellbeing plan for my household",
+  "deliverable": "A one-week household wellbeing plan with daily habits and a check on when to seek help",
+  "steps": [
+   "Write who lives there and the main health habits you want to improve. Keep it general and kind, with no diagnosing.",
+   "Write how and when you will wash hands, store and treat drinking water, and keep food clean.",
+   "Choose a balanced plate idea with local foods, plus water as the main drink.",
+   "Set a sleep time, a daily activity such as walking, plus teeth cleaning and sun and mosquito protection.",
+   "Choose one way each person can rest or talk about worries. Add one small thing for mental wellbeing.",
+   "List warning situations, such as fever that will not go, ongoing pain, or low mood for weeks, when you go to a clinic or nurse."
+  ]
+ },
+ "26": {
+  "title": "Build a household medicine safety checklist",
+  "deliverable": "A household medicine inventory and safety plan with questions to ask a pharmacist",
+  "steps": [
+   "Collect the medicines at home, including creams and herbal products. Do not take or give any during this task.",
+   "For each medicine write the name, what type it is (prescription or over-the-counter), who it is for and the expiry date.",
+   "Look for the active ingredient, expiry date, batch number and storage instructions. Mark any that are missing, damaged or unclear.",
+   "Choose a cool, dry place away from sunlight, heat and children. Plan how to keep them in the original packs.",
+   "Write what you will do with expired or unwanted medicines and how you will buy only from licensed pharmacies and check for fakes.",
+   "List questions for a pharmacist or nurse, and when to see a professional. Do not decide doses yourself."
+  ]
+ },
+ "36": {
+  "title": "Plan a week of balanced Ghanaian meals",
+  "deliverable": "A 7-day meal plan, shopping list with cost, and food safety notes",
+  "steps": [
+   "Write the food groups you will use: energy foods, protein, vegetables and fruit, and healthy fats. Aim for water as the main drink.",
+   "Choose a weekly food budget in cedis and who the plan feeds. Write any allergies or foods that someone cannot eat.",
+   "Fill seven days with local meals, for example kenkey and fish, red red, jollof with vegetables, or groundnut soup. Add snacks.",
+   "Mark where each day has protein, vegetables or fruit and a lower amount of sugar and salt. Swap anything that is missing.",
+   "List what to buy with estimated prices in cedis, and which foods are in season or cheaper at the market.",
+   "Write rules for clean hands, raw and cooked foods, cooking thoroughly and safe storage. Say when to see a professional about diet."
+  ]
+ },
+ "34": {
+  "title": "Design my daily routine and weekly review",
+  "deliverable": "A written daily routine with habits, a must-do list, a money routine and a weekly review plan",
+  "steps": [
+   "Choose three things you want your routine to help you do, such as study, health or save money.",
+   "Set a wake-up time and 3-5 steps that are small and easy, such as water, wash, prayer or reflection, breakfast and a plan for the day.",
+   "Fit in your main work or study, meals, water and 20-30 minutes of movement. Add a short must-do list of three tasks.",
+   "List what to check before leaving home: phone, money, keys, ID, school things and a safe way home.",
+   "Set a screen-off time, a wind-down step and a sleep time. Add a plan for money, such as saving a small amount daily.",
+   "Choose a day to look at what worked, what did not, and one small change. Say who you can ask for help if it gets hard."
+  ]
+ },
+ "28": {
+  "title": "Track a habit or stress pattern for one week",
+  "deliverable": "A 7-day habit or stress tracker with trigger notes, one change plan and a reflection",
+  "steps": [
+   "Choose one habit to build or one stressor to understand, such as sleep time, phone use, study focus or exam worry.",
+   "Write the cue, the routine and the reward for your target, using the habit loop idea.",
+   "Each day, note the time, what happened before, how you felt (1-10) and what you did. Keep notes short.",
+   "Look at your notes. Name two patterns or triggers. Say these are your observations, and you cannot prove cause from them.",
+   "Choose one tiny change, such as a different cue or a replacement routine, and try it for a few days.",
+   "Write what you learned and the limits of a tracker like this. Say who to talk to for help if stress feels heavy."
+  ]
+ },
+ "21": {
+  "title": "Write a French self-introduction and everyday dialogue",
+  "deliverable": "One document with your French introduction, a 10-line dialogue with English translations, and a 15-word vocabulary list.",
+  "steps": [
+   "Choose one everyday place: a market stall, a shop, a bus station or meeting a new classmate. Write it in one English line.",
+   "Write 4 to 6 French sentences: greet, say your name, age, where you live, and one thing you like. Use je suis, j'ai and j'habite.",
+   "Under each French sentence, write the English meaning. Check that every French word is spelled with the right accents.",
+   "Write 10 lines between two people (A and B) in your situation. Include a greeting, a question, a number or price, politeness and a goodbye.",
+   "Write the English next to every French line so a beginner can follow. Read the dialogue aloud once to test the flow.",
+   "Pick 15 French words from the course. Write each with its English meaning and a gender (le or la) for nouns.",
+   "Reread against the checklist. Fix spelling, accents and missing translations, then submit."
+  ]
+ },
+ "22": {
+  "title": "Write a Chinese self-introduction and everyday dialogue",
+  "deliverable": "One document with your introduction, a 10-line dialogue (characters, pinyin and English), and a 15-word vocabulary list.",
+  "steps": [
+   "Choose a simple place: buying fruit at a market, meeting a new friend, or asking the price in a shop. Write it in one English line.",
+   "Write 4 to 6 short sentences in pinyin and characters: ni hao, your name, your country, your age and one thing you like. Use wo shi and wo xihuan.",
+   "Under each sentence give pinyin with tone marks or numbers, then the English meaning.",
+   "Write 10 lines between A and B. Include a greeting, a question with ma or shenme, a number or price, xie xie and zai jian.",
+   "Write characters, pinyin and English for each dialogue line. Read it aloud slowly, matching the tones.",
+   "Pick 15 words from the course. Write character, pinyin and English for each, such as 你好, ni hao, hello.",
+   "Compare with the checklist. Fix missing tones, characters or translations, then submit."
+  ]
+ },
+ "27": {
+  "title": "Write a Spanish self-introduction and everyday dialogue",
+  "deliverable": "One document with your Spanish introduction, a 10-line dialogue with English translations, and a 15-word vocabulary list.",
+  "steps": [
+   "Choose a place: a restaurant, a market, a hotel desk or meeting a new friend. Write it in one English line.",
+   "Write 4 to 6 Spanish sentences: greet, say your name, where you are from, your age and one hobby. Use soy, estoy and tengo.",
+   "Write the English meaning under every Spanish sentence. Check accents and question marks.",
+   "Write 10 lines between A and B. Include hola, a question with the upside-down mark, a price or number, por favor, gracias and adios.",
+   "Put the English beside every Spanish line. Read it aloud to check it sounds natural.",
+   "Choose 15 Spanish words from the course. Write each with its English meaning, and el or la for nouns.",
+   "Compare with the checklist. Fix spelling and missing translations, then submit."
+  ]
+ },
+ "24": {
+  "title": "Plan a safe wiring layout for one small room",
+  "deliverable": "One planning document: room layout in words, materials list with cedi costs, safety checklist, and a call-a-professional section.",
+  "steps": [
+   "Write the room size, ceiling height and what it is used for. Say where the door, window and distribution board are.",
+   "Describe one lighting circuit and one socket circuit. Say where each light, switch and socket goes and which circuit protects it with a breaker.",
+   "List each device with its watts. Use power = voltage x current to find amps, for example 1000 W at 230 V is about 4.3 A. Check it fits the breaker.",
+   "List cable size, switches, sockets, breaker, RCD, conduit and bulbs. Give approximate cedi prices from a shop visit or call.",
+   "Include: isolate power at the main switch, lock off and tag, test it is dead with a proper tester, wear insulated gloves, dry hands, no water nearby.",
+   "List jobs that need a licensed electrician: any work inside the board, new circuits, earthing and anything you are unsure about.",
+   "Check every item against the checklist. Ask a licensed electrician to review the plan before any work is done."
+  ]
+ },
+ "25": {
+  "title": "Plan a safe plumbing layout for one tap or small bathroom",
+  "deliverable": "One planning document: layout in words, materials list with cedi costs, safety checklist, and a call-a-plumber section.",
+  "steps": [
+   "Write the room size and what fixtures are there or planned: a tap, a basin or a shower. Say where the water comes in and where waste leaves.",
+   "Say where the stop tap or main valve is. Write: switch off the water supply and open the tap to drain the line before any work.",
+   "Describe cold water pipe route, any hot water line, the tap, and the drain with a trap. Name pipe material and size, such as 15 mm PVC or PPR.",
+   "List pipes, fittings, valves, tape, trap and tools with approximate cedi prices from a shop visit or a call.",
+   "Include: shut off water, wear gloves and eye protection, keep power away from wet areas, never work with gas, check for leaks after, take care with hot water.",
+   "Describe how to open the supply slowly and look for drips, and how often to check afterward.",
+   "List jobs for a licensed plumber: water heaters, main line, sewer or septic issues, gas and anything you are unsure of."
+  ]
+ },
+ "29": {
+  "title": "Write a balanced policy brief on a local issue",
+  "deliverable": "One policy brief with issue summary, two sides, sources and a recommendation.",
+  "steps": [
+   "Pick one issue in your town or district assembly area, such as rubbish collection, a market relocation or public transport fares. Write the issue in one clear sentence.",
+   "Find 3 to 5 sources: assembly notices, news reports, statistics, official websites or interviews. Note who wrote each source and the date.",
+   "Explain who is affected, how many people, and which level of government is responsible: national, regional or district assembly.",
+   "Write the strongest case for one option in the words its supporters would use. Include the cost, benefit and who gains.",
+   "Do the same for the other option. Use the same length and tone. Do not use loaded words.",
+   "Compare costs, fairness, rights and feasibility. Say what you are unsure about and what data is missing.",
+   "Give one evidence-based recommendation or next step. List every source with title, author and date."
+  ]
+ },
+ "31": {
+  "title": "Plan a one-season crop on a small plot",
+  "deliverable": "One crop plan with plot description, calendar, inputs list, budget in cedis and break-even.",
+  "steps": [
+   "Write the size, location, soil type, water source and slope. Say whether it floods or dries out in the season.",
+   "Pick one crop that suits your soil and rainy season. Name the variety, the planting distance and the seed amount needed.",
+   "Describe how you will prepare the soil, and give a fertiliser or compost plan. Say what you will do about soil pH and organic matter.",
+   "List the weeks with tasks: land clearing, planting, first weeding, fertiliser, pest checks and harvest. Link them to the rains.",
+   "Name 2 likely pests or diseases and your control steps, including crop rotation or IPM. Include tool and chemical safety.",
+   "List every cost in cedis (seed, labour, inputs, tools, transport). Estimate yield, price and income.",
+   "Break-even yield = total cost divided by price per kg. Compare it with your expected yield and say if it is realistic."
+  ]
+ },
+ "32": {
+  "title": "Build a one-season farm budget and break-even plan",
+  "deliverable": "One farm business plan: enterprise, calendar, budget in cedis, break-even and marketing note.",
+  "steps": [
+   "Choose one crop or livestock enterprise and the size, for example 200 broilers or 0.5 acre of pepper. Say why it suits your area.",
+   "Name who will buy: market women, hotels, schools or a trader. Find a current price by asking 3 buyers and note the lowest and highest price.",
+   "List key dates: buy inputs, plant or stock, feed or weed, harvest and sell. Add the dates when you need cash.",
+   "Split into fixed costs (land, tools) and variable costs (seed, feed, labour, transport). Give cedi amounts for each.",
+   "Estimate yield or number sold, multiply by a cautious price, and add a bad-case scenario with 20 percent less yield.",
+   "Break-even price = total cost / units sold. Break-even units = total cost / price. Also show gross margin.",
+   "Name 2 risks (price drop, disease, storage loss) and one action for each. Set up a simple records book for sales and costs."
+  ]
+ },
+ "33": {
+  "title": "Estimate a 3 m by 3 m concrete slab",
+  "deliverable": "One site plan and estimate: dimensions, volume steps, materials with cedi cost, safety and curing plan.",
+  "steps": [
+   "Write what the slab is for, the soil type, the slope and where water drains. Plan to clear topsoil and level the ground.",
+   "Choose length 3 m, width 3 m and thickness 0.10 m (100 mm). Draw a simple sketch in words with the formwork edges and a gravel or sand base.",
+   "Volume = length x width x thickness = 3 x 3 x 0.10 = 0.9 cubic metres. Show each step and add 10 percent for waste.",
+   "For a 1:2:4 mix, use about 7 bags of 50 kg cement, 0.45 cubic metres of sand and 0.9 cubic metres of stone per cubic metre. Scale it to your volume, then convert and show the sums.",
+   "Ask local shops the price of a cement bag, a trip of sand and stone, and labour. Add up the total cost.",
+   "List boots, gloves, eye protection, dust mask, safe lifting, no wet cement on skin and keeping children away. Mention checking for buried pipes or cables first.",
+   "Keep the slab damp for at least 7 days with water and plastic or wet sacks. Say who waters it and when. Do not load it for 7 to 14 days."
+  ]
+ },
+ "37": {
+  "title": "Build and test a small prediction model",
+  "deliverable": "Your code as text, the results, a screenshot and a short note on what the model can and cannot do.",
+  "steps": [
+   "Choose a small, safe dataset with no private information, and say where it came from.",
+   "Look at the data and fix or explain any missing values.",
+   "Split it into training and test parts.",
+   "Train one model and compare its error with a simple baseline.",
+   "Explain the result in plain words and name one limit of your model."
+  ]
+ },
+ "38": {
+  "title": "Train and check a small neural network",
+  "deliverable": "Your code as text, a training screenshot, the test result and a short reflection.",
+  "steps": [
+   "Choose a small public dataset and say where it came from.",
+   "Split it into training, validation and test parts.",
+   "Build and train a small neural network.",
+   "Record the loss or accuracy while training and say whether it is overfitting.",
+   "Change one setting, train again and compare the two results."
+  ]
+ },
+ "39": {
+  "title": "Investigate one advanced AI method",
+  "deliverable": "A report with your chosen method, a small experiment or worked example, the results, the risks and your sources.",
+  "steps": [
+   "Choose one method from this course and state the question you want to answer.",
+   "Explain how it works in your own words.",
+   "Run a small experiment, or work through a detailed example by hand.",
+   "Record what happened, including anything that failed.",
+   "Name two limits or risks and list your sources."
+  ]
+ },
+ "40": {
+  "title": "Design and test an LLM assistant for one job",
+  "deliverable": "The use case, your prompts, at least five test cases with outputs, what you improved and your safety rules.",
+  "steps": [
+   "Choose one real job and say who the assistant helps.",
+   "Write the instructions or prompt for it.",
+   "Test it on at least five inputs, including a difficult one.",
+   "Check the answers for mistakes and made-up facts.",
+   "Improve the prompt, test again and write your privacy and safety rules."
+  ]
+ },
+ "41": {
+  "title": "Write a trading plan and a demo trade journal",
+  "deliverable": "A trading plan, ten practice trades on a demo or paper account, position-size workings and a review. No real money is needed.",
+  "steps": [
+   "State that this is practice with pretend money and not financial advice.",
+   "Write your market, setup, entry, exit and risk limits.",
+   "Show the position-size calculation for one trade.",
+   "Record ten demo trades with reasons, results and costs.",
+   "Review whether you followed your rules and what you will change."
+  ]
+ },
+ "42": {
+  "title": "Plan or build a complete PC",
+  "deliverable": "A report with the purpose, budget, parts list, compatibility checks, photos or screenshots, tests and a care plan. Say clearly if it was planned and not built.",
+  "steps": [
+   "Write who the PC is for, the job it must do and the budget.",
+   "List every part with its price and your reason for choosing it.",
+   "Show your compatibility checks: socket, memory, size, clearance and power.",
+   "Build it, or plan the assembly order and install a system in a virtual machine.",
+   "Record your tests, one problem and its fix, and a maintenance schedule."
+  ]
+ }
+}

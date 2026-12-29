@@ -12,7 +12,7 @@ const IG_URL=(function(v){
   const m=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?$/);
   return m?'https://www.instagram.com/'+m[1]+'/':'';
 })(process.env.INSTAGRAM_URL);
-const PRICES={"1":24,"2":18,"3":17,"4":20,"5":18,"6":35,"7":12,"8":35,"9":15,"10":15,"11":24,"12":18,"13":18,"14":15,"15":17,"17":15,"18":15,"19":15,"20":15,"16":17,"21":27,"22":29,"23":23,"24":23,"25":23,"26":43,"27":27,"28":27,"29":27,"30":45,"31":30,"32":43,"33":45,"34":23,"35":23,"36":35,"37":23,"38":27,"39":27,"40":35,"41":35,"42":27};
+const PRICES={"1":24,"2":18,"3":17,"4":20,"5":18,"6":35,"7":12,"8":35,"11":24,"12":18,"13":18,"14":15,"15":17,"18":15,"19":15,"20":15,"16":17,"21":27,"22":29,"23":23,"24":23,"25":23,"26":43,"27":27,"28":27,"29":27,"30":45,"31":30,"32":43,"33":45,"34":23,"35":23,"36":35,"37":23,"38":27,"39":27,"40":35,"41":35,"42":27};
 fs.mkdirSync(path.dirname(DATA),{recursive:true});
 let db={users:{},sessions:{},docs:{}};
 try{db=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch(e){}
@@ -30,6 +30,8 @@ function notify(subject,rows){
 
 // ---- Emails to learners (welcome + course finished), sent through Resend to the learner's own address.
 // Needs RESEND_API_KEY. To email learners (not just yourself) verify a domain in Resend and set MAIL_FROM to an address on it.
+// Network Marketing (9), Health and Safety (10) and Crypto for Beginners (17) are no longer sold. Past buyers keep access.
+const RETIRED=[9,10,17];
 const COURSE_T={};
 try{
   const ix=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8'),blk=(ix.match(/var courses=\[([\s\S]*?)\n\];/)||[])[1]||'';
@@ -44,11 +46,22 @@ function mailUser(to,subject,heading,paras,btn){
   fetch(RURL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+RKEY},body:JSON.stringify({from:FROM,to:[to],subject,html,text})})
     .then(x=>{if(!x.ok)x.text().then(t=>console.log('Resend REJECTED the email to a learner',x.status,t.slice(0,300)));else console.log('Email sent to learner: '+subject)}).catch(e=>console.log('Resend failed',e.message));
 }
-function welcomeMail(email){mailUser(email,'Welcome to learnOVA','Welcome to learnOVA!',['Your account is ready. You can now browse courses, learn at your own pace, pass each level and earn a portfolio that shows what you can do.','Tip: start with one short course and finish all 4 levels. Small steps add up.'],'Start learning')}
+function welcomeMail(email){mailUser(email,'Welcome to learnOVA','Welcome to learnOVA!',['Your account is ready with this email address. Browse courses, learn at your own pace, pass each level and build a portfolio that shows what you can do.','Tip: start with one course and study a little every day. Small steps add up.','Keep your password private. learnOVA will never ask you for your password or mobile money PIN.'],'Start learning')}
 function courseDoneMail(uid,cid){
   const u=db.users[uid];if(!u)return;const t=COURSE_T[+cid]||'your course',pr=db.docs['data/users/'+uid+'/profile']||{},nm=pr.name&&pr.name!=='Learner'?pr.name:'';
-  mailUser(u.email,'You finished '+t,'Congratulations'+(nm?', '+nm:'')+'! You finished '+t,['You passed all 4 levels of '+t+'. That is real progress and you should be proud of it.','Your finished course now shows on your portfolio. Add a practical to get it verified, then pick your next course and keep going.'],'See my progress')}
+  mailUser(u.email,'One step left: '+t,'Congratulations'+(nm?', '+nm:'')+'! You passed all 4 levels of '+t,['One step is left before your certificate: a short practical task, sent as a PDF. This is to make sure you really got the skills.','Open the course in the app to see your task. Your certificate unlocks when the admin approves it.'],'See my final task');
+}
 const emailOf=u=>(db.users[u]&&db.users[u].email)||'unknown';
+// ---- Final practical task: after all 4 levels, Standard and Premium learners upload one PDF. The certificate unlocks when the admin approves it.
+let FINALS={};try{FINALS=JSON.parse(fs.readFileSync(path.join(__dirname,'final-tasks.json'),'utf8'))}catch(e){console.log('Final tasks not loaded: '+e.message)}
+const finalsOf=u=>db.docs['finals/'+u]||{};
+const exemptOf=u=>((db.finalExempt||{})[u]||[]);
+// Runs once, when this feature first starts: courses already finished keep the certificate they had earned.
+function grandfather(){
+  if(db.finalExempt)return;db.finalExempt={};
+  for(const u in db.users){const d=done(u);if(d.length)db.finalExempt[u]=d}
+  save();
+}
 // ---- Storage. Render free instances lose local files whenever they sleep or redeploy, so when
 // SUPABASE_URL and SUPABASE_KEY are set, the whole database is also kept in Supabase (free) and reloaded at startup.
 const SB_URL=(process.env.SUPABASE_URL||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,''),SB_KEY=process.env.SUPABASE_KEY||'',SB=!!(SB_URL&&SB_KEY);
@@ -135,7 +148,7 @@ function migrateMerge(){
 migrateMerge();
 // ---- Course separation: the 7 fused courses are stand-alone again (10 topics per level each).
 // Learners who owned a fused course now own both halves; passed levels carry over to both; in-progress topic ticks reset because the topic lists changed.
-const SPLITBACK={19:2,20:3,17:5,8:6,18:14,9:15,10:12};
+const SPLITBACK={19:2,20:3,8:6,18:14};
 function migrateUnmerge(){
   db.meta=db.meta||{};if(db.meta.unmerged)return;
   for(const k of Object.keys(db.docs)){
@@ -312,8 +325,8 @@ const muted=u=>!!(db.users[u]&&db.users[u].muted);
 const CALLS=new Map();
 const nm=u=>{const n=nameOf(u);return n==='Learner'?'Student':n};
 const AVN=21;
-const avOf=u=>{const v=(db.docs['avatar/'+u]||{}).v||'';return /^e:\d{1,2}$/.test(v)&&+v.slice(2)<AVN||/^p:[a-f0-9]{24}$/.test(v)?v:''};
-const ownedOf=u=>((db.docs['data/users/'+u+'/profile']||{}).owned||[]).map(Number);
+const avOf=u=>{const v=(db.docs['avatar/'+u]||{}).v||'';return (/^e:\d{1,2}$/.test(v)&&+v.slice(2)<AVN||/^p:[a-f0-9]{24}$/.test(v)?v:'')+((db.users[u]||{}).vbadge?'|v':'')};
+const ownedOf=u=>((db.docs['data/users/'+u+'/profile']||{}).owned||[]).map(Number).filter(n=>![9,10,17].includes(n));
 // ---- Study reminders (Web Push): a nudge about every 6 hours, sent even when the app is closed. Skipped at night (22:00 to 07:00 on the learner's own clock) and while the learner is already in the app.
 const push=require('./push').createPush(()=>db,()=>save(),'mailto:'+(process.env.ADMIN_EMAIL||'admin@learnova.app'));
 const SEEN=new Map(),PUSH_GAP=+process.env.PUSH_GAP_MS||6*3600e3,SEEN_MS=process.env.PUSH_SEEN_MS!==undefined?+process.env.PUSH_SEEN_MS:3*3600e3;
@@ -385,7 +398,7 @@ function sweep(){
 }
 setInterval(sweep,600000).unref();
 // ---- learnOVA bot brain (bot-brain.js): deep answers inside and outside the app. Needs ANTHROPIC_API_KEY; otherwise the offline bot answers.
-const brain=require('./bot-brain').createBrain({titles:COURSE_T,prices:PRICES,
+const brain=require('./bot-brain').createBrain({titles:COURSE_T,prices:Object.fromEntries(Object.entries(PRICES).filter(([c])=>!RETIRED.includes(+c))),
   facts:{TEACH_PRICE:(+process.env.TEACH_PRICE>=0.5?+process.env.TEACH_PRICE:1),MIN_DEPOSIT:MIND,MIN_PAYOUT:MINP,CASH_FEE:Math.round(CASH_FEE*10000)/100,FEE_PCT:Math.round(FEE*10000)/100,AUTO_DAYS:Math.round(AUTO/864e5*100)/100}});
 // ---- Builder mode: a capstone project for every course (builder-projects.json). Students build, then OVA reviews the work against the checklist.
 let PROJECTS={};try{PROJECTS=JSON.parse(fs.readFileSync(path.join(__dirname,'builder-projects.json'),'utf8'))}catch(e){console.log('Builder projects not loaded: '+e.message)}
@@ -444,6 +457,7 @@ function adminItems(){
     else if(kind==='morders'&&x.status==='disputed')add(key+':d','market','Order dispute',emailOf(x.buyer),x.at,1);
     else if(kind==='reports')add(key,'reports','New report',emailOf(x.by),x.at,1);
     else if(kind==='requests'&&now-(x.at||x.created||now)<WEEK)add(key,'bookings','Booking request',emailOf(x.uid),x.at||x.created);
+    else if(kind==='finals'){for(const c in x)if(x[c].status==='pending')add('final:'+code+':'+c+':'+x[c].at,'finals','Final task to review',emailOf(code),x[c].at,1)}
     else if(kind==='weekly'&&x.at&&now-x.at<WEEK)add(key,'weekly','Weekly challenge entry',emailOf(x.uid),x.at);
     else if(kind==='data'){const m=/^data\/users\/([^/]+)\/profile$/.exec(key);if(!m||!db.users[m[1]])continue;const rv=db.docs['reviews/'+m[1]]||{};
       for(const t in (x.pra||{}))if(!rv[t])add('pra:'+m[1]+':'+t,'practicals','Practical to review',emailOf(m[1]),0,1)}
@@ -458,6 +472,71 @@ setInterval(()=>{
   const m=JSON.stringify({title:fresh.length===1?fresh[0].t:fresh.length+' new admin alerts',body:fresh.length===1?fresh[0].d:fresh.slice(0,3).map(x=>x.t).join(', '),url:'/admin.html',tag:'learnova-admin'});
   a.subs.slice().forEach(sb=>push.send(sb,m).then(c=>{if(c===404||c===410){a.subs=a.subs.filter(x=>x!==sb);save()}}).catch(()=>{}));
 },+process.env.ADMIN_ALERT_MS||15000).unref();
+// ---- Learner emails: watch for status changes, so it does not matter whether the learner, a merchant or the admin made them.
+const fiat=(usd,ghsv)=>'$'+Number(usd).toFixed(2)+' (GH\u20b5'+Number(ghsv||usd*cediRate()).toFixed(2)+')';
+function mailSnapshot(){
+  const m={};
+  for(const key in db.docs){
+    const x=db.docs[key];if(!x)continue;const i=key.indexOf('/'),k=key.slice(0,i),c=key.slice(i+1);
+    if(['deposits','payouts','lessons','jobs','gigs','morders'].includes(k))m[key]=x.status;
+    else if(k==='mapps'&&x.app)m[key]=x.status;
+    else if(k==='finals')for(const t in x)m['finals/'+c+'/'+t]=x[t]&&x[t].status;
+    else if(k==='reviews')for(const t in x)m['reviews/'+c+'/'+t]=x[t]&&x[t].status;
+    else if(k==='data'){const u=/^data\/users\/([^/]+)\/profile$/.exec(key);if(u&&Array.isArray(x.owned))m['own/'+u[1]]=x.owned.join(',')}
+  }
+  return m;
+}
+function mailFor(key,now,was){
+  const p=key.split('/'),kind=p[0],code=p[1],x=db.docs[key]||{},out=[];
+  const to=(uid,subject,heading,paras,btn)=>{const u=db.users[uid];if(u&&u.email)out.push([u.email,subject,heading,paras,btn||'Open learnOVA'])};
+  const note=x.note?['Reason: '+x.note]:[];
+  if(kind==='deposits'){const a=fiat(x.amount,x.ghs),ref='Reference: '+code;
+    if(now==='awaiting')to(x.uid,'Deposit started: '+a,'Finish your deposit',['You started a deposit of '+a+'. Pay the merchant shown in the app, then enter your payment reference.',ref,'Never share your PIN or password with anyone.'],'Finish deposit');
+    if(now==='submitted')to(x.uid,'We received your payment reference','Your deposit is being checked',['Your deposit of '+a+' is waiting for confirmation. We will email you when it is done.',ref]);
+    if(now==='approved')to(x.uid,'Deposit successful: '+a,'Money added to your wallet',[a+' is now in your learnOVA wallet.',ref],'Browse courses');
+    if(now==='rejected')to(x.uid,'Your deposit was not approved','Deposit not approved',['We could not confirm your deposit of '+a+'.',...note,ref,'If you already paid, contact the merchant or our support with your payment proof.'])}
+  if(kind==='payouts'){const a=fiat(x.amount),net=fiat(x.net===undefined?x.amount:x.net,x.ghs),ref='Reference: '+code;
+    if(now==='pending')to(x.uid,'Withdrawal request received: '+a,'We received your withdrawal request',['Amount: '+a+'. You will receive '+net+' after the fee.',ref,'If you did not ask for this, change your password now and contact support.']);
+    if(now==='paid')to(x.uid,'Withdrawal paid: '+net,'Your money has been sent',[net+' has been sent to the account you gave.',ref,'Check your mobile money or bank balance.']);
+    if(now==='rejected')to(x.uid,'Your withdrawal was not approved','Withdrawal not approved',['Your request for '+a+' was not approved.',...note,ref,'Check your wallet and your payment details, then try again.'])}
+  if(kind==='lessons'){const a=fiat(x.amount,x.ghs),t='Topic: '+x.topic;
+    if(now==='submitted')to(x.uid,'Lesson payment received','We are checking your lesson payment',['Payment of '+a+' is waiting for confirmation.',t]);
+    if(now==='confirmed')to(x.uid,'Your lesson is ready to start','Payment confirmed',['Open the app to start your lesson.',t],'Start lesson');
+    if(now==='rejected')to(x.uid,'Your lesson payment was not accepted','Lesson payment not accepted',[t,...note])}
+  if(kind==='own'){const had=new Set(String(was||'').split(',')),got=String(now||'').split(',').filter(n=>n&&!had.has(n)).map(n=>COURSE_T[+n]||'a new course');
+    if(got.length)to(code,'Course added: '+got.slice(0,3).join(', '),'Your new course is ready',['Added to your account: '+got.join(', ')+'.','Start with the first lesson. A little every day adds up.'],'Start learning')}
+  if(kind==='mapps'){
+    if(now==='pending')to(code,'Merchant application received','We received your application',['Our team will review it and email you the result.']);
+    if(now==='approved')to(code,'You are now a learnOVA merchant','Application approved',['Open the app to see your merchant page.']);
+    if(now==='rejected')to(code,'Your merchant application','Application not approved',['Your application was not approved this time.',...note,'You can try again later from the app.'])}
+  if(kind==='finals'){const y=finalsOf(code)[p[2]]||{},t=COURSE_T[+p[2]]||'your course';
+    if(now==='pending')to(code,'We received your final task','Your final task is waiting for review',['We received your PDF for '+t+'. We check it to make sure you really got the skills.','We will email you when it is reviewed.']);
+    if(now==='approved')to(code,'Approved: your certificate is ready','Your final task was approved',['Well done. You showed the skills from '+t+'. You can now view and download your certificate.'],'Get my certificate');
+    if(now==='revise')to(code,'Your final task needs some changes','Please improve your final task',['Course: '+t+'.','Feedback: '+(y.note||''),'Improve your work and upload the PDF again.'],'Improve my work')}
+  if(kind==='reviews'){
+    if(now==='approved')to(code,'Your practical was approved','Practical approved',['Well done. Your work passed review.'],'See my progress');
+    if(now==='revise'){const r=(db.docs['reviews/'+code]||{})[p.slice(2).join('/')]||{};to(code,'Your practical needs a small change','Please revise your practical',[r.note?'Feedback: '+r.note:'Open the app to read the feedback, improve your work and send it again.'],'Improve my work')}}
+  if(kind==='jobs'||kind==='gigs'){const what=kind==='jobs'?'job post':'service',who=x.owner||x.uid;
+    if(now==='approved')to(who,'Your '+what+' is live','Approved: '+x.title,['Your '+what+' can now be seen on learnOVA.']);
+    if(now==='rejected')to(who,'Your '+what+' was not approved','Not approved: '+x.title,[...note,'You can edit it and send a new one.'])}
+  if(kind==='morders'){const t='Order: '+x.title+', '+fiat(x.price),ref='Reference: '+code;
+    if(now==='paid'){to(x.seller,'You have a new order','New order received',[t,ref,x.note?'Buyer note: '+x.note:'Open the app to see the details and deliver on time.']);to(x.buyer,'Order placed','Your order was placed',[t,ref,'We will email you when the seller delivers.'])}
+    if(now==='delivered')to(x.buyer,'Your order was delivered','Please check your order',[t,ref,'Accept it if you are happy, or raise a dispute in the app.'],'Check my order');
+    if(now==='completed')to(x.seller,'Order completed','You have been paid',[t,ref,'Your earnings are in your wallet.']);
+    if(now==='refunded'){to(x.buyer,'Order refunded','Your order was refunded',[t,ref]);to(x.seller,'Order refunded','An order was refunded',[t,ref])}
+    if(now==='disputed'){to(x.buyer,'Dispute received','We are reviewing your dispute',[t,ref]);to(x.seller,'An order is in dispute','Order under review',[t,ref,'Our team will look at it and decide.'])}}
+  return out;
+}
+const outbox=[];
+setInterval(()=>{
+  if(!RKEY)return;
+  const now=mailSnapshot();
+  if(!db.mailState){db.mailState=now;save();return} // first run: do not email about old records
+  let changed=false;
+  for(const key in now)if(db.mailState[key]!==now[key]){changed=true;try{outbox.push(...mailFor(key,now[key],db.mailState[key]))}catch(e){console.error('mail:',e.message)}db.mailState[key]=now[key]}
+  if(changed)save();
+},+process.env.MAIL_WATCH_MS||5000).unref();
+setInterval(()=>{const m=outbox.shift();if(m)mailUser(...m)},+process.env.MAIL_GAP_MS||700).unref(); // Resend allows only a couple a second
 function api(q,r,j){
   const u=q.url.split('?')[0];
   if(u==='/api/signup'||u==='/api/login'){
@@ -502,6 +581,7 @@ function api(q,r,j){
     }
     us.salt=crypto.randomBytes(16).toString('hex');us.hash=hash(String(j.password),us.salt);delete us.reset;
     for(const t in db.sessions)if(db.sessions[t]===uid)delete db.sessions[t];
+    mailUser(us.email,'Your learnOVA password was changed','Password changed',['Your password was just changed and all devices were signed out.','If you did not do this, use Forgot password now to take back your account, then contact support.'],'Sign in');
     save();return send(r,200,{ok:1});
   }
   if(u==='/api/rate')return send(r,200,{rate:cediRate()});
@@ -530,7 +610,7 @@ function api(q,r,j){
     if(u==='/api/tiers')return send(r,200,{std:stdOf(id)});
     const F=db.docs.feed=db.docs.feed||[],boss=!!ADMIN&&db.users[id].email===ADMIN;
     const W=db.docs.follows=db.docs.follows||{},mine=W[id]||[],followers=x=>Object.values(W).filter(l=>l.includes(x)).length;
-    const vn=x=>nm(x)+((db.users[x]||{}).vbadge?' ✓':'');
+    const vn=nm;
     const view=p=>({id:p.id,uid:p.uid,name:vn(p.uid),av:avOf(p.uid),text:p.text,at:p.at,files:p.files,me:p.uid===id,mine:boss||p.uid===id,following:mine.includes(p.uid),likes:(p.likes||[]).length,liked:(p.likes||[]).includes(id),comments:(p.comments||[]).map(c=>({id:c.id||(c.id=crypto.randomBytes(6).toString('hex')),parent:c.parent||'',name:vn(c.uid),text:c.text}))});
     /* stories: only the person who posted sees the like count; replies are private messages, never shown on the story */
     const storyView=p=>{const v=view(p);v.story=true;v.comments=[];if(!v.me)v.likes=null;return v};
@@ -607,12 +687,35 @@ function api(q,r,j){
   if(u.startsWith('/api/avatar/')){
     const old=(db.docs['avatar/'+id]||{}).v||'',dropOld=()=>{if(/^p:/.test(old))fileDrop(old.slice(2))};
     if(u==='/api/avatar/me')return send(r,200,{av:avOf(id)});
-    if(u==='/api/avatar/set'){const n=Math.floor(+j.preset);if(!(n>=0&&n<AVN))return send(r,400,{error:'Pick one of the avatars'});dropOld();db.docs['avatar/'+id]={v:'e:'+n};save();return send(r,200,{av:'e:'+n})}
-    if(u==='/api/avatar/clear'){dropOld();delete db.docs['avatar/'+id];save();return send(r,200,{av:''})}
+    if(u==='/api/avatar/set'){const n=Math.floor(+j.preset);if(!(n>=0&&n<AVN))return send(r,400,{error:'Pick one of the avatars'});dropOld();db.docs['avatar/'+id]={v:'e:'+n};save();return send(r,200,{av:avOf(id)})}
+    if(u==='/api/avatar/clear'){dropOld();delete db.docs['avatar/'+id];save();return send(r,200,{av:avOf(id)})}
     if(u==='/api/avatar/upload'){
       if(limited('av:'+id,6))return send(r,429,{error:'Too many tries. Wait a minute and try again.'});
       const f=takeFile(j.data,250000,['image/jpeg','image/png','image/webp']);if(typeof f==='string')return send(r,400,{error:f.replace('file','picture')});
-      const fid=newFile(id,'avatar',f.mime,f.buf);dropOld();db.docs['avatar/'+id]={v:'p:'+fid};save();return send(r,200,{av:'p:'+fid});
+      const fid=newFile(id,'avatar',f.mime,f.buf);dropOld();db.docs['avatar/'+id]={v:'p:'+fid};save();return send(r,200,{av:avOf(id)});
+    }
+    return send(r,404,{error:'Not found'});
+  }
+  if(u.startsWith('/api/final/')){
+    const c=Number(j.course),mine=finalsOf(id);
+    const view=x=>x?{status:x.status,note:x.note||'',name:x.name,at:x.at}:null;
+    if(u==='/api/final/status')return send(r,200,{list:Object.fromEntries(Object.entries(mine).map(([k,x])=>[k,view(x)])),exempt:exemptOf(id)});
+    const task=Number.isInteger(c)&&Object.hasOwn(FINALS,c)&&FINALS[c];
+    if(!task||!ownedOf(id).includes(c))return send(r,403,{error:'This task is for learners who own the course.'});
+    const finished=done(id).includes(c);
+    if(u==='/api/final/task')return send(r,200,{task,finished,sub:view(mine[c]),exempt:exemptOf(id).includes(c)});
+    if(u==='/api/final/submit'){
+      if(!finished)return send(r,400,{error:'Finish all 4 levels before you submit your final task.'});
+      if(mine[c]&&mine[c].status==='approved')return send(r,400,{error:'Your task is already approved.'});
+      if(j.own!==true)return send(r,400,{error:'Tick the box to confirm this is your own work.'});
+      if(limited('final:'+id,4))return send(r,429,{error:'Too many tries. Wait a minute and try again.'});
+      const f=takeFile(j.data,4000000,['application/pdf']);if(typeof f==='string')return send(r,400,{error:f.replace('file','PDF')+' Only PDF files up to 4 MB are allowed.'});
+      const name=(String(j.name||'task.pdf').replace(/\.pdf$/i,'').replace(/[^\w.\- ]+/g,'_').trim().slice(0,60)||'task')+'.pdf';
+      const all=db.docs['finals/'+id]=db.docs['finals/'+id]||{};
+      if(all[c])fileDrop(all[c].f);
+      all[c]={f:newFile(id,'final',f.mime,f.buf),name,size:f.buf.length,at:Date.now(),status:'pending',note:''};save();
+      notify('Final task to review',[['Learner',emailOf(id)],['Course',COURSE_T[c]||c]]);
+      return send(r,200,{sub:view(all[c])});
     }
     return send(r,404,{error:'Not found'});
   }
@@ -650,7 +753,7 @@ function api(q,r,j){
   }
   if(u==='/api/build/list'){
     const dn=buildDone(id),bs=buildsOf(id),st=stdOf(id);
-    return send(r,200,{ai:brain.enabled,list:Object.keys(PROJECTS).map(c=>{const p=PROJECTS[c],x=bs[c]||{};return {c:+c,course:COURSE_T[c]||'Course',cat:catOf(c),title:p.title,kind:p.kind,blurb:p.blurb,time:p.time,open:dn.includes(+c),std:st.includes(+c),pass:!!x.pass,started:!!(x.code||Object.keys(x.f||{}).length),score:x.rev?x.rev.score:null}})});
+    return send(r,200,{ai:brain.enabled,list:Object.keys(PROJECTS).filter(c=>!RETIRED.includes(+c)||ownedOf(id).includes(+c)).map(c=>{const p=PROJECTS[c],x=bs[c]||{};return {c:+c,course:COURSE_T[c]||'Course',cat:catOf(c),title:p.title,kind:p.kind,blurb:p.blurb,time:p.time,open:dn.includes(+c),std:st.includes(+c),pass:!!x.pass,started:!!(x.code||Object.keys(x.f||{}).length),score:x.rev?x.rev.score:null}})});
   }
   if(u==='/api/build/get'){
     const c=String(+j.course),p=PROJECTS[c];
@@ -1013,7 +1116,7 @@ function api(q,r,j){
   }
   if(u==='/api/buy'){
     const k='data/users/'+id+'/profile',pr=db.docs[k]=db.docs[k]||{},have=pr.owned||[];
-    const todo=[...new Set((Array.isArray(j.ids)?j.ids:[]).map(Number))].filter(n=>PRICES[n]&&(!have.includes(n)||stdOf(id).includes(n)));
+    const todo=[...new Set((Array.isArray(j.ids)?j.ids:[]).map(Number))].filter(n=>PRICES[n]&&!RETIRED.includes(n)&&(!have.includes(n)||stdOf(id).includes(n)));
     const asStd=(Array.isArray(j.std)?j.std:[]).map(Number),std=stdOf(id);
     if(todo.some(n=>have.includes(n)&&asStd.includes(n)))return send(r,400,{error:'You already own this course.'});
     const cost=n=>asStd.includes(n)?stdPrice(n):have.includes(n)?PRICES[n]-stdPrice(n):PRICES[n];
@@ -1031,6 +1134,7 @@ function api(q,r,j){
     let code=String(j.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.startsWith('LN')&&code.length===10)code=code.slice(2);
     const n=Number(j.id),c=code.length===8?db.docs['unlock/'+code]:null;
     if(!PRICES[n])return send(r,400,{error:'Choose a course first.'});
+    if(RETIRED.includes(n))return send(r,400,{error:'This course is no longer offered. Your code has not been used.'});
     if(!c||c.usedBy)return send(r,400,{error:c?'This code has already been used.':'That code is not valid. Check it and try again.'});
     if(c.course&&c.course!==n)return send(r,400,{error:'This code is for a different course.'});
     const k='data/users/'+id+'/profile',pr=db.docs[k]=db.docs[k]||{},have=(pr.owned||[]).map(Number),std=stdOf(id);
@@ -1362,6 +1466,24 @@ function api(q,r,j){
       a.sent=adminItems().map(x=>x.k);save();return send(r,200,{ok:1});
     }
     if(u==='/api/admin/bottest'){brain.diag().then(x=>send(r,200,x)).catch(e=>send(r,200,{ok:false,problem:String(e&&e.message||e).slice(0,200),steps:[]}));return}
+    if(u==='/api/admin/finals'){
+      const list=[];
+      for(const k in db.docs){if(!k.startsWith('finals/'))continue;const uid=k.slice(7);
+        for(const c in db.docs[k]){const x=db.docs[k][c];list.push({uid,course:+c,title:COURSE_T[c]||'Course',task:(FINALS[c]||{}).title||'',deliverable:(FINALS[c]||{}).deliverable||'',email:emailOf(uid),name:x.name,at:x.at,status:x.status,note:x.note||''})}}
+      return send(r,200,{list:list.sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at)});
+    }
+    if(u==='/api/admin/final/file'){
+      const x=finalsOf(String(j.uid))[Number(j.course)];if(!x)return send(r,404,{error:'File not found'});
+      fileLoad(x.f).then(b=>b?send(r,200,{data:b.toString('base64')}):send(r,404,{error:'File not found'}));return;
+    }
+    if(u==='/api/admin/final/review'){
+      const x=finalsOf(String(j.uid))[Number(j.course)],note=tx(j.note,500);
+      if(!x)return send(r,404,{error:'Submission not found'});
+      if(j.status!=='approved'&&j.status!=='revise')return send(r,400,{error:'Choose approve or request changes.'});
+      if(j.status==='revise'&&!note)return send(r,400,{error:'Write what the learner should improve.'});
+      if(Number(j.at)!==x.at)return send(r,409,{error:'The learner sent a newer file. Reload and check it first.'});
+      x.status=j.status;x.note=note;x.reviewedAt=Date.now();save();return send(r,200,{ok:1});
+    }
     if(u==='/api/admin/weekly'){
       const w=chWeek();
       if(Array.isArray(j.tasks)){const t=j.tasks.slice(0,2).map(x=>({id:Number(x&&x.id),q:tx(x&&x.q,600)}));
@@ -1375,7 +1497,7 @@ function api(q,r,j){
     }
     if(u==='/api/admin/weekly/win'){
       const d=db.docs['weekly/'+String(j.key)],n=d&&Number(Object.values(d.files)[0]?.id);
-      if(!d||!PRICES[n]||!Object.hasOwn(db.users,d.uid))return send(r,400,{error:'Entry not found.'});
+      if(!d||!PRICES[n]||RETIRED.includes(n)||!Object.hasOwn(db.users,d.uid))return send(r,400,{error:'Entry not found.'});
       if(weeklyAll().some(x=>x.week===d.week&&x.prize))return send(r,400,{error:'That week already has a winner.'});
       const k='data/users/'+d.uid+'/profile',pr=db.docs[k]=db.docs[k]||{},have=(pr.owned||[]).map(Number),std=stdOf(d.uid);
       if(have.includes(n)&&!std.includes(n))return send(r,400,{error:'The learner already owns that course. Choose another.'});
@@ -1410,7 +1532,7 @@ function api(q,r,j){
     }
     if(u==='/api/admin/unlock/make'){
       const course=Number(j.course)||0,count=Math.floor(Number(j.count)||1);
-      if(course&&!PRICES[course])return send(r,400,{error:'Choose a course'});
+      if(course&&(!PRICES[course]||RETIRED.includes(course)))return send(r,400,{error:'Choose a course'});
       if(count<1||count>50)return send(r,400,{error:'Make between 1 and 50 codes at a time'});
       const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',made=[];
       while(made.length<count){let x='';for(let i=0;i<8;i++)x+=A[crypto.randomInt(A.length)];if(db.docs['unlock/'+x])continue;
@@ -1554,7 +1676,7 @@ function api(q,r,j){
 
 const server=http.createServer((q,r)=>{
   if(q.url.startsWith('/api/')){
-    const lim=/^\/api\/(avatar\/upload|class\/(msg|post)|homepdf\/post|feed\/post|weekly\/submit|admin\/homepdf\/set)(\?|$)/.test(q.url)?7e6:1e6;
+    const lim=/^\/api\/(avatar\/upload|final\/submit|class\/(msg|post)|homepdf\/post|feed\/post|weekly\/submit|admin\/homepdf\/set)(\?|$)/.test(q.url)?7e6:1e6;
     let b='',big=false;q.on('data',d=>{if(big)return;b+=d;if(b.length>lim){big=true;send(r,413,{error:'Request too large'});q.destroy()}});
     q.on('end',()=>{if(big)return;let j={};try{j=JSON.parse(b||'{}')}catch(e){}if(!j||typeof j!=='object'||Array.isArray(j))j={};try{api(q,r,j)}catch(e){console.error(e);if(!r.headersSent)send(r,500,{error:'Server error'});else r.end()}});return;
   }
@@ -1581,4 +1703,4 @@ const server=http.createServer((q,r)=>{
     r.writeHead(200,h);r.end(d);
   });
 });
-initStore().then(()=>server.listen(PORT,process.env.HOST||(process.env.PORT&&process.env.NODE_ENV!=='test'?'0.0.0.0':'127.0.0.1'),()=>console.log('learnOVA running on port '+PORT))).catch(()=>process.exit(1));
+initStore().then(()=>{grandfather()}).then(()=>server.listen(PORT,process.env.HOST||(process.env.PORT&&process.env.NODE_ENV!=='test'?'0.0.0.0':'127.0.0.1'),()=>console.log('learnOVA running on port '+PORT))).catch(()=>process.exit(1));
