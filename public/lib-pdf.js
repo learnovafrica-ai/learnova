@@ -1,4 +1,4 @@
-/* learnOVA Library PDFs: turns every story and book into a small, well-set PDF with a designed cover.
+/* learnOVA E-books PDFs: turns every story and book into a small, well-set PDF with a designed cover.
    No images anywhere: the cover is drawn with vector shapes and type only. Uses LNPDF (pdf-lite.js) for text clean-up.
    LIBPDF.blob(item) -> Blob, LIBPDF.pal(cat) -> [bright, dark] */
 (function(){
@@ -61,7 +61,7 @@ function build(item){
   var by=ty-(L.length-1)*fs*1.1-34;
   var sub=cl(item.blurb||'');wrap(sub,12.5,'r',W-2*MX-20).slice(0,3).forEach(function(l,i){text(MX,by-i*17,l,12.5,'r',mix('#ffffff',c1,.12))});
   text(MX,64,cl((item.cat||'').toUpperCase()),9.5,'h','#ffffff',2.4);
-  text(MX,46,cl(isB&&item.author&&!/learnova/i.test(item.author)?'by '+item.author:'learnOVA Library'),10,'h',mix('#ffffff',c1,.35),.6);
+  text(MX,46,cl(isB&&item.author&&!/learnova/i.test(item.author)?'by '+item.author:'learnOVA E-books'),10,'h',mix('#ffffff',c1,.35),.6);
   if(isB&&item.author&&!/learnova/i.test(item.author))text(W-MX-tw('learnOVA',10,'h',.6),46,'learnOVA',10,'h',c0,.6);
 
   /* ---------- reading pages ---------- */
@@ -92,12 +92,13 @@ function build(item){
     pg=keep;y=keepY;
   }
   /* closing flourish */
-  need(90);y-=26;rect(W/2-24,y,48,2,c0);textC(W/2,y-24,'THE END',10,'h','#627692',3);textC(W/2,y-42,'learnOVA Library',10,'h','#97a5b9',.6);
+  need(90);y-=26;rect(W/2-24,y,48,2,c0);textC(W/2,y-24,'THE END',10,'h','#627692',3);textC(W/2,y-42,'learnOVA E-books',10,'h','#97a5b9',.6);
 
   /* ---------- assemble ---------- */
   var total=pages.length,out=[],offs=[],n=0,len=0;
   function obj(s){offs[++n]=len;var t=n+' 0 obj\n'+s+'\nendobj\n';out.push(t);len+=t.length}
   function raw(s){out.push(s);len+=s.length}
+  if(item.img)pages[0]=['q '+n2(W)+' 0 0 '+n2(H)+' 0 0 cm /Cv Do Q']; // designed cover picture
   raw('%PDF-1.4\n');
   var kids=[];for(var i=0;i<total;i++)kids.push((11+i*2)+' 0 R');
   obj('<< /Type /Catalog /Pages 2 0 R >>');
@@ -118,8 +119,10 @@ function build(item){
       c.push(rgb('#ececec')+' rg '+n2(MX)+' 46 '+n2(W-2*MX)+' .7 re f')}
     var body=c.join('\n');
     obj('<< /Length '+body.length+' >>\nstream\n'+body+'\nendstream');
-    obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+n2(W)+' '+n2(H)+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> /ExtGState << /G1 6 0 R /G2 7 0 R /G3 8 0 R /G4 8 0 R >> >> /Contents '+(10+p*2)+' 0 R >>');
+    obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+n2(W)+' '+n2(H)+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> /ExtGState << /G1 6 0 R /G2 7 0 R /G3 8 0 R /G4 8 0 R >>'+(p===0&&item.img?' /XObject << /Cv '+(10+total*2)+' 0 R >>':'')+' >> /Contents '+(10+p*2)+' 0 R >>');
   }
+  if(item.img){var bin='';for(var b=0;b<item.img.length;b+=8192)bin+=String.fromCharCode.apply(null,item.img.subarray(b,b+8192));
+    obj('<< /Type /XObject /Subtype /Image /Width 600 /Height 850 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bin.length+' >>\nstream\n'+bin+'\nendstream')}
   var xr=len,x='xref\n0 '+(n+1)+'\n0000000000 65535 f \n';
   for(var k2=1;k2<=n;k2++)x+=('0000000000'+offs[k2]).slice(-10)+' 00000 n \n';
   raw(x+'trailer\n<< /Size '+(n+1)+' /Root 1 0 R /Info 9 0 R >>\nstartxref\n'+xr+'\n%%EOF');

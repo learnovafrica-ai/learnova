@@ -41,7 +41,7 @@
   prof.className = 'dr-me'; top.insertBefore(prof, top.firstChild);
   function paintMe() {
     var name = (typeof CN === 'string' && CN.trim()) || 'Your name';
-    prof.innerHTML = (window.avh ? avh(window.MYAV, name, { size: 48 }) : '') + '<span><b>' + esc2(name) + '</b><small>View profile</small></span>';
+    prof.innerHTML = (window.avh ? avh(window.MYAV + (window.MYV ? '|v' : ''), name, { size: 48 }) : '') + '<span><b>' + esc2(name) + '</b><small>View profile</small></span>';
   }
   menu.classList.add('drawer');
   menu.setAttribute('aria-label', 'Menu');

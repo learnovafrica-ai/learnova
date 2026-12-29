@@ -1,4 +1,4 @@
-/* learnOVA Library: every story and short book is a PDF with a designed cover (made on the device by lib-pdf.js, no images).
+/* learnOVA E-books: every story and short book is a PDF with a designed cover (made on the device by lib-pdf.js, no images).
    You swipe left and right to turn pages, so up and down keeps scrolling the app. Your page is saved on this device in localStorage 'ln_lib'. */
 (function(){
 var LIB=window.LIB;if(!LIB)return;
@@ -22,6 +22,7 @@ css.textContent='#liblist .lbcard{display:flex;gap:14px;align-items:stretch;widt
 '#liblist .lbcov:after{content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;background:var(--c0);opacity:.35;box-shadow:0 0 0 14px #ffffff12,0 0 0 30px #ffffff0d}'+
 '#liblist .lbcov b{position:relative;z-index:1;font-size:15px;line-height:1.08;font-weight:700;overflow-wrap:anywhere}#liblist .lbcov i{position:relative;z-index:1;font:800 7px/1 system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;opacity:.85;margin-bottom:5px;font-style:normal}'+
 '#liblist .lbcov u{position:relative;z-index:1;display:block;width:22px;height:2.5px;background:var(--c0);margin-bottom:6px}'+
+'#liblist .lbcov.art{padding:0;width:112px;aspect-ratio:600/850;align-self:flex-start;background:#172948}#liblist .lbcov.art:before,#liblist .lbcov.art:after{display:none}#liblist .lbcov img{display:block;width:100%;height:100%;object-fit:cover}'+
 '#liblist .lbinfo{flex:1;min-width:0;display:block}'+
 /* reader: pages sit side by side and snap, swipe left and right */
 '#liblist .lbv{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;background:var(--c3);border-radius:18px;padding:12px;margin:10px 0;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;min-height:300px;position:relative;-webkit-overflow-scrolling:touch}'+
@@ -37,6 +38,7 @@ var anchor=$('clist');if(anchor&&anchor.parentNode)anchor.parentNode.insertBefor
 
 function pdfOf(i){return CACHE[i.id]||(CACHE[i.id]=window.LIBPDF.build(i))}
 function coverHtml(i){var p=window.LIBPDF.pal(i.cat);
+  if(!i.adm)return '<span class="lbcov art" aria-hidden="true"><img src="img/covers/'+i.id+'.jpg" alt="" loading="lazy" width="600" height="850"></span>';
   return '<span class="lbcov" aria-hidden="true" style="--c0:'+p[0]+';background:linear-gradient(165deg,'+p[1]+','+p[1]+' 55%,#000)"><i>'+(i.kind==='book'?'Book':'Story')+'</i><u></u><b>'+esc(i.t)+'</b></span>'}
 function total(i){var b=CACHE[i.id];return b?b.pages:0}
 function pct(i){var p=S.p[i.id]||{};if(p.done)return 100;return p.n?Math.round(((p.pg||1)/p.n)*100):0}
@@ -77,9 +79,12 @@ function speechText(i){
   (i.chapters||[]).forEach(function(c){out.push('\u0001'+c.t+'.','');(c.body||[]).forEach(add)});
   return out.join('\n')}
 function read(id){
-  var i=item(id);if(!i)return;stopRead();killView();S.open=i;
+  var i=item(id);if(!i)return;
+  if(!i.adm&&i.img===undefined){ // fetch the cover once so it can be page 1 of the PDF
+    fetch('img/covers/'+i.id+'.jpg').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){i.img=new Uint8Array(b)}).catch(function(){i.img=null}).then(function(){read(id)});return}
+  stopRead();killView();S.open=i;
   var res=pdfOf(i),p=S.p[i.id]||(S.p[i.id]={});p.n=res.pages;
-  view.innerHTML='<button class="chip" data-lback="1">Back to Library</button><h1 style="margin:12px 0 4px">'+esc(i.t)+'</h1><p class="mute" style="margin:0 0 6px">'+(i.kind==='book'?esc(i.author||'learnOVA')+' · ':'')+esc(i.cat)+(i.adm?'':' · '+res.pages+' pages')+'</p>'+
+  view.innerHTML='<button class="chip" data-lback="1">Back to E-books</button><h1 style="margin:12px 0 4px">'+esc(i.t)+'</h1><p class="mute" style="margin:0 0 6px">'+(i.kind==='book'?esc(i.author||'learnOVA')+' · ':'')+esc(i.cat)+(i.adm?'':' · '+res.pages+' pages')+'</p>'+
     '<div class="lbhint"><span class="mute" id="lbpn">Page 1 of '+res.pages+'</span><span class="mute">Swipe left or right</span></div><div class="lbv" id="lbv" tabindex="0" role="document" aria-label="'+esc(i.t)+'"><div class="lbst"><div>Opening PDF...</div></div></div>'+
     '<div class="lbbar"><button class="chip" data-ldl="1">Save PDF</button><button class="chip" data-lbk="1">Back to cover</button></div>';
   window.scrollTo(0,0);
@@ -110,7 +115,7 @@ view.addEventListener('click',function(e){
 
 /* Library is the third tab in Courses: Courses | Free courses | Library */
 var tabs=$('ctabs');
-if(tabs&&!tabs.querySelector('[data-ct="lib"]')){var tb=document.createElement('button');tb.setAttribute('role','tab');tb.setAttribute('data-ct','lib');tb.setAttribute('aria-selected','false');tb.textContent='Library';tabs.appendChild(tb);
+if(tabs&&!tabs.querySelector('[data-ct="lib"]')){var tb=document.createElement('button');tb.setAttribute('role','tab');tb.setAttribute('data-ct','lib');tb.setAttribute('aria-selected','false');tb.textContent='E-books';tabs.appendChild(tb);
   var pt=tabs.querySelector('[data-ct="paid"]');if(pt)pt.textContent='Courses'}
 var _dc=window.drawCourses;
 function hideIds(on){['chips','csearch','catalog-tools','clist'].forEach(function(id){var e=$(id);if(e)e.style.display=on?'none':''})}

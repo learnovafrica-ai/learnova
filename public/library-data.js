@@ -1,4 +1,4 @@
-/* learnOVA Library: original stories and short books. Add more by pushing to LIB.items.
+/* learnOVA E-books: original stories and short books. Add more by pushing to LIB.items.
    kind: 'story' | 'book'. A story has body:[paragraphs]. A book has chapters:[{t,body:[paragraphs]}]. */
 window.LIB={items:[
 {id:'s1',kind:'story',cat:'Folktale',t:'The Girl Who Counted Rain',mins:4,
@@ -86,7 +86,7 @@ window.LIB={items:[
  'On the drive home Nia\'s father asked how she felt. "Tired," she said. "But proud. I did not wait to be rescued. I made a plan, stayed on the lit road and asked for help from the right people."',
  'He smiled. "That is how you survive anything. Stay calm, make the next small decision and ask for help when it is safe."']}
 ,
-{id:'b1',kind:'book',cat:'Money',t:'Your First Budget',author:'learnOVA Library',mins:12,
+{id:'b1',kind:'book',cat:'Money',t:'Your First Budget',author:'learnOVA E-books',mins:12,
  blurb:'A short, practical guide to making money last, in four chapters.',
  chapters:[
  {t:'1. Why a Budget Is Freedom',body:[
@@ -110,7 +110,7 @@ window.LIB={items:[
  'When extra income arrives, resist raising your spending right away. Decide in advance how it will be split: part to savings, part to your goals, and a small part to enjoy.',
  'Review your budget every month and adjust it. Life changes, and a good budget changes with it. You now have everything you need to begin: write it down, save first and keep learning.']}
  ]},
-{id:'b2',kind:'book',cat:'Learning',t:'How to Learn Anything',author:'learnOVA Library',mins:12,
+{id:'b2',kind:'book',cat:'Learning',t:'How to Learn Anything',author:'learnOVA E-books',mins:12,
  blurb:'Four chapters of study habits that actually work.',
  chapters:[
  {t:'1. Start Smaller Than You Think',body:[
@@ -130,7 +130,7 @@ window.LIB={items:[
  'Practise in the real world as soon as you can. If you are learning design, make a poster. If you are learning a language, send a message to someone. Real tasks show you what you truly understand.',
  'Finally, teach what you know. Explaining to a friend, a sibling or a classmate forces clarity and reveals gaps. When you can teach it, you own it.']}
  ]},
-{id:'b3',kind:'book',cat:'Fiction',t:'The Clockmaker\'s Apprentice',author:'learnOVA Library',mins:15,
+{id:'b3',kind:'book',cat:'Fiction',t:'The Clockmaker\'s Apprentice',author:'learnOVA E-books',mins:15,
  blurb:'A short story-novella in four chapters about patience, craft and one stubborn clock.',
  chapters:[
  {t:'Chapter 1: The Broken Tower Clock',body:[

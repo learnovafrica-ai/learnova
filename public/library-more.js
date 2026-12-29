@@ -1,4 +1,4 @@
-/* learnOVA Library: extra scenes for the stories and extra chapters for the books. Loads after library-data.js.
+/* learnOVA E-books: extra scenes for the stories and extra chapters for the books. Loads after library-data.js.
    X[id] = [[paragraphIndexToInsertBefore, text], ...]  (stories and book chapters)
    NEWCH[id] = a new final chapter for a book */
 (function(){

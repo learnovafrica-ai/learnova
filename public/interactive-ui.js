@@ -50,14 +50,14 @@ drawCourses=function(){
  document.querySelectorAll('[data-layout]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.layout===view)});
  $('clist').classList.toggle('catalog-list',view==='list');
  if(free){$('clist').innerHTML=freeCards();$('catalog-count').textContent=FREE.length+' free courses · Start learning today';return}
- var list=courses.filter(function(c){return (mode!=='owned'||has(c.id))&&(cat==='All'||c.c===cat)&&(!qs||c.t.toLowerCase().includes(qs))});
+ var list=courses.filter(function(c){return (mode==='owned'?has(c.id):GONE.indexOf(c.id)<0)&&(cat==='All'||c.c===cat)&&(!qs||c.t.toLowerCase().includes(qs))});
  // The saved ownership array is chronological: its newest entry always ranks first.
  list.sort(function(a,b){var ao=owned.indexOf(a.id),bo=owned.indexOf(b.id);if(ao>-1||bo>-1)return (bo>-1?bo+1:0)-(ao>-1?ao+1:0);var ac=cart.indexOf(a.id+':0'),bc=cart.indexOf(b.id+':0');return (bc>-1?bc+1:0)-(ac>-1?ac+1:0)});
  $('catalog-count').textContent=list.length+' course'+(list.length===1?'':'s')+' · '+(mode==='owned'?'Your learning library':'Purchased courses always appear first');
  $('clist').innerHTML=list.length?list.map(courseCard).join(''):'<div class="catalog-empty"><span aria-hidden="true">⌕</span><h2>'+(mode==='owned'&&!owned.length?'Your next chapter starts here':'No matching courses')+'</h2><p>'+(mode==='owned'&&!owned.length?'Explore the catalog and choose a skill to build.':'Try a different search or clear your filters.')+'</p><button class="btn" data-reset-catalog="1">Explore all courses</button></div>';
 };
 drawCart=function(){
- cart=cart.filter(function(k){return !has(+k.split(':')[0])&&courses.some(function(c){return c.id===+k.split(':')[0]})});cartBadge();
+ cart=cart.filter(function(k){return !has(+k.split(':')[0])&&GONE.indexOf(+k.split(':')[0])<0&&courses.some(function(c){return c.id===+k.split(':')[0]})});cartBadge();
  var sum=cart.reduce(function(s,k){return s+item(k).p},0),discount=PR&&PR.used&&!owned.length?Math.round(sum*15)/100:0,total=Math.round((sum-discount)*100)/100,balance=walletBalance();
  $('cart').innerHTML=cart.length?'<div class="cart-heading"><h2>Your learning picks</h2><span>'+cart.length+' course'+(cart.length>1?'s':'')+'</span></div>'+cart.slice().reverse().map(function(k){var it=item(k),c=it.c;return '<article class="cart-course"><div class="cart-art">'+cover(c,'')+'</div><div class="cart-course-copy">'+tag(c.c)+'<h3>'+E(c.t)+'</h3><p>All 4 levels · '+E(String(c.m||'').replace(/\s*·\s*4 levels$/,''))+'</p><div class="cart-course-actions"><b>'+money(it.p)+'</b><button data-cart-preview="'+c.id+'">View course ↗</button><button data-cart-remove="'+E(k)+'" aria-label="Remove '+E(c.t)+' from cart"'+(pending?' disabled':'')+'>Remove</button></div><div class="cart-code"><input type="text" data-code-for="'+c.id+'" maxlength="14" placeholder="Unlock code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Unlock code for '+E(c.t)+'"><button data-redeem="'+c.id+'">Unlock</button></div></div></article>'}).join(''):'<div class="cart-empty"><div aria-hidden="true">✦</div><h2>A new skill is waiting.</h2><p>Your cart is empty. Find a course you love and take the next step.</p><button class="btn" data-go="courses">Explore courses →</button></div>';
  $('cart-breakdown').innerHTML='<div><span>Subtotal ('+cart.length+')</span><b>'+money(sum)+'</b></div>'+(discount?'<div class="discount"><span>Referral saving · 15%</span><b>−'+money(discount)+'</b></div>':'')+'<div><span>Wallet balance</span><b>'+money(balance)+'</b></div>';
@@ -71,13 +71,13 @@ function success(ids){lastBought=ids;reset();var titles=ids.map(function(id){ret
 buyReal=function(){
  if(pending)return;var ids=cartIds().filter(function(id){return !has(id)});if(!ids.length){toast('Add a course first');return}
  pending=true;drawCart();drawCourses();
- wapi('/api/buy',{ids:ids,std:stdIds()}).then(function(r){window.STD=r.std;owned=r.owned;EARN=r.balance;showBal();cart=cart.filter(function(k){return !has(+k.split(':')[0])});pending=false;drawCart();drawHome();success(ids)}).catch(function(e){pending=false;drawCart();drawCourses();toast(e.message||'Purchase failed. Please try again.')});
+ wapi('/api/buy',{ids:ids,std:stdIds()}).then(function(r){window.STD=r.std;owned=live(r.owned);EARN=r.balance;showBal();cart=cart.filter(function(k){return !has(+k.split(':')[0])});pending=false;drawCart();drawHome();success(ids)}).catch(function(e){pending=false;drawCart();drawCourses();toast(e.message||'Purchase failed. Please try again.')});
 };
 function redeem(id,btn){
  var input=btn.parentNode.querySelector('input'),code=input.value.trim();if(!code){toast('Type your code first');input.focus();return}
  if(pending)return;if(!window.LNAPI){toast('Sign in to use a code');return}
  btn.disabled=true;
- wapi('/api/redeem',{id:id,code:code}).then(function(r){window.STD=r.std;owned=r.owned;cart=cart.filter(function(k){return +k.split(':')[0]!==id});drawCart();drawHome();success([id]);toast('Code accepted. Your course is open.')}).catch(function(e){btn.disabled=false;toast(e.message)});
+ wapi('/api/redeem',{id:id,code:code}).then(function(r){window.STD=r.std;owned=live(r.owned);cart=cart.filter(function(k){return +k.split(':')[0]!==id});drawCart();drawHome();success([id]);toast('Code accepted. Your course is open.')}).catch(function(e){btn.disabled=false;toast(e.message)});
 }
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.codeFor)e.target.parentNode.querySelector('button').click()});
 var originalCheckout=$('checkout').onclick;$('checkout').onclick=function(){if(pending)return;if(window.LNAPI){buyReal();return}var before=owned.slice();originalCheckout();var ids=owned.filter(function(id){return before.indexOf(id)<0});if(ids.length)success(ids)};

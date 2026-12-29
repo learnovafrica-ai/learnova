@@ -99,15 +99,14 @@
   function listen() {
     if (!open || listening) return;
     if (window.ovaShowBusy && window.ovaShowBusy()) { clearTimeout(pollT); pollT = setTimeout(listenSoon, 800); return; }   // do not hear the bot's own show
-    if (!SRx) { showTyping(true); status('Voice input is not supported here. Type instead.'); return; }
+    if (!SRx) { status('This browser cannot hear you. Open learnOVA in Chrome, or tap the keyboard.'); return; }
     stopListen();
     var r = new SRx(), got = false; rec = r; r.lang = 'en-US'; r.interimResults = false;
     r.onresult = function (e) { got = true; submit(e.results[0][0].transcript); };
     r.onerror = function (e) {
       var err = e && e.error;
-      if (err === 'not-allowed' || err === 'service-not-allowed') { status('Mic is blocked. Allow it, or type instead.'); showTyping(true); }
-      else if (err === 'no-speech' || err === 'aborted') status('Tap the mic to talk');
-      else status('Could not hear you. Tap the mic.');
+      if (err === 'no-speech' || err === 'aborted') status('Tap the mic to talk');
+      else status(window.micWhy ? micWhy(err) : 'Could not hear you. Tap the mic.');   // stay on voice: no keyboard unless asked
     };
     r.onend = function () { if (rec === r) { rec = null; listening = false; micB.classList.remove('on'); if (!got && st.textContent === 'Listening...') status('Tap the mic to talk'); } };
     try { r.start(); listening = true; micB.classList.add('on'); status('Listening...'); } catch (x) { rec = null; status('Tap the mic to talk'); }
@@ -153,7 +152,7 @@
   }
   /* for other scripts: talk in the small card beside the bot instead of the full-screen chat */
   window.ovaOpenMini = function (quiet) { if (!open) openMini(quiet); return open; };
-  window.ovaFocusMini = function () { if (open) showTyping(true); return open; };
+  window.ovaFocusMini = function () { if (open) listenSoon(); return open; };   // wait for a spoken answer, not the keyboard
   function closeMini() {
     if (!open) return;
     open = false; chatOpen = false; stopTrack();

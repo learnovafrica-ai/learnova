@@ -65,7 +65,7 @@
         ['Continue', proceed]
       ]);
       if (window.ovaFocusMini && window.ovaFocusMini()) return;
-      var inp = $('cin') || document.querySelector('#chat input, #chat textarea'); if (inp && inp.focus) try { inp.focus(); } catch (e) { }
+      var mic = $('cmic'); if (mic && mic.focus) try { mic.focus({ preventScroll: true }); } catch (e) { }
     }, 350);
   }
 
@@ -85,7 +85,7 @@
         if (l && /^Test passed/.test(l.textContent) && typeof cur !== 'undefined' && cur && cur.ok) {
           var c = (typeof courses !== 'undefined' ? courses : []).filter(function (x) { return x.id === cur.id; })[0], title = c ? c.t : 'the course';
           var tag = cur.id + ':' + cur.lv;
-          if (cur.lv >= 3) checkIn('course', title, { tag: tag, go: 'View my certificate' });
+          if (cur.lv >= 3) checkIn('course', title, { tag: tag, go: 'Do my final task' });
           else checkIn('level', (typeof LV !== 'undefined' ? LV[cur.lv] : 'this level') + ' in ' + title, { tag: tag, go: 'Start next level' });
         }
       } finally { busy = false; }

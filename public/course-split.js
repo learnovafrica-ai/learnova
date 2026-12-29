@@ -152,34 +152,6 @@ SPLIT.qs["5"]=[
 ["Leverage...|Magnifies gains and losses|Removes risk|Guarantees profit","Position size should be set...|From your planned loss|From your mood|Randomly"],
 ["Be wary of...|Guaranteed returns|Written risk limits|Licensed brokers","A drawdown is...|A fall from a peak|A new account|A type of chart"]
 ];
-SPLIT.more["17"]=[
-["The blockchain ledger: a blockchain is a shared record of transactions kept by many computers. Each new block links to the one before, so past records are very hard to change without everyone noticing.",
-"How a transaction works: you sign a transfer with your private key, the network checks it, and miners or validators add it to a block. Once confirmed, it usually cannot be reversed, so check addresses carefully.",
-"Mining and staking: some networks reward computers that solve puzzles, called mining, and others reward people who lock coins to help check transactions, called staking. Both aim to keep the ledger honest.",
-"Stablecoins: a stablecoin aims to hold a steady value, such as one dollar. Some are backed by reserves and some by code, and they can still fail, so learn how a particular one is supported.",
-"Buying safely with local payments: peer to peer markets let you buy from other people using bank or mobile money. Use platforms with escrow, follow their rules and never release coins before payment is confirmed."],
-["Coins and tokens: a coin runs on its own blockchain, while a token is built on another chain. Knowing the difference helps you understand what a project owns and what it relies on.",
-"Supply and market cap: market cap is price times circulating supply. A cheap price does not mean a cheap project, so compare total supply and how many coins are released over time.",
-"Fees and speed: every transaction pays a fee that changes with demand. Busy networks can be slow and costly, so check the fee before you send, and some networks are cheaper for small payments.",
-"DeFi basics: decentralised finance uses code instead of banks for lending, trading and saving. Yields can be high because risks are high, including bugs, hacks and sudden losses.",
-"NFTs and hype: an NFT is a record that points to a digital item. Prices can collapse quickly, copies of artwork are common, and a record does not always give legal ownership. Treat it as risky."],
-["Wallet drainers: fake sites and links ask you to connect a wallet and approve a transaction that empties it. Check the web address, bookmark real sites and never sign something you do not understand.",
-"Rug pulls and pump schemes: in a rug pull the founders take investors' money and vanish, and in a pump and dump a group hypes a coin to sell at the top. Anonymous teams and promised returns are warning signs.",
-"Hardware wallets and backups: a hardware wallet keeps keys offline. Write your recovery phrase on paper, store copies safely in separate places and never type it into a website or share it.",
-"Fake support and social tricks: real support never asks for your recovery phrase or a remote access to your device. Scammers pose as helpers in chats and direct messages, so ignore unexpected offers.",
-"Smart contract risk: a smart contract is code that holds money, and bugs can be exploited. Prefer projects that have been audited, have been running a long time and have a record of fixing problems."],
-["Sizing your crypto: because prices can swing sharply, only use money you can afford to lose and keep each position small. A rule such as a small percentage of savings protects you from one bad outcome.",
-"Dollar cost averaging: buying a fixed amount at regular times spreads your entry across price ups and downs. It reduces the stress of timing, but it does not guarantee profit.",
-"Rules in your country: laws on crypto differ widely, from banned to regulated. Learn the rules where you live, use licensed services where required and keep records for taxes.",
-"Reading a whitepaper: ask what problem the project solves, who runs it, how coins are shared and released, and how it earns. Vague promises, copied text and no working product are red flags.",
-"A safe long term routine: use strong passwords, two step login, a separate email for exchanges, regular software updates and a yearly check of your holdings and plan."]
-];
-SPLIT.qs["17"]=[
-["A blockchain is...|A shared record of transactions|A bank branch|A password","Crypto transfers are usually...|Hard to reverse|Easy to undo|Always free"],
-["Market cap equals...|Price times circulating supply|Fees times coins|Age of project","A token is...|Built on another blockchain|Always a bank note|A password"],
-["Real support will never ask for...|Your recovery phrase|A ticket number|Your name","A hardware wallet keeps keys...|Offline|On social media|In email"],
-["Dollar cost averaging means...|Buying a fixed amount regularly|Buying all at once|Never buying","A whitepaper check asks...|What problem is solved|What colour is the logo|Who has most followers"]
-];
 SPLIT.more["6"]=[
 ["How AI learns: AI models learn patterns from very large collections of text, images or sound. They do not understand like people do, so they can repeat mistakes or gaps found in their training material.",
 "Chat assistants: tools such as ChatGPT, Gemini, Claude and Copilot answer questions, explain ideas and help write. Try the free version of one assistant first and learn what it does well before adding others.",
@@ -276,38 +248,6 @@ SPLIT.qs["12"]=[
 ["Social engineering targets...|People through trust or fear|Only servers|Only printers","Least privilege means...|Only the access needed|Access for everyone|No passwords"],
 ["Early incident reporting...|Limits damage|Is unnecessary|Should be punished","Awareness training works best when...|Short and regular|Once a decade|Secret"]
 ];
-SPLIT.more["10"]=[
-["Types of hazards: physical hazards such as noise or machinery, chemical, biological, ergonomic and psychosocial hazards such as stress. Naming the type helps you pick the right control.",
-"Slips, trips and falls: wet floors, cables, clutter and poor lighting cause many injuries. Clean spills at once, keep walkways clear, use warning signs and wear suitable footwear.",
-"Safety signs and colours: red signs prohibit or show fire equipment, yellow warn, blue instruct and green show exits or first aid. Learn the signs used in your workplace and never block them.",
-"Reporting hazards: tell a supervisor about a hazard straight away, in writing if needed, and note where it is. A simple, no blame reporting system catches problems before anyone is hurt.",
-"Good housekeeping: tidy, organised workplaces have fewer fires, falls and lost tools. Give every item a place, remove waste regularly and keep exits and equipment clear.",
-"Worker rights: workers generally have the right to a safe workplace, information and training, and to raise concerns without punishment. Learn the rules and who to contact where you work."],
-["Electrical safety: check cables and plugs for damage, avoid overloaded sockets, keep electricity away from water and let only trained people repair equipment. Know where the main switch is.",
-"Working at height: falls from ladders and roofs cause serious injuries. Avoid height work if possible, use the right equipment, check it before use and keep three points of contact on a ladder.",
-"Tools and machinery: use equipment only after training, keep guards in place, wear the right protection and switch off and isolate machines before cleaning or repair. Never rush or bypass safety devices.",
-"Hazardous substances: labels and safety data sheets explain dangers, safe storage, first aid and spill action. Read them, keep containers closed and labelled and never mix chemicals unless instructed.",
-"Noise and vibration: loud noise and shaking tools can slowly damage hearing and circulation. Reduce them at source, limit exposure time and use hearing protection where needed.",
-"Workplace first aid: know where first aid kits and trained first aiders are, how to call emergency help and what to do for bleeding and burns. Only give help you are trained to give."],
-["Permit to work and lockout: for risky jobs a permit records the task, the hazards and the precautions. Lockout means switching off and locking energy sources so machines cannot start by accident.",
-"Confined spaces: tanks, pits and tunnels can lack oxygen or hold toxic gas. Do not enter without training, gas tests, a rescue plan and a watcher outside, and never go in to rescue alone.",
-"Driving at work: road crashes are a major cause of work deaths. Plan trips, take rest breaks, never use a phone while driving, check vehicles and secure loads properly.",
-"Contractors and visitors: people who do not know your site need an induction, rules, escorts and clear emergency information. Check that contractors have their own safe methods and training.",
-"Stress, fatigue and wellbeing: long hours, pressure and lack of sleep raise accident risk and harm health. Fair workloads, breaks and a supportive culture are safety measures too.",
-"Emergency drills: practise evacuation regularly so people know the alarm, the route and the meeting point. After each drill, discuss what went well and fix what did not."],
-["Audits and legal checks: regular audits compare practice with the law and your own procedures. Record findings, assign owners and deadlines, and check that the actions were completed.",
-"Training programmes: plan induction, job specific and refresher training, and keep records of who learned what. Check understanding by watching the work, not only by signing attendance.",
-"Near miss reporting: a near miss is an event that could have caused harm. Treating each one as a free lesson helps you fix causes before an injury happens.",
-"Safe behaviour: observe work, give kind and specific feedback and discuss why shortcuts happen. Combine this with good equipment and procedures, because behaviour alone cannot fix poor systems.",
-"Managing change: new equipment, people or methods can create new hazards. Assess the risks before the change, train affected staff and review afterwards.",
-"Continuous improvement: the Plan, Do, Check, Act cycle means set an aim, act, measure results and adjust. Small regular improvements build a safer workplace over time."]
-];
-SPLIT.qs["10"]=[
-["Red safety signs usually...|Prohibit or show fire equipment|Show exits|Show first aid","A spotted hazard should be...|Reported at once|Ignored|Hidden"],
-["Before cleaning a machine you should...|Switch off and isolate it|Run it faster|Remove guards","Safety data sheets explain...|Hazards and safe handling|Salaries|Parking"],
-["Lockout means...|Locking energy sources off|Locking the exit|Locking the office","A confined space rescue should never be...|Attempted alone|Planned|Practised"],
-["A near miss is...|An event that could have caused harm|A finished audit|A new tool","Plan Do Check Act is...|A cycle of improvement|A first aid kit|A sign"]
-];
 SPLIT.more["14"]=[
 ["Templates and customising: a template is a ready layout you adapt with your own words, photos and colours. Change enough that it feels like yours, and keep the structure that already works.",
 "Guides and spacing: use rulers, guides and the position tool so elements line up. Equal margins and consistent gaps make a design look tidy even when it is simple.",
@@ -392,35 +332,30 @@ SPLIT.qs["15"]=[
 ["Ads are worth it when...|Each sale earns more than it costs|They get likes|They are cheap","Stock records help you...|Reorder in time|Avoid customers|Skip taxes"],
 ["Cash flow is...|Money moving in and out|Total profit on paper|Your logo","Important supplier deals should be...|In writing|Verbal only|Secret"]
 ];
-SPLIT.more["9"]=[
-["Network marketing and pyramid schemes: a legal plan earns mainly from selling real products to real customers. A pyramid scheme earns mainly from recruiting and fees, and nearly everyone loses money.",
-"Test the product first: before selling, use the product, compare its price with similar items and ask if you would buy it without any income opportunity. A product people want is the foundation.",
-"Starter kits and stock: be careful of large upfront purchases and pressure to keep buying stock. Ask about buy back and refund terms and never spend money you cannot afford to lose.",
-"Realistic income: most people in direct selling earn little, and many make a loss after costs. Ask for the company's income disclosure and calculate your own costs and time.",
-"Checking a company: look at how long it has operated, its leaders, its product reviews, complaints and regulator warnings. Be wary of companies that stress joining over selling.",
-"A first 30 day plan: set a small sales goal, list who may truly need the product, learn the facts and write down your costs and time. A plan keeps you honest about results."],
-["Asking good questions: begin by asking about people's needs and listening to the answers. Recommend a product only if it actually fits, and be comfortable saying it does not.",
-"Handling objections: when someone says it is too expensive or not for me, listen, answer with facts and respect their decision. Never use pressure or guilt.",
-"Building a customer list: keep names, contact details permitted by the customer, what they bought and when to follow up. A tidy list helps you serve people better and reorder reminders.",
-"Telling your story honestly: share why you use the product and what it did for you, without exaggeration. Authentic, modest stories earn more trust than big promises.",
-"Respecting boundaries: friends and family are not a captive audience. Ask permission before pitching, accept a no with kindness and protect your relationships.",
-"Time management: part time sellers should schedule fixed hours, track time spent and compare it with earnings. A simple weekly rhythm prevents the business from taking over your life."],
-["Helpful content: share tips, tutorials and real customer questions instead of constant sales posts. People follow useful accounts and remember who helped them.",
-"Small demos and events: show the product in a short live session or a small gathering, explain honestly what it can and cannot do and leave time for questions.",
-"Messaging etiquette: do not add people to groups or send mass messages without permission. Keep conversations polite, short and easy to leave.",
-"Customer service: respond quickly, explain delivery and returns clearly and fix mistakes. Good service creates repeat buyers, which is the strongest part of any direct selling business.",
-"Careful claims: never promise cures, guaranteed income or lifestyle results. Use only the claims your company and the law allow, and avoid before and after promises you cannot prove.",
-"Tracking leads and sales: record who you contacted, what happened and when to follow up, along with orders and costs. Numbers show whether your effort is working."],
-["Ethical recruiting: invite people who may genuinely benefit, share honest facts including costs and income data, and give time to decide. Never pressure someone to join.",
-"Coaching your team: set a few simple actions, celebrate small progress and listen to challenges. Lead by showing a realistic example rather than by hype.",
-"Team goals and rhythm: agree on a weekly check in, a few shared targets and a simple training routine. Clear expectations help people see progress and avoid disappointment.",
-"Handling setbacks: some people will quit and some months will be slow. Review what you can control, learn from results and avoid blaming or chasing people.",
-"Following the rules: company policies and local laws cover claims, refunds, taxes and data. Read them regularly, follow them in all messages and report problems early.",
-"Deciding whether to continue: every few months compare income, expenses, hours and stress. If you are not making a real profit, it is wise to change your approach or stop."]
-];
-SPLIT.qs["9"]=[
-["A legal plan earns mainly from...|Selling real products|Recruiting fees|Secret deals","Before joining you should check...|Income disclosures and costs|Only the slogans|Nothing"],
-["When someone says no you should...|Respect it politely|Push harder|Add them to groups","A customer list helps you...|Follow up and serve people|Spam strangers|Skip records"],
-["Product claims must be...|Allowed and provable|Exaggerated|Secret","Mass messages should be sent...|Only with permission|Always|Never to anyone"],
-["Ethical recruiting means...|Sharing honest facts and costs|Hiding fees|Pressure","Reviewing your results helps you...|Decide whether to continue|Avoid numbers|Quit instantly"]
+/* Master Spanish (27): topics 6-9 of each level, so it has 10 topics like French and Chinese. */
+SPLIT.more["27"]=[
+[
+"Days and months: lunes, martes, miércoles, jueves, viernes, sábado and domingo are the days. Months include enero, febrero, marzo and abril. Days and months are not capitalised in Spanish. Hoy es lunes means today is Monday.",
+"Colors and simple adjectives: rojo is red, azul blue, verde green, negro black and blanco white. grande means big and pequeño small. Most colours follow the noun, so un coche rojo is a red car and una casa blanca is a white house.",
+"Family words: la madre is mother, el padre father, el hermano brother, la hermana sister, el hijo son and la hija daughter. Los padres means parents. Say Tengo dos hermanos to say I have two brothers, or two brothers and sisters.",
+"Everyday questions: ¿Qué? means what, ¿Dónde? where, ¿Cuándo? when, ¿Quién? who, ¿Por qué? why and ¿Cómo? how. ¿Dónde está el baño? asks where the toilet is. ¿Habla inglés? asks do you speak English."
+],
+[
+"Possessives and demonstratives: mi is my, tu your, su his, her or your (polite), and nuestro our. Add s for plural things: mis libros. este and esta mean this, ese and esa mean that. Este es mi teléfono means this is my phone.",
+"Negation: put no before the verb to make a sentence negative: No hablo francés. nunca means never, nada nothing and nadie nobody. No tengo nada means I have nothing. Spanish allows the double negative.",
+"Time and the clock: ¿Qué hora es? asks what time it is. Es la una is one o'clock and Son las tres is three o'clock. y media means half past, y cuarto quarter past and menos cuarto quarter to. A las cinco means at five.",
+"Prepositions of place: en means in or on, sobre on top of, debajo de under, delante de in front of, detrás de behind and al lado de next to. Use estar for position and hay for there is: Hay un gato debajo de la mesa."
+],
+[
+"Reflexive verbs: reflexive verbs describe actions you do to yourself and use me, te, se, nos, os and se. Levantarse gives me levanto, te levantas, se levanta. Me llamo, me ducho and me acuesto are common in daily routines.",
+"Object pronouns: lo, la, los and las replace a thing already mentioned: ¿El libro? Lo tengo. le and les mean to him, to her or to them: Le doy el libro. These pronouns usually go before the conjugated verb.",
+"Comparing: use más ... que for more than, menos ... que for less than and tan ... como for as ... as. mejor means better and peor worse. Accra es más grande que Tamale means Accra is bigger than Tamale.",
+"Health and feelings: ¿Qué te pasa? asks what is wrong. Me duele la cabeza means my head hurts and Me duelen los pies means my feet hurt. Tengo fiebre, sed or frío means I have a fever, am thirsty or cold. Estoy enfermo means I am ill."
+],
+[
+"The future and the conditional: add é, ás, á, emos, éis, án to the infinitive for the future: hablaré means I will speak. Add ía, ías, ía, íamos, íais, ían for the conditional: me gustaría viajar means I would like to travel.",
+"The subjunctive, simply: the subjunctive follows wishes, requests and doubts after que: Quiero que vengas means I want you to come. For -ar verbs use e endings (hables), and for -er and -ir verbs use a endings (comas, vivas).",
+"Reading and listening practice: read and listen for the main idea first, then details. Look for cognates such as familia and hospital, but beware false friends: éxito means success and embarazada means pregnant. Replay short clips and repeat aloud.",
+"Writing a formal email: start with Estimado señor or Estimada señora and a surname. Write Le escribo para... to give your reason, use usted, and ask with Quisiera or ¿Podría...?. Close with Atentamente and your name."
+]
 ];

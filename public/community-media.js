@@ -15,7 +15,17 @@
 
   /* ---------- avatars ---------- */
   // markup for one person's picture: uploaded photo, preset avatar, or their first letter
+  // the blue verified badge sits on the profile picture, like Instagram and TikTok
+  var TICK = "<svg viewBox='0 0 24 24' aria-hidden='true'><path fill='#1d9bf0' stroke='#fff' stroke-width='1.4' d='M12 1.5l2.5 2 3.2-.2 1 3 2.700 1.8-1 3.1 1 3.100-2.700 1.800-1 3-3.200-.2-2.500 2-2.500-2-3.200.2-1-3-2.700-1.800 1-3.100-1-3.100 2.700-1.800 1-3 3.200.2z'/><path fill='none' stroke='#fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M7.8 12.3l2.8 2.8 5.6-5.8'/></svg>";
+  var st0 = document.createElement('style');
+  st0.textContent = '.vwrap{position:relative;display:inline-flex;flex:none;vertical-align:middle}.vbdg{position:absolute;right:-3px;bottom:-3px;width:42%;height:42%;min-width:13px;min-height:13px;max-width:30px;max-height:30px;pointer-events:none}.vbdg svg{display:block;width:100%;height:100%}';
+  document.head.appendChild(st0);
+  window.vtick = TICK;
   window.avh = function (av, name, o) {
+    if (/\|v$/.test(String(av || ''))) return "<span class='vwrap' role='img' aria-label='Verified account'>" + plain(String(av).slice(0, -2), name, o) + "<span class='vbdg'>" + TICK + "</span></span>";
+    return plain(av, name, o);
+  };
+  function plain(av, name, o) {
     o = o || {}; var sz = o.size, st = sz ? 'width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz * .45) + 'px;' : '', c = 'av' + (o.cls ? ' ' + o.cls : '');
     av = String(av || '');
     if (/^p:[a-f0-9]{24}$/.test(av)) return "<div class='" + c + " avp' style='" + st + "flex:none'><img src='/f/" + av.slice(2) + "' alt='' loading='lazy' decoding='async'></div>";
@@ -23,7 +33,7 @@
     if (m && AVP[+m[1]] && AVP[+m[1]][3]) return "<div class='" + c + " avp' style='" + st + "flex:none;background:" + AVP[+m[1]][1] + "'><img src='img/avatars/" + AVP[+m[1]][3] + ".svg' alt='' loading='lazy'></div>";
     if (m && AVP[+m[1]]) { var p = AVP[+m[1]]; return "<div class='" + c + " ave' style='" + st + "flex:none;background:linear-gradient(135deg," + p[1] + "," + p[2] + ")'>" + p[0] + "</div>"; }
     return "<div class='" + c + "' style='" + st + "flex:none'>" + e(String(name || '?').trim().charAt(0).toUpperCase() || '?') + "</div>";
-  };
+  }
   // the round button at the top of the app shows your own picture
   function paintTop() {
     var b = document.querySelector('.top .av'); if (!b) return;
@@ -36,7 +46,10 @@
   }
   var _applyAv = window.applyAv;
   if (typeof _applyAv === 'function') window.applyAv = function () { _applyAv(); paintTop(); };
-  function setMine(v) { MYAV = v || ''; window.MYAV = MYAV; try { if (typeof applyAv === 'function') applyAv(); } catch (x) { } paintTop(); }
+  function setMine(v) { v = v || ''; window.MYV = /\|v$/.test(v); MYAV = v.replace(/\|v$/, ''); window.MYAV = MYAV;
+    var tb = document.querySelector('.top .av');
+    if (tb) { var old = tb.parentNode.querySelector('.topv'); if (old) old.remove();
+      if (window.MYV) { var s = document.createElement('span'); s.className = 'topv'; s.innerHTML = TICK; s.setAttribute('aria-label', 'Verified account'); s.style.cssText = 'display:inline-block;width:18px;height:18px;margin-left:-14px;align-self:flex-end;position:relative;z-index:1;pointer-events:none'; tb.parentNode.insertBefore(s, tb.nextSibling); } } try { if (typeof applyAv === 'function') applyAv(); } catch (x) { } paintTop(); }
   function loadMine() { api('/api/avatar/me', {}).then(function (d) { setMine(d.av); }).catch(function () { }); }
   document.addEventListener('DOMContentLoaded', function () { setTimeout(loadMine, 900); });
   if (document.readyState !== 'loading') setTimeout(loadMine, 900);
@@ -46,7 +59,7 @@
     var box = document.getElementById('profile'); if (!box) return;
     var old = box.querySelector('.center .av'); if (!old) return;
     var wrap = old.parentNode; var op = box.querySelector('.avpick'); if (op) op.remove();
-    wrap.innerHTML = window.avh(MYAV, window.CN, { size: 84, cls: 'avbig' + (window.MYAV ? '' : ' nopic') }) +
+    wrap.innerHTML = window.avh(MYAV + (window.MYV ? '|v' : ''), window.CN, { size: 84, cls: 'avbig' + (window.MYAV ? '' : ' nopic') }) +
       "<div style='margin-top:10px'><button class='chip' data-avopen='1'>Change picture</button></div><div id='avpanel' hidden></div>";
   }
   var _dp = window.drawProfile;

@@ -20,7 +20,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:8px 0}
 </style></head><body>
 <h1>learnOVA Admin</h1><div id="app"></div>
 <script>
-var N={'26': 'Health & Pharmaceutical Science', '1': 'Web Design Basics', '2': 'Python for Beginners', '3': 'Digital Marketing', '4': 'Freelancing 101', '5': 'Trading for Beginners', '6': 'AI Tools Essentials', '7': 'Smarter Bet Slips: Managing Risk', '11': 'Business Administration', '12': 'Cyber Security', '13': 'Excel for Work', '14': 'Graphic Design with Canva', '15': 'Selling Online', '16': 'Financial Literacy', '21': 'Master French', '22': 'Master Chinese', '23': 'Health & Wellbeing', '24': 'Electrical Fundamentals', '25': 'Plumbing Fundamentals', '27': 'Master Spanish', '8': 'Prompt Engineering', '9': 'Network Marketing', '10': 'Health and Safety', '17': 'Crypto for Beginners', '18': 'Content Creation', '19': 'Bug Fixing', '20': 'Affiliate Marketing', '28': 'Psychology', '29': 'Political Science', '30': 'Data Science', '31': 'Agricultural Science', '32': 'Agribusiness', '33': 'Civil Engineering'};
+var N={'26': 'Health & Pharmaceutical Science', '1': 'Web Design Basics', '2': 'Python for Beginners', '3': 'Digital Marketing', '4': 'Freelancing 101', '5': 'Trading for Beginners', '6': 'AI Tools Essentials', '7': 'Smarter Bet Slips: Managing Risk', '11': 'Business Administration', '12': 'Cyber Security', '13': 'Excel for Work', '14': 'Graphic Design with Canva', '15': 'Selling Online', '16': 'Financial Literacy', '21': 'Master French', '22': 'Master Chinese', '23': 'Health & Wellbeing', '24': 'Electrical Fundamentals', '25': 'Plumbing Fundamentals', '27': 'Master Spanish', '8': 'Prompt Engineering', '18': 'Content Creation', '19': 'Bug Fixing', '20': 'Affiliate Marketing', '28': 'Psychology', '29': 'Political Science', '30': 'Data Science', '31': 'Agricultural Science', '32': 'Agribusiness', '33': 'Civil Engineering'};
 var LV=['Beginner','Intermediate','Advanced','Mastery'],tok=localStorage.getItem('ln_admin_token'),D=null,tab='business',app=document.getElementById('app');
 function h(t,a,k){var e=document.createElement(t);for(var x in a||{}){if(x==='text')e.textContent=a[x];else if(x==='on')e.onclick=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){e.appendChild(c)});return e}
 function api(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(tok||'')},body:JSON.stringify(b||{})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
@@ -56,7 +56,7 @@ function drawBusiness(){
 }
 var NEW=[];
 function drawCodes(){
-  var sel=h('select',{'aria-label':'Course'},[h('option',{value:'0',text:'Any one course'})].concat(Object.keys(N).map(Number).sort(function(x,y){return N[x].localeCompare(N[y])}).map(function(i){return h('option',{value:i,text:N[i]})})));
+  var sel=h('select',{'aria-label':'Course'},[h('option',{value:'0',text:'Any one course'})].concat(Object.keys(N).map(Number).filter(function(i){return [9,10,17].indexOf(i)<0}).sort(function(x,y){return N[x].localeCompare(N[y])}).map(function(i){return h('option',{value:i,text:N[i]})})));
   var ver=h('select',{'aria-label':'Version'},[h('option',{value:'',text:'Premium (with Builder mode)'}),h('option',{value:'std',text:'Standard (without Builder mode)'})]);
   var num=h('input',{type:'number',min:'1',max:'50',value:'1','aria-label':'How many codes'});
   function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alert('Copied')},function(){prompt('Copy the code',t)})}
@@ -75,7 +75,7 @@ function drawCodes(){
 function draw(){
   app.textContent='';var s=D.stats;
   app.appendChild(h('div',{class:'grid'},[['Learners',s.users],['Course purchases',s.purchases],['Referrals',s.referrals],['Booking requests',s.requests],['Practicals to review',s.pending],['Deposits to approve',s.pendingDeposits],['Merchant applications',(D.mapps||[]).filter(function(m){return m.status==='pending'}).length]].map(function(x){return h('div',{class:'stat'},[h('b',{text:x[1]}),h('span',{class:'mute',text:x[0]})])}).concat([h('button',{class:'stat',style:'border:2px solid #e97022;cursor:pointer;font:inherit;color:inherit',on:function(){tab='active';draw()}},[h('b',{text:D.biz.active3}),h('span',{class:'mute',text:'Active learners (3 days) - tap to see'})])])));
-  app.appendChild(h('div',{class:'tabs'},['business','codes','active','deposits','lessons','market','reports','live','payouts','practicals','weekly','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'Library':t==='bot'?'Bot AI':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
+  app.appendChild(h('div',{class:'tabs'},['business','codes','active','deposits','lessons','market','reports','live','payouts','practicals','finals','weekly','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'E-books':t==='bot'?'Bot AI':t==='finals'?'Final tasks':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
   if(tab==='business')drawBusiness();
   if(tab==='active')drawActive();
   if(tab==='codes')drawCodes();
@@ -155,15 +155,15 @@ function draw(){
     }})]));
   }
   if(tab==='homepdf'){
-    var cur=D.homepdfs||[],pt=h('input',{placeholder:'Title shown in the Library, e.g. December study guide','aria-label':'Title',maxlength:'80'}),pf=h('input',{type:'file',accept:'application/pdf,.pdf','aria-label':'PDF file'}),pm=h('div',{class:'mute',role:'alert',text:'PDF files only, up to 4 MB each. Only you can post. PDFs show first in the Library (Courses tab).'});
-    app.appendChild(h('div',{class:'card'},[h('b',{text:'Post a PDF to the Library'}),h('div',{class:'mute',text:'Your Library PDFs are listed below. Old learner posts are hidden from the app and can be removed here.'}),pt,pf,pm,h('button',{class:'pri',text:'Add PDF',on:function(){
+    var cur=D.homepdfs||[],pt=h('input',{placeholder:'Title shown in E-books, e.g. December study guide','aria-label':'Title',maxlength:'80'}),pf=h('input',{type:'file',accept:'application/pdf,.pdf','aria-label':'PDF file'}),pm=h('div',{class:'mute',role:'alert',text:'PDF files only, up to 4 MB each. Only you can post. PDFs show first in E-books (Courses tab).'});
+    app.appendChild(h('div',{class:'card'},[h('b',{text:'Post a PDF to E-books'}),h('div',{class:'mute',text:'Your E-book PDFs are listed below. Old learner posts are hidden from the app and can be removed here.'}),pt,pf,pm,h('button',{class:'pri',text:'Add PDF',on:function(){
       var f=pf.files&&pf.files[0];if(!f){pm.textContent='Choose a PDF first.';return}
       if(!(f.type==='application/pdf'||/\.pdf$/i.test(f.name))){pm.textContent='Only PDF files are allowed.';return}
       if(f.size>4000000){pm.textContent='That PDF is over 4 MB. Compress it and try again.';return}
       pm.textContent='Uploading...';var rd=new FileReader();
       rd.onload=function(){api('/api/admin/homepdf/set',{title:pt.value,name:f.name,data:rd.result}).then(load).catch(function(e){pm.textContent=e.message})};
       rd.onerror=function(){pm.textContent='That file could not be read.'};rd.readAsDataURL(f)}})]));
-    cur.forEach(function(x){app.appendChild(h('div',{class:'card'},[h('span',{class:'tag',text:x.by==='admin'?'In the Library':'Old learner post (hidden)'}),h('div',{style:'margin-top:8px'},[h('b',{text:x.title})]),h('div',{class:'mute',text:'By '+(x.by||'admin')+' - '+x.likes+' likes - '+x.name+' - '+(x.size/1048576).toFixed(2)+' MB - posted '+new Date(x.at).toLocaleString()}),h('div',{class:'row'},[h('button',{class:'no',text:'Remove',on:function(){if(confirm('Remove this PDF?'))api('/api/admin/homepdf/clear',{id:x.id}).then(load).catch(function(e){alert(e.message)})}})])]))});
+    cur.forEach(function(x){app.appendChild(h('div',{class:'card'},[h('span',{class:'tag',text:x.by==='admin'?'In E-books':'Old learner post (hidden)'}),h('div',{style:'margin-top:8px'},[h('b',{text:x.title})]),h('div',{class:'mute',text:'By '+(x.by||'admin')+' - '+x.likes+' likes - '+x.name+' - '+(x.size/1048576).toFixed(2)+' MB - posted '+new Date(x.at).toLocaleString()}),h('div',{class:'row'},[h('button',{class:'no',text:'Remove',on:function(){if(confirm('Remove this PDF?'))api('/api/admin/homepdf/clear',{id:x.id}).then(load).catch(function(e){alert(e.message)})}})])]))});
     if(!cur.length)app.appendChild(h('p',{class:'mute',text:'No PDFs posted yet.'}));
   }
   if(tab==='live'){
@@ -221,6 +221,19 @@ function draw(){
       app.appendChild(h('div',{class:'card'},[h('b',{text:title(x.key)}),h('div',{class:'mute',text:x.email}),h('pre',{text:x.text}),f,
         h('div',{class:'row'},[h('button',{class:'ok',text:'Approve',on:function(){rev('approved')}}),h('button',{class:'no',text:'Request revision',on:function(){rev('revise')}}),x.review?h('span',{class:'tag',text:x.review.status==='approved'?'Approved':'Revision requested'}):h('span',{class:'tag',text:'Pending'})])]));
     });
+  }
+  if(tab==='finals'){
+    var box=h('div');app.appendChild(h('p',{class:'mute',text:'A learner gets the certificate only after you approve the PDF. Check that it really shows the skills of the course.'}));app.appendChild(box);
+    var showF=function(){api('/api/admin/finals').then(function(d){box.textContent='';
+      if(!d.list.length)box.appendChild(h('p',{class:'mute',text:'No final tasks submitted yet.'}));
+      d.list.forEach(function(x){
+        var n=h('textarea',{rows:'2',placeholder:'Feedback (required when asking for changes)','aria-label':'Feedback',maxlength:'500'});n.value=x.note;
+        function rev(st){api('/api/admin/final/review',{uid:x.uid,course:x.course,status:st,note:n.value,at:x.at}).then(showF).catch(function(e){alert(e.message)})}
+        box.appendChild(h('div',{class:'card'},[h('b',{text:x.title+': '+x.task}),h('div',{class:'mute',text:x.email+' - '+new Date(x.at).toLocaleString()}),h('div',{class:'mute',text:'Should contain: '+x.deliverable}),
+          h('button',{text:'Download '+x.name,on:function(){api('/api/admin/final/file',{uid:x.uid,course:x.course}).then(function(r){var l=document.createElement('a');l.href='data:application/pdf;base64,'+r.data;l.download=x.name;document.body.appendChild(l);l.click();l.remove()}).catch(function(e){alert(e.message)})}}),n,
+          h('div',{class:'row'},[h('button',{class:'ok',text:'Approve',on:function(){rev('approved')}}),h('button',{class:'no',text:'Request changes',on:function(){rev('revise')}}),h('span',{class:'tag',text:x.status==='approved'?'Approved':x.status==='revise'?'Changes requested':'Pending'})])]));
+      })}).catch(function(e){box.textContent=e.message})};
+    showF();
   }
   if(tab==='bookings'){
     if(!D.requests.length)app.appendChild(h('p',{class:'mute',text:'No booking requests yet.'}));

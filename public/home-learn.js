@@ -18,7 +18,7 @@ function paint(){
   (open.length?'<h3 class="sech">Keep learning</h3>'+open.map(function(c){var p=prog[c.id]||0,b='';for(var k=0;k<4;k++)b+='<i'+(k<p?' class="on"':'')+'></i>';
     return '<button class="hl-c" data-hc="'+c.id+'"><b>'+e(c.t)+'</b><small>'+p+' of 4 levels passed</small><span class="hl-bar" aria-hidden="true">'+b+'</span></button>'}).join(''):'')+
   '<h3 class="sech">What do you want to learn?</h3><div class="hl-sub">'+cats.slice(1).map(function(c){return '<button class="chip" data-hs="'+e(c)+'">'+e(c)+'</button>'}).join('')+'</div>'+
-  '<h3 class="sech">Read something today</h3><button class="hl-c" data-hl="1"><b>Open the Library</b><small>Stories and short books</small></button>';
+  '<h3 class="sech">Read something today</h3><button class="hl-c" data-hl="1"><b>Open E-books</b><small>Stories and short books</small></button>';
 }
 box.addEventListener('click',function(ev){
   var b=ev.target.closest('button');if(!b)return;var d=b.dataset;

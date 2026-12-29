@@ -75,7 +75,7 @@ setInterval(function(){if(home.classList.contains('on'))safePaint()},60000);
 
 function find(){
   var q=$('pq').value.trim().toLowerCase(),R=$('pres');R.textContent='';
-  courses.filter(function(c){return c.t.toLowerCase().indexOf(q)>-1}).slice(0,q?20:10).forEach(function(c){R.appendChild(btn('chip',function(){ctab='paid';go('courses');$('csearch').value=c.t;$('csearch').dispatchEvent(new Event('input'))}));R.lastChild.textContent=(c.e?c.e+' ':'')+c.t});
+  courses.filter(function(c){return c.t.toLowerCase().indexOf(q)>-1&&(GONE.indexOf(c.id)<0||owned.indexOf(c.id)>-1)}).slice(0,q?20:10).forEach(function(c){R.appendChild(btn('chip',function(){ctab='paid';go('courses');$('csearch').value=c.t;$('csearch').dispatchEvent(new Event('input'))}));R.lastChild.textContent=(c.e?c.e+' ':'')+c.t});
   if(!R.firstChild)R.appendChild(el('p','No courses found.'));
 }
 $('pq').oninput=find;
