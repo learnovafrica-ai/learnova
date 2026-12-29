@@ -812,7 +812,7 @@ function api(q,r,j){
   }
   if(u==='/api/jobs/list'){
     const jobs=Object.keys(db.docs).filter(k=>k.startsWith('jobs/')&&db.docs[k].status==='approved').map(k=>Object.assign({code:k.slice(5)},db.docs[k])).sort((a,b)=>b.at-a.at)
-      .map(x=>({code:x.code,type:x.type||'freelance',title:x.title,desc:x.desc,budget:x.budget,by:nameOf(x.owner)==='Learner'?'Business':nameOf(x.owner),av:nameOf(x.owner)==='Learner'?'':avOf(x.owner),applied:!!db.docs['apps/'+x.code+'/'+id]}));
+      .map(x=>({code:x.code,type:x.type||'freelance',title:x.title,desc:x.desc,budget:x.budget,by:nameOf(x.owner)==='Learner'?'Business':nameOf(x.owner),av:nameOf(x.owner)==='Learner'?'':avOf(x.owner),applied:!!db.docs['apps/'+x.code+'/'+id],mine:x.owner===id}));
     return send(r,200,{jobs});
   }
   if(u==='/api/jobs/apply'){
@@ -821,11 +821,14 @@ function api(q,r,j){
     if(jb.owner===id)return send(r,400,{error:'You cannot apply to your own post'});
     if(db.docs[k])return send(r,400,{error:'You already applied'});
     const pt=db.docs['portfolio/'+id];
-    db.docs[k]={msg:tx(j.msg,500),at:Date.now(),slug:pt&&pt.published?slug(id):''};save();return send(r,200,{ok:1,contact:jb.contact});
+    db.docs[k]={msg:tx(j.msg,500),at:Date.now(),slug:pt&&pt.published?slug(id):''};
+    if(db.users[jb.owner]){const th='dm/'+pkey(id,jb.owner),d=db.docs[th]=db.docs[th]||{a:id,b:jb.owner,msgs:[]};
+      d.msgs.push({from:id,text:'I applied for your work "'+jb.title+'".'+(db.docs[k].msg?' '+db.docs[k].msg:'')+(db.docs[k].slug?' My portfolio: /portfolio.html?u='+db.docs[k].slug:''),at:Date.now(),type:''});d.msgs=d.msgs.slice(-200)}
+    save();return send(r,200,{ok:1,contact:jb.contact});
   }
   if(u==='/api/jobs/mine'){
     const posts=Object.keys(db.docs).filter(k=>k.startsWith('jobs/')&&db.docs[k].owner===id).map(k=>{const c=k.slice(5);
-      return {code:c,title:db.docs[k].title,status:db.docs[k].status,at:db.docs[k].at,apps:Object.keys(db.docs).filter(a=>a.startsWith('apps/'+c+'/')).map(a=>({name:nameOf(a.split('/')[2]),av:avOf(a.split('/')[2]),msg:db.docs[a].msg,slug:db.docs[a].slug,verified:verified(a.split('/')[2]).length>0}))}}).sort((a,b)=>b.at-a.at);
+      return {code:c,title:db.docs[k].title,status:db.docs[k].status,at:db.docs[k].at,apps:Object.keys(db.docs).filter(a=>a.startsWith('apps/'+c+'/')).map(a=>({id:a.split('/')[2],name:nameOf(a.split('/')[2]),av:avOf(a.split('/')[2]),msg:db.docs[a].msg,slug:db.docs[a].slug,verified:verified(a.split('/')[2]).length>0}))}}).sort((a,b)=>b.at-a.at);
     return send(r,200,{posts});
   }
   // ---- Text the merchant: a small message thread on each deposit (DEP-) or cash out (PAY-), shared by the learner and the merchant.
