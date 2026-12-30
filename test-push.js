@@ -20,7 +20,7 @@ function decrypt(body,ua,auth){
 let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
 (async()=>{
   await sleep(900);
-  const u=(await api('signup',{email:'kofi@x.co',password:'secret1'})).j;
+  const u=(await api('signup',{name:'Test Learner',email:'kofi@x.co',password:'secret1'})).j;
   ok('reminders need sign in',(await api('push/key',{})).s===401);
   const key=(await api('push/key',{},u.token)).j.key;
   ok('the server gives a VAPID public key (65 bytes)',unb(key).length===65&&unb(key)[0]===4);
@@ -55,11 +55,11 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   await api('push/subscribe',{sub:{...sub,endpoint:'http://127.0.0.1:'+EP+'/gone'},tz:0},u.token);
   await api('push/test',{},u.token);ok('a device the push service says is gone is dropped',(await api('push/test',{},u.token)).j.sent===0);
   // same phone, another account: the old account stops getting it
-  const w=(await api('signup',{email:'ama@x.co',password:'secret1'})).j;
+  const w=(await api('signup',{name:'Test Learner',email:'ama@x.co',password:'secret1'})).j;
   await api('push/subscribe',{sub,tz:0},u.token);await api('push/subscribe',{sub,tz:0},w.token);
   ok('one phone belongs to one account at a time',(await api('push/test',{},u.token)).j.sent===0&&(await api('push/test',{},w.token)).j.sent===1);
   // ---- group voice calls are switched off
-  const g1=(await api('signup',{email:'caller@x.co',password:'secret1'})).j;
+  const g1=(await api('signup',{name:'Test Learner',email:'caller@x.co',password:'secret1'})).j;
   ok('a group call is refused',(await api('c/call',{group:0,action:'join',sid:'a'},g1.token)).s===403);
   srv.kill();ep.close();require('fs').rmSync(DATA,{force:true});
   console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0);

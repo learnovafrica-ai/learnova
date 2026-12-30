@@ -6,7 +6,7 @@ const api=async(p,b,t)=>{const r=await fetch('http://localhost:'+PORT+'/api/'+p,
 let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
 (async()=>{
   await new Promise(r=>setTimeout(r,800));
-  const boss=(await api('signup',{email:'boss@x.co',password:'secret1'})).j,ama=(await api('signup',{email:'ama@x.co',password:'secret1'})).j;
+  const boss=(await api('signup',{name:'Test Learner',email:'boss@x.co',password:'secret1'})).j,ama=(await api('signup',{name:'Test Learner',email:'ama@x.co',password:'secret1'})).j;
   const set=(d)=>api('db',{op:'set',path:'data/users/'+ama.id+'/profile',data:d},ama.token);
   const pra={};for(let l=0;l<4;l++)pra['1:'+l+':4']='Practical report number '+l+' with enough detail';
   await set({prog:{1:4},pra,name:'Ama'});
@@ -29,7 +29,7 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   await api('admin/review',{uid:ama.id,key:'1:2:4',status:'revise',feedback:'x'},boss.token);
   ok('a revision request keeps it unverified',(await ver()).length===0);
   // classrooms
-  const tch=(await api('signup',{email:'teach@x.co',password:'secret1'})).j,stu=(await api('signup',{email:'stud@x.co',password:'secret1'})).j;
+  const tch=(await api('signup',{name:'Test Learner',email:'teach@x.co',password:'secret1'})).j,stu=(await api('signup',{name:'Test Learner',email:'stud@x.co',password:'secret1'})).j;
   ok('class needs a name',(await api('class/create',{name:'ab'},tch.token)).s===400);
   const cls=(await api('class/create',{name:'Grade 9 Maths',desc:'Evening class'},tch.token)).j;
   ok('a teacher can create a class and gets a 6 character code',/^[A-Z2-9]{6}$/.test(cls.code)&&!!cls.id);
@@ -54,7 +54,7 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   ok('a student cannot delete the class',(await api('class/delete',{id:cls.id},stu.token)).s===404);
   ok('the teacher can delete the class',(await api('class/delete',{id:cls.id},tch.token)).j.ok===1&&(await api('class/mine',{},tch.token)).j.classes.length===0);
   // cash out via a merchant
-  const mer=(await api('signup',{email:'mer@x.co',password:'secret1'})).j,mer2=(await api('signup',{email:'mer2@x.co',password:'secret1'})).j;
+  const mer=(await api('signup',{name:'Test Learner',email:'mer@x.co',password:'secret1'})).j,mer2=(await api('signup',{name:'Test Learner',email:'mer2@x.co',password:'secret1'})).j;
   ok('a normal user cannot use merchant tools',(await api('merchant/queue',{},ama.token)).s===403);
   ok('a learner cannot make merchants',(await api('admin/merchant',{uid:ama.id,on:true},ama.token)).s===403);
   await api('admin/merchant',{uid:mer.id,on:true},boss.token);await api('admin/merchant',{uid:mer2.id,on:true},boss.token);
@@ -62,7 +62,7 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   await api('merchant/profile',{name:'Other Pay',info:'Bank transfer'},mer2.token);
   await api('db',{op:'set',path:'codes/LN-AAA',data:{owner:ama.id}},ama.token);
   await set({prog:{1:4},pra,name:'Ama',code:'LN-AAA'});
-  const kofi=(await api('signup',{email:'kofi@x.co',password:'secret1'})).j;
+  const kofi=(await api('signup',{name:'Test Learner',email:'kofi@x.co',password:'secret1'})).j;
   await api('db',{op:'set',path:'refs/LN-AAA/uses/'+kofi.id,data:{}},kofi.token);
   const mine=async(t)=>(await api('cashout/mine',{},t)).j;
   ok('a friend who only signed up earns nothing yet',(await mine(ama.token)).available===0);
@@ -93,7 +93,7 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   const pp=(await mine(ama.token)).payouts[0];
   ok('the merchant approves and the learner sees Paid by that merchant',pp.status==='paid'&&pp.merchant==='Kofi Cash');
   // wallet: deposit -> admin approval -> buy
-  const buyer=(await api('signup',{email:'buyer@x.co',password:'secret1'})).j;
+  const buyer=(await api('signup',{name:'Test Learner',email:'buyer@x.co',password:'secret1'})).j;
   const wal=async()=>(await api('wallet',{},buyer.token)).j.balance;
   ok('a new wallet is empty',(await wal())===0);
   ok('cannot buy a course with an empty wallet',(await api('buy',{ids:[1]},buyer.token)).s===400);
@@ -176,7 +176,7 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   await api('c/live/rsvp',{id:ls[0].id},buyer.token);
   ok('students can RSVP and see the count',(await api('c/live',{},buyer.token)).j.sessions[0].going===1&&(await api('c/live',{},buyer.token)).j.sessions[0].rsvp===true);
   // rate limit
-  const sp=(await api('signup',{email:'spam@x.co',password:'secret1'})).j;let blocked=0;
+  const sp=(await api('signup',{name:'Test Learner',email:'spam@x.co',password:'secret1'})).j;let blocked=0;
   for(let i=0;i<18;i++){if((await P(sp.token,{text:'post number '+i,group:0})).s===429)blocked++}
   ok('posting too fast is slowed down',blocked>=1);
   // job types
@@ -285,7 +285,7 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   {
     const src=fs.readFileSync(path.join(__dirname,'server.js'),'utf8'),good={};
     for(const m of src.matchAll(/\{id:'(q\d+)',q:'[^']*',o:\['([^']*)'/g))good[m[1]]=m[2];
-    const cand=(await api('signup',{email:'cand@x.co',password:'secret1'})).j,tk=cand.token;
+    const cand=(await api('signup',{name:'Test Learner',email:'cand@x.co',password:'secret1'})).j,tk=cand.token;
     ok('no application before starting',(await api('mapp/status',{},tk)).j.state==='none');
     ok('cannot read lessons before starting',(await api('mapp/read',{id:'1a'},tk)).s===400);
     await api('mapp/start',{},tk);

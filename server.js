@@ -289,15 +289,17 @@ function bizStats(){
   const docs=p=>Object.keys(db.docs).filter(k=>k.startsWith(p)).map(k=>db.docs[k]);
   const sum=(a,f)=>r2(a.reduce((t,x)=>t+(+f(x)||0),0)),cur=t=>t>now-30*D,prev=t=>t>now-60*D&&t<=now-30*D;
   const pct=(a,b)=>b>0?Math.round((a-b)/b*1000)/10:null,div=(a,b)=>b?r2(a/b):0;
-  const buys=docs('buys/').filter(b=>real.has(b.uid)),deps=docs('deposits/').filter(d=>d.status==='approved'&&real.has(d.uid)),pays=docs('payouts/').filter(p=>real.has(p.uid));
+  /* "Reset to zero" only moves the starting point of the money totals. Records and learner wallets are never changed. */
+  const Z=db.docs.bizreset||{at:0,ref:0},after=x=>(+x.at||0)>Z.at;
+  const buys=docs('buys/').filter(b=>real.has(b.uid)&&after(b)),deps=docs('deposits/').filter(d=>d.status==='approved'&&real.has(d.uid)&&after(d)),pays=docs('payouts/').filter(p=>real.has(p.uid)&&(p.status==='pending'||after(p)));
   const fresh=ids.filter(u=>cur(db.users[u].created||0)).length,fresh0=ids.filter(u=>prev(db.users[u].created||0)).length;
   const perBuyer={},perCourse={};buys.forEach(b=>{perBuyer[b.uid]=(perBuyer[b.uid]||0)+1;(b.ids||[]).forEach(i=>perCourse[i]=(perCourse[i]||0)+1)});
   const buyers=Object.keys(perBuyer).length,bals=ids.map(u=>avail(u)),sales=sum(buys,b=>b.total);
-  const cashFees=sum(pays.filter(p=>p.status==='paid'),p=>p.fee),mktFees=sum(mordersAll().filter(o=>o.status==='completed'),o=>o.price*FEE);
-  const refCost=r2(ids.reduce((t,u)=>t+earned(u),0));
+  const cashFees=sum(pays.filter(p=>p.status==='paid'),p=>p.fee),mktFees=sum(mordersAll().filter(o=>o.status==='completed'&&after(o)),o=>o.price*FEE);
+  const refAll=r2(ids.reduce((t,u)=>t+earned(u),0)),refCost=r2(Math.max(0,refAll-Z.ref));
   const s30=sum(buys.filter(b=>cur(b.at)),b=>b.total),s60=sum(buys.filter(b=>prev(b.at)),b=>b.total);
   const d30=sum(deps.filter(d=>cur(d.at)),d=>d.amount),d60=sum(deps.filter(d=>prev(d.at)),d=>d.amount);
-  return {learners:ids.length,new30:fresh,newPrev:fresh0,userGrowth:pct(ids.length,ids.length-fresh),signupChange:pct(fresh,fresh0),
+  return {since:Z.at,refAll,learners:ids.length,new30:fresh,newPrev:fresh0,userGrowth:pct(ids.length,ids.length-fresh),signupChange:pct(fresh,fresh0),
     active3:ids.filter(u=>(db.users[u].seen||0)>now-3*D).length,active30:ids.filter(u=>(db.users[u].seen||0)>now-30*D).length,banned:ids.filter(u=>db.users[u].banned).length,
     sales,sales30:s30,salesGrowth:pct(s30,s60),deposits:sum(deps,d=>d.amount),deposits30:d30,depositGrowth:pct(d30,d60),
     cashFees,mktFees,refCost,net:r2(sales+cashFees+mktFees-refCost),
@@ -545,12 +547,15 @@ function api(q,r,j){
     let id=Object.keys(db.users).find(k=>db.users[k].email===email);
     if(u==='/api/signup'){
       if(id)return send(r,409,{error:'Account already exists'});
+      const name=String(j.name||'').replace(/\s+/g,' ').trim().slice(0,60);
+      if((name.match(/\p{L}/gu)||[]).length<2)return send(r,400,{error:'Please type your name to create your account.'});
       // Optional friend code: leave it empty to skip. A wrong code stops sign up so the person can fix it.
       const rc=String(j.ref||'').trim().toUpperCase().slice(0,30),rcd=rc&&db.docs['codes/'+rc];
       if(rc&&!rcd)return send(r,400,{error:'That friend code was not found. Check it or leave it empty.'});
       id=crypto.randomUUID();const salt=crypto.randomBytes(16).toString('hex');
       db.users[id]={email,salt,hash:hash(pw,salt),created:Date.now()};
       if(rc){db.docs['refs/'+rc+'/uses/'+id]={at:Date.now()};db.docs['data/users/'+id+'/profile']={used:rc}}
+      db.docs['data/users/'+id+'/profile']=Object.assign({},db.docs['data/users/'+id+'/profile'],{name});
       welcomeMail(email);
     }else if(!id||db.users[id].hash!==hash(pw,db.users[id].salt))return send(r,401,{error:'Wrong email or password'});
     if(db.users[id].banned)return send(r,403,{error:'This account has been banned. Contact the admin.'});
@@ -669,6 +674,20 @@ function api(q,r,j){
       const nameSafe=String(x.name||'document.pdf').replace(/[^\w.\- ]+/g,'_').slice(0,80);
       r.writeHead(200,{'Content-Type':'application/pdf','Content-Length':b.length,'Cache-Control':'private, no-cache','X-Content-Type-Options':'nosniff','Content-Disposition':'inline; filename="'+nameSafe+'"'});r.end(b);
     });
+    return;
+  }
+  if(u==='/api/essay/mark'){
+    const q=String(j.q||'').trim().slice(0,300),essay=String(j.essay||'').trim().slice(0,4000),w=essay.match(/\S+/g)||[];
+    if(!q||w.length<80)return send(r,400,{error:'Write at least 80 words first.'});
+    if(limited('essay:'+id,3))return send(r,429,{error:'Wait a minute before marking again.'});
+    const day=new Date().toISOString().slice(0,10),uk='essays/'+id,used=db.docs[uk]&&db.docs[uk].day===day?db.docs[uk].n:0;
+    if(used>=10)return send(r,429,{error:'You have had 10 essays marked today. Come back tomorrow.'});
+    db.docs[uk]={day,n:used+1};save();
+    const checks=['Answers the question asked and stays on topic','Gives clear reasons for the points made','Uses at least one real example','Has a beginning, middle and conclusion in a logical order','Clear sentences with good spelling, grammar and punctuation'];
+    const basic=()=>{const list=[{met:w.length>=150,note:w.length>=150?'A good length.':'Develop your ideas to at least 150 words.'},{met:/\bbecause\b|\btherefore\b|\bsince\b/i.test(essay),note:'Explain your reasons with words like "because".'},{met:/for example|for instance|such as/i.test(essay),note:'Include an example, starting "For example".'},{met:essay.split(/\n\s*\n/).length>=3,note:'Use separate paragraphs for the introduction, points and conclusion.'}];
+      return {ai:false,checks:list,score:list.filter(x=>x.met).length*25,summary:'This only checks length and structure. It does not judge your ideas or grammar.'}};
+    if(!brain.enabled)return send(r,200,basic());
+    brain.review({title:'Essay test',kind:'doc',brief:q,checks,work:essay}).then(x=>send(r,200,x?{ai:true,checks:x.checks,summary:x.summary,score:x.checks.filter(c=>c.met).length*20}:basic())).catch(()=>send(r,200,basic()));
     return;
   }
   if(u==='/api/bot/chat'){
@@ -1506,6 +1525,7 @@ function api(q,r,j){
       if(have.includes(n)&&!std.includes(n))return send(r,400,{error:'The learner already owns that course. Choose another.'});
       pr.owned=[...new Set([...have,n])];pr.std=std.filter(x=>x!==n);d.prize=n;save();return send(r,200,{ok:1});
     }
+    if(u==='/api/admin/biz/reset'){db.docs.bizreset={at:Date.now(),ref:bizStats().refAll};save();return send(r,200,{ok:1})}
     if(u==='/api/admin/overview'){
       const users=[],practicals=[];let purchases=0,referrals=0;
       for(const uid in db.users){

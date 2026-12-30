@@ -22,7 +22,7 @@ const lessonOf=async(code,t)=>{let r=await api('teach/lesson',{code,start:1},t);
 let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
 (async()=>{
   await new Promise(r=>setTimeout(r,900));
-  const boss=(await api('signup',{email:'boss@x.co',password:'secret1'})).j,mer=(await api('signup',{email:'mer@x.co',password:'secret1'})).j,kofi=(await api('signup',{email:'kofi@x.co',password:'secret1'})).j,other=(await api('signup',{email:'oth@x.co',password:'secret1'})).j;
+  const boss=(await api('signup',{name:'Test Learner',email:'boss@x.co',password:'secret1'})).j,mer=(await api('signup',{name:'Test Learner',email:'mer@x.co',password:'secret1'})).j,kofi=(await api('signup',{name:'Test Learner',email:'kofi@x.co',password:'secret1'})).j,other=(await api('signup',{name:'Test Learner',email:'oth@x.co',password:'secret1'})).j;
   await api('admin/merchant',{uid:mer.id,on:true},boss.token);
   await api('merchant/profile',{name:'Kwame MoMo',info:'MoMo 024 000 0000',buy:14,sell:16},mer.token);
   const wal=async u=>(await api('wallet',{},u.token)).j;
