@@ -49,10 +49,12 @@ function drawBusiness(){
   var b=D.biz,m=function(n){return '$'+(+n).toFixed(2)},g=function(p){return p===null?'no earlier data':(p>0?'+':'')+p+'%'};
   [['Growth (last 30 days)',[['Learner growth',g(b.userGrowth)],['New sign-ups',b.new30+' (before: '+b.newPrev+', '+g(b.signupChange)+')'],['Course sales',m(b.sales30)+' ('+g(b.salesGrowth)+')'],['Deposits',m(b.deposits30)+' ('+g(b.depositGrowth)+')']]],
    ['Purchasing power',[['Money in learner wallets',m(b.walletTotal)],['Average wallet',m(b.walletAvg)],['Learners with money to spend',b.withMoney],['Average spend per buyer',m(b.perBuyer)],['Average spend per learner',m(b.perLearner)],['Average order',m(b.avgOrder)]]],
-   ['Money (all time)',[['Course sales',m(b.sales)],['Cash out fees',m(b.cashFees)],['Marketplace fees',m(b.mktFees)],['Referral bonuses',m(b.refCost)],['Net before running costs',m(b.net)],['Approved deposits',m(b.deposits)],['Paid out',m(b.cashedOut)],['Waiting to be paid out',m(b.pendingOut)]]],
+   [b.since?'Money (since '+new Date(b.since).toLocaleDateString()+')':'Money (all time)',[['Course sales',m(b.sales)],['Cash out fees',m(b.cashFees)],['Marketplace fees',m(b.mktFees)],['Referral bonuses',m(b.refCost)],['Net before running costs',m(b.net)],['Approved deposits',m(b.deposits)],['Paid out',m(b.cashedOut)],['Waiting to be paid out',m(b.pendingOut)]]],
    ['Customers',[['Learners',b.learners],['Active in 3 days',b.active3],['Active in 30 days',b.active30],['Buyers',b.buyers+' ('+b.conversion+'% of learners)'],['Bought more than once',b.repeat+'%'],['Banned',b.banned]]],
    ['Top courses',b.top.length?b.top.map(function(t){return [N[t[0]]||'Course '+t[0],t[1]+' sold']}):[['No sales yet','']]]
   ].forEach(function(s){app.appendChild(h('div',{class:'card'},[h('b',{text:s[0]})].concat(s[1].map(function(r){return h('div',{style:'display:flex;justify-content:space-between;gap:12px;padding:5px 0'},[h('span',{class:'mute',text:r[0]}),h('b',{text:r[1]})])}))))});
+  app.appendChild(h('button',{class:'pri',text:'Reset money to zero',on:function(){
+    if(confirm('Start the business money totals again from zero? Records and learner wallets are not changed.'))api('/api/admin/biz/reset').then(load).catch(function(e){alert(e.message)})}}));
 }
 var NEW=[];
 function drawCodes(){

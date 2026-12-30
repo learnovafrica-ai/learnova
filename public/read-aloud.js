@@ -130,7 +130,16 @@ function textFrom(el,kind){
   else if(first&&first.length<=100&&!/[.!?:]\s*$/.test(first)&&hasMore){out.push(HEAD+first+'.');body=body.slice(1)}
   linesFrom(body.join('<br>'),out,ctx);
   if(extra){out.push('',HEAD+'Now try it.');linesFrom(extra.innerHTML.split(/<br\s*\/?>/i).slice(1).join('<br>'),out,ctx)}
+  fullFrom(el,out);
   return squash(out)}
+/* Premium: the full lesson sits in its own .fl block under the short one, so read that too */
+function fullFrom(el,out){
+  var fl=el.querySelector('.fl');if(!fl)return;
+  Array.prototype.forEach.call(fl.querySelectorAll('summary,h3,h4,p,li,pre,tr'),function(n){
+    if(n.parentNode.closest('p,li,tr,pre'))return;
+    if(n.tagName==='PRE'){out.push('There is a code example on the screen.','');return}
+    var t=(n.tagName==='TR'?Array.prototype.map.call(n.children,function(c){return c.textContent}).join(', '):n.textContent).replace(/\s+/g,' ').trim();
+    if(t)out.push((/^(SUMMARY|H3|H4)$/.test(n.tagName)?HEAD:'')+endPunct(t),'')})}
 function tmp(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent.trim()}
 
 /* the bot comes to the top of the screen and talks */

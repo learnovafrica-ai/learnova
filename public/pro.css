@@ -1,0 +1,16 @@
+/* Professional look: one accent, flat cards, no mascot or decoration. Loaded last. */
+.dh-blob,.dh-sun,.dh-fl,.dh-art{display:none!important}
+.dh-stats svg{display:none!important}
+#dash .dhero,#dash .dcd:not(.dtile),.lesson,.hero,.card,#dash .dchal{border-radius:12px!important;box-shadow:none!important;animation:none!important}
+#dash .dhero,#dash .dcd:not(.dtile){border:1px solid rgba(128,128,128,.25)!important}
+#dash .dh-go,#dash .dgo,button.pri{border-radius:8px!important;box-shadow:none!important}
+.wkc,.refer-card,.hero{background:#16233b!important;color:#fff!important;border:1px solid #2b3b5a!important;border-radius:12px!important;box-shadow:none!important}
+.wkc::before,.wkc::after{display:none!important}
+.wkc :not(button):not(a),.refer-card :not(button):not(input),.hero h2,.hero p{color:#fff!important}
+.ig-follow-none,.wkc img,.wkc svg,.wks{display:none!important}
+.wkc .wka,.wkc .wkl,.wkc .wkf i{display:none!important}
+.wkc h2{width:auto!important}
+.wkc .wkk{background:none!important;padding:0!important}
+.wkc .wkf{background:rgba(255,255,255,.08)!important}
+.wkc .wkf b,.wkc p,.wkc h2{color:#fff!important}
+.wkc button{background:#c2410c!important;color:#fff!important;border-radius:8px!important}

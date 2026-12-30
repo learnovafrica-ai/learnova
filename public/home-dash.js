@@ -64,10 +64,20 @@ function mine(){
   return w;
 }
 var ig=null;
+function workCard(){
+  var c=btn('dwork',function(){go('work')});
+  c.style.cssText='display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;text-align:left;border:2px solid #fde68a;border-radius:22px;padding:18px;margin:0;cursor:pointer;color:#fff;background:linear-gradient(120deg,#047857,#0f766e 55%,#1d4ed8);box-shadow:0 10px 26px rgba(16,185,129,.45)';
+  
+  var w=el('span');w.style.cssText='flex:1;display:block';
+  var t=el('b','Explore work opportunities');t.style.cssText='display:block;font-size:19px;line-height:1.25';w.appendChild(t);
+  var p=el('small','Find work, apply, or post a job of your own.');p.style.cssText='display:block;margin-top:4px;color:#ecfdf5;font-size:13px';w.appendChild(p);c.appendChild(w);
+  var a=el('span','\u2192');a.style.cssText='flex:none;width:38px;height:38px;border-radius:50%;background:#fde68a;color:#064e3b;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700';c.appendChild(a);
+  return c;
+}
 function paint(){
   var done=dtoday().a.filter(function(x){return x>=0}).length;
   ig=$('igfollow')||ig;box.textContent='';
-  [greetCard(),ig,statCards(done),window.weeklyCard&&window.weeklyCard(),challengeCard(done),cards,el('h3','Quick actions'),quick(),mine()].forEach(function(n){if(n)box.appendChild(n)});
+  [greetCard(),workCard(),ig,statCards(done),window.weeklyCard&&window.weeklyCard(),challengeCard(done),cards,el('h3','Quick actions'),quick(),mine()].forEach(function(n){if(n)box.appendChild(n)});
 }
 function safePaint(){try{paint();keepCards()}catch(e){console.error(e)}}
 var base=window.drawHome;window.drawHome=function(){base.apply(this,arguments);safePaint()};
