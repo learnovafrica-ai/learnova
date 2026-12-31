@@ -38,11 +38,41 @@ try{
   blk.replace(/\{id:(\d+),t:"([^"]+)"/g,(m,i,t)=>{COURSE_T[+i]=t});
   JSON.parse(fs.readFileSync(path.join(__dirname,'public','new-courses.json'),'utf8')).forEach(c=>{if(c&&c.id&&c.t)COURSE_T[+c.id]=c.t});
 }catch(e){console.log('Course titles not loaded:',e.message)}
+// Sign-up codes: the account is created only after the person types the code sent to that email.
+const pending=new Map();
+async function signupCode(r,email,code,create){
+  const now=Date.now(),p=pending.get(email)||{sent:[]};
+  if(code){
+    if(!p.code||p.exp<now)return send(r,400,{error:'That code has expired. Tap Send a new code.'});
+    if(p.code!==code){if(++p.tries>=5)delete p.code;return send(r,400,{error:p.code?'That code is not correct.':'Too many wrong tries. Tap Send a new code.'})}
+    if(Object.values(db.users).some(x=>x.email===email))return send(r,409,{error:'Account already exists'});
+    pending.delete(email);return create();
+  }
+  p.sent=p.sent.filter(t=>now-t<864e5);
+  if(p.code&&p.exp>now&&now-p.sent[p.sent.length-1]<6e4)return send(r,200,{needCode:1});
+  if(p.sent.length>=5||limited('signup-mail',30))return send(r,429,{error:'Too many codes requested. Try again later.'});
+  const c=String(crypto.randomInt(100000,1000000));p.sent.push(now);pending.set(email,p);
+  const x=await fetch(RURL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+RKEY},body:JSON.stringify({from:FROM,to:[email],subject:'Your learnOVA code: '+c,html:'<div style="font-family:system-ui,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#172948"><p>Your learnOVA sign-up code is</p><p style="font-size:32px;font-weight:800;letter-spacing:6px">'+c+'</p><p>It works for 10 minutes. If you did not ask for it, ignore this email.</p></div>'+mailFooter().html,text:'Your learnOVA sign-up code is '+c+'. It works for 10 minutes. If you did not ask for it, ignore this email.'+mailFooter().text})});
+  if(!x.ok){console.log('Resend REJECTED a sign-up code',x.status,(await x.text()).slice(0,300));return send(r,502,{error:'We could not send the code to that email. Please try again shortly.'})}
+  Object.assign(p,{code:c,exp:now+10*6e4,tries:0});
+  return send(r,200,{needCode:1});
+}
+// Follow footer under every email to learners. Each address can be changed on the server if a handle differs.
+function mailFooter(){
+  const e=process.env,wa=e.WHATSAPP_URL||'';
+  const soc=[['TikTok',e.TIKTOK_URL||'https://www.tiktok.com/@learnovafrica'],['Instagram',e.INSTAGRAM_URL||'https://www.instagram.com/learnovafrica'],['Facebook',e.FACEBOOK_URL||'https://www.facebook.com/learnovafrica'],['WhatsApp',wa]];
+  const pages=APPURL?[['About Us',APPURL+'/about.html'],['Privacy Policy',APPURL+'/privacy.html']]:[];
+  const pill='display:inline-block;margin:5px 3px;padding:9px 14px;border:2px solid #e97022;border-radius:999px;color:#ffffff;font-weight:700;font-size:13px;text-decoration:none';
+  return {html:'<div style="font-family:system-ui,Arial,sans-serif;max-width:520px;margin:auto;background:#152643;color:#ffffff;text-align:center;padding:24px 16px;border-radius:16px"><div style="font-size:19px;font-weight:800;margin-bottom:4px">Follow learnOVA Africa</div><div style="font-size:13px;margin-bottom:12px">Follow us @learnovafrica on TikTok, Instagram, Facebook and WhatsApp</div>'+
+      soc.map(s=>s[1]?'<a href="'+esc(s[1])+'" style="'+pill+'">'+s[0]+'</a>':'<span style="'+pill+'">'+s[0]+'</span>').join('')+
+      (pages.length?'<div style="border-top:1px solid #2d4470;margin-top:16px;padding-top:8px">'+pages.map(p=>'<a href="'+esc(p[1])+'" style="display:block;padding:7px;color:#cbd5e1;font-size:14px;text-decoration:none">'+esc(p[0])+'</a>').join('')+'</div>':'')+'</div>',
+    text:'\n\n--\nFollow us @learnovafrica on TikTok, Instagram, Facebook and WhatsApp\n'+soc.concat(pages).filter(s=>s[1]).map(s=>s[0]+': '+s[1]).join('\n')};
+}
 function mailUser(to,subject,heading,paras,btn){
   if(!RKEY||!/^\S+@\S+\.\S+$/.test(to||'')){if(!RKEY)console.log('Email to learner skipped ('+subject+'): RESEND_API_KEY is missing');return}
   const link=APPURL||'';
-  const html='<div style="font-family:system-ui,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#172948"><div style="font-size:22px;font-weight:800;color:#ab4e11;margin-bottom:14px">learnOVA</div><h2 style="margin:0 0 12px;font-size:22px">'+esc(heading)+'</h2>'+paras.map(p=>'<p style="margin:10px 0;line-height:1.6;font-size:15px">'+esc(p)+'</p>').join('')+(link?'<p style="margin:22px 0"><a href="'+esc(link)+'" style="background:#ab4e11;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px;display:inline-block">'+esc(btn||'Open learnOVA')+'</a></p>':'')+'<p style="color:#586b85;font-size:12px;margin-top:26px">You are getting this because you have a learnOVA account.</p></div>';
-  const text=heading+'\n\n'+paras.join('\n\n')+(link?'\n\n'+(btn||'Open learnOVA')+': '+link:'');
+  const html='<div style="font-family:system-ui,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#172948"><div style="font-size:22px;font-weight:800;color:#ab4e11;margin-bottom:14px">learnOVA</div><h2 style="margin:0 0 12px;font-size:22px">'+esc(heading)+'</h2>'+paras.map(p=>'<p style="margin:10px 0;line-height:1.6;font-size:15px">'+esc(p)+'</p>').join('')+(link?'<p style="margin:22px 0"><a href="'+esc(link)+'" style="background:#ab4e11;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px;display:inline-block">'+esc(btn||'Open learnOVA')+'</a></p>':'')+'<p style="color:#586b85;font-size:12px;margin-top:26px">You are getting this because you have a learnOVA account.</p></div>'+mailFooter().html;
+  const text=heading+'\n\n'+paras.join('\n\n')+(link?'\n\n'+(btn||'Open learnOVA')+': '+link:'')+mailFooter().text;
   fetch(RURL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+RKEY},body:JSON.stringify({from:FROM,to:[to],subject,html,text})})
     .then(x=>{if(!x.ok)x.text().then(t=>console.log('Resend REJECTED the email to a learner',x.status,t.slice(0,300)));else console.log('Email sent to learner: '+subject)}).catch(e=>console.log('Resend failed',e.message));
 }
@@ -251,7 +281,7 @@ function addBuildToPortfolio(id,c,b){
   return true;
 }
 function pub(u){const d=db.docs['portfolio/'+u];if(!d||!d.published)return null;
-  return {slug:slug(u),name:nameOf(u),av:avOf(u),headline:d.headline,bio:d.bio,skills:d.skills,items:d.items,open:d.open,completed:done(u),verified:verified(u),built:builtList(u),contact:d.showContact?d.contact:''}}
+  return {slug:slug(u),name:nameOf(u),av:avOf(u),headline:d.headline,edu:(db.docs['data/users/'+u+'/profile']||{}).edu||'',bio:d.bio,skills:d.skills,items:d.items,open:d.open,completed:done(u),verified:verified(u),built:builtList(u),contact:d.showContact?d.contact:''}}
 
 const MINP=+process.env.MIN_PAYOUT||5;
 // Referral earnings are counted on the server: $1 for each friend who signed up under a code the user really owns AND has bought at least one course.
@@ -277,7 +307,8 @@ const gigsAll=()=>Object.keys(db.docs).filter(k=>k.startsWith('gigs/')).map(k=>O
 const mordersAll=()=>Object.keys(db.docs).filter(k=>k.startsWith('morders/')).map(k=>Object.assign({id:k.slice(8)},db.docs[k]));
 const orderPaid=u=>mordersAll().filter(o=>o.buyer===u&&o.status!=='refunded').reduce((a,o)=>a+o.price,0);
 const sold=u=>Math.round(mordersAll().filter(o=>o.seller===u&&o.status==='completed').reduce((a,o)=>a+o.price*(1-FEE),0)*100)/100;
-const wallet=u=>Math.round((deposited(u)+earned(u)+sold(u)-spent(u)-orderPaid(u)-withdrawn(u))*100)/100;
+const moved=u=>Object.keys(db.docs).filter(k=>k.startsWith('transfers/')).reduce((a,k)=>{const t=db.docs[k];return a+(t.to===u?t.amount:0)-(t.from===u?t.amount:0)},0);
+const wallet=u=>Math.round((deposited(u)+earned(u)+sold(u)+moved(u)-spent(u)-orderPaid(u)-withdrawn(u))*100)/100;
 const avail=u=>Math.max(0,wallet(u));
 const _cf=parseFloat(process.env.CASHOUT_FEE_PCT);const CASH_FEE=(isNaN(_cf)?1:Math.min(20,Math.max(0,_cf)))/100;
 const r2=n=>Math.round(n*100)/100;
@@ -326,8 +357,7 @@ const omc=(c,learner)=>{const m=(db.docs['omsg/'+c]||{msgs:[]}).msgs,l=m[m.lengt
 const muted=u=>!!(db.users[u]&&db.users[u].muted);
 const CALLS=new Map();
 const nm=u=>{const n=nameOf(u);return n==='Learner'?'Student':n};
-const AVN=21;
-const avOf=u=>{const v=(db.docs['avatar/'+u]||{}).v||'';return (/^e:\d{1,2}$/.test(v)&&+v.slice(2)<AVN||/^p:[a-f0-9]{24}$/.test(v)?v:'')+((db.users[u]||{}).vbadge?'|v':'')};
+const avOf=u=>{const v=(db.docs['avatar/'+u]||{}).v||'';return (/^p:[a-f0-9]{24}$/.test(v)?v:'')+((db.users[u]||{}).vbadge?'|v':'')};
 const ownedOf=u=>((db.docs['data/users/'+u+'/profile']||{}).owned||[]).map(Number).filter(n=>![9,10,17].includes(n));
 // ---- Study reminders (Web Push): a nudge about every 6 hours, sent even when the app is closed. Skipped at night (22:00 to 07:00 on the learner's own clock) and while the learner is already in the app.
 const push=require('./push').createPush(()=>db,()=>save(),'mailto:'+(process.env.ADMIN_EMAIL||'admin@learnova.app'));
@@ -392,13 +422,7 @@ const rl={};function limited(u,max=15){const n=Date.now(),a=(rl[u]=(rl[u]||[]).f
 const pkey=(a,b)=>[a,b].sort().join('_');
 const AUTO=(+process.env.AUTO_RELEASE_DAYS||3)*864e5;
 let lastSweep=0;
-function sweep(){
-  let ch=false;
-  for(const k of Object.keys(db.docs)){if(!k.startsWith('morders/'))continue;const o=db.docs[k];
-    if(o.status==='delivered'&&o.deliveredAt&&Date.now()-o.deliveredAt>=AUTO){o.status='completed';o.auto=true;ch=true}}
-  if(ch)save();
-}
-setInterval(sweep,600000).unref();
+// Payment is released only when the buyer confirms (or the admin decides a dispute).
 // ---- learnOVA bot brain (bot-brain.js): deep answers inside and outside the app. Needs ANTHROPIC_API_KEY; otherwise the offline bot answers.
 const brain=require('./bot-brain').createBrain({titles:COURSE_T,prices:Object.fromEntries(Object.entries(PRICES).filter(([c])=>!RETIRED.includes(+c))),
   facts:{TEACH_PRICE:(+process.env.TEACH_PRICE>=0.5?+process.env.TEACH_PRICE:1),MIN_DEPOSIT:MIND,MIN_PAYOUT:MINP,CASH_FEE:Math.round(CASH_FEE*10000)/100,FEE_PCT:Math.round(FEE*10000)/100,AUTO_DAYS:Math.round(AUTO/864e5*100)/100}});
@@ -523,8 +547,8 @@ function mailFor(key,now,was){
     if(now==='approved')to(who,'Your '+what+' is live','Approved: '+x.title,['Your '+what+' can now be seen on learnOVA.']);
     if(now==='rejected')to(who,'Your '+what+' was not approved','Not approved: '+x.title,[...note,'You can edit it and send a new one.'])}
   if(kind==='morders'){const t='Order: '+x.title+', '+fiat(x.price),ref='Reference: '+code;
-    if(now==='paid'){to(x.seller,'You have a new order','New order received',[t,ref,x.note?'Buyer note: '+x.note:'Open the app to see the details and deliver on time.']);to(x.buyer,'Order placed','Your order was placed',[t,ref,'We will email you when the seller delivers.'])}
-    if(now==='delivered')to(x.buyer,'Your order was delivered','Please check your order',[t,ref,'Accept it if you are happy, or raise a dispute in the app.'],'Check my order');
+    if(now==='paid'){to(x.seller,'You have a new order','New order received',[t,ref,x.note?'Buyer note: '+x.note:'Open the app to see the details and deliver on time.']);to(x.buyer,'Order placed','Your order was placed',[t,ref,'We will email you when the seller marks it as paid.'])}
+    if(now==='delivered')to(x.buyer,'Please confirm your order','The seller marked your order as paid',[t,ref,'Confirm in the app once you have your work, or open a dispute.'],'Confirm my order');
     if(now==='completed')to(x.seller,'Order completed','You have been paid',[t,ref,'Your earnings are in your wallet.']);
     if(now==='refunded'){to(x.buyer,'Order refunded','Your order was refunded',[t,ref]);to(x.seller,'Order refunded','An order was refunded',[t,ref])}
     if(now==='disputed'){to(x.buyer,'Dispute received','We are reviewing your dispute',[t,ref]);to(x.seller,'An order is in dispute','Order under review',[t,ref,'Our team will look at it and decide.'])}}
@@ -596,7 +620,7 @@ async function googleSignIn(r,j){
   db.users[id].google=c.sub;
   return startSession(r,id,isNew?{new:true}:{});
 }
-/* Company training and workshops: a company sends a request from /training.html (no account needed). */
+/* Company training and workshops: a company sends a request from /training.html (sign in required). */
 const TRAIN_TOPICS=['AI Tools Essentials','Excel for Work','Cyber Security','Digital Marketing','Business Administration','Financial Literacy','Graphic Design with Canva','Content Creation','Data Science','Health & Wellbeing','Something else'];
 const TRAIN_FORMATS=['At our workplace','Online','A mix of both','Not sure yet'],TRAIN_LENGTHS=['Half-day workshop','One-day workshop','Several sessions over weeks','Not sure yet'],TRAIN_STATUS=['new','contacted','booked','closed'];
 function trainingRequest(q,r,j){
@@ -623,7 +647,6 @@ function trainingRequest(q,r,j){
 }
 function api(q,r,j){
   const u=q.url.split('?')[0];
-  if(u==='/api/training/request')return trainingRequest(q,r,j);
   if(u==='/api/google')return googleSignIn(r,j).catch(e=>{console.error('google:',e.message);if(!r.headersSent)send(r,502,{error:'Could not reach Google. Please try again.'})});
   if(u==='/api/signup'||u==='/api/login'){
     const email=String(j.email||'').trim().toLowerCase(),pw=String(j.password||'');
@@ -635,6 +658,7 @@ function api(q,r,j){
       if((name.match(/\p{L}/gu)||[]).length<2)return send(r,400,{error:'Please type your name to create your account.'});
       const {rc,bad}=friendCode(j.ref);
       if(bad)return send(r,400,{error:'That friend code was not found. Check it or leave it empty.'});
+      if(RKEY){signupCode(r,email,String(j.code||'').trim(),()=>startSession(r,newAccount(email,pw,name,rc))).catch(e=>{console.error('signup code:',e.message);if(!r.headersSent)send(r,502,{error:'We could not send the code. Please try again shortly.'})});return}
       id=newAccount(email,pw,name,rc);
     }else if(!id||db.users[id].hash!==hash(pw,db.users[id].salt))return send(r,401,{error:'Wrong email or password'});
     return startSession(r,id);
@@ -666,18 +690,35 @@ function api(q,r,j){
     save();return send(r,200,{ok:1});
   }
   if(u==='/api/rate')return send(r,200,{rate:cediRate()});
+  if(u==='/api/certificate/check'){ // public: what the QR code on a certificate asks
+    const sl=String(j.slug||''),c=+j.course,uid=sl.length>=6&&Object.keys(db.users).find(k=>k.startsWith(sl));
+    if(!uid||db.users[uid].banned||!COURSE_T[c])return send(r,200,{valid:false});
+    const f=finalsOf(uid)[c],valid=(f&&f.status==='approved')||exemptOf(uid).includes(c);
+    return send(r,200,valid?{valid:true,name:nameOf(uid),course:COURSE_T[c]}:{valid:false});
+  }
   if(u==='/api/portfolio/public'){
     const sl=String(j.slug||'');const uid=sl.length>=6&&Object.keys(db.users).find(k=>k.startsWith(sl)),p=uid&&!db.users[uid].banned&&pub(uid);
     return p?send(r,200,p):send(r,404,{error:'Portfolio not found'});
   }
+  if(u==='/api/course/ratings'){ // public: averages only, no names
+    const out={};for(const k in db.docs){if(!k.startsWith('crate/'))continue;const v=Object.values(db.docs[k]);if(v.length)out[k.slice(6)]={avg:Math.round(v.reduce((a,n)=>a+n,0)/v.length*10)/10,n:v.length}}
+    const say=Object.keys(db.docs).filter(k=>k.startsWith('csay/')).map(k=>db.docs[k]).filter(x=>db.users[x.uid]&&!db.users[x.uid].banned).sort((a,b)=>b.at-a.at).slice(0,6)
+      .map(x=>({text:x.text,name:String(nm(x.uid)).split(' ')[0],course:COURSE_T[x.course]||'',stars:(db.docs['crate/'+x.course]||{})[x.uid]||0}));
+    return send(r,200,{ratings:out,comments:say});
+  }
+  if(u==='/api/jobs/public'){ // visitors: approved posts only, with no contacts, ids or personal names
+    const day=new Date().toISOString().slice(0,10),clean=t=>String(t||'').replace(/\S+@\S+\.\S+|\+?\d[\d ()-]{7,}\d/g,'[sign up to contact]');
+    return send(r,200,{jobs:Object.keys(db.docs).filter(k=>k.startsWith('jobs/')).map(k=>db.docs[k]).filter(x=>x.status==='approved'&&!(x.deadline&&x.deadline<day)).sort((a,b)=>b.at-a.at).slice(0,100)
+      .map(x=>({type:x.type||'freelance',title:clean(x.title),desc:clean(x.desc),budget:clean(x.budget),org:clean(x.org),deadline:x.deadline||'',link:x.type==='programme'&&/^https:\/\//.test(x.link||'')?x.link:''}))});
+  }
   if(u==='/api/config')return send(r,200,{info:MERCHANT,instagram:IG_URL,botAI:brain.enabled,google:GID});
   const id=db.sessions[(q.headers.authorization||'').replace('Bearer ','')];
   if(!id)return send(r,401,{error:'Sign in required'});
-  if(Date.now()-lastSweep>1000){lastSweep=Date.now();sweep()}
   const me0=db.users[id];
   if(!me0||me0.banned)return send(r,401,{error:'Sign in required'});
   if(!me0.seen||Date.now()-me0.seen>36e5){me0.seen=Date.now();save()}
   SEEN.set(id,Date.now());
+  if(u==='/api/training/request')return trainingRequest(q,r,j);
   // ---- Homepage PDFs: the admin uploads PDFs only; every signed-in learner sees them on Home (second card) and reads them right there.
   // ---- Full lessons: Premium only. Files live outside public/, so Standard learners and visitors cannot fetch them.
   if(u==='/api/lessons'){
@@ -782,7 +823,6 @@ function api(q,r,j){
   if(u.startsWith('/api/avatar/')){
     const old=(db.docs['avatar/'+id]||{}).v||'',dropOld=()=>{if(/^p:/.test(old))fileDrop(old.slice(2))};
     if(u==='/api/avatar/me')return send(r,200,{av:avOf(id)});
-    if(u==='/api/avatar/set'){const n=Math.floor(+j.preset);if(!(n>=0&&n<AVN))return send(r,400,{error:'Pick one of the avatars'});dropOld();db.docs['avatar/'+id]={v:'e:'+n};save();return send(r,200,{av:avOf(id)})}
     if(u==='/api/avatar/clear'){dropOld();delete db.docs['avatar/'+id];save();return send(r,200,{av:avOf(id)})}
     if(u==='/api/avatar/upload'){
       if(limited('av:'+id,6))return send(r,429,{error:'Too many tries. Wait a minute and try again.'});
@@ -1090,6 +1130,40 @@ function api(q,r,j){
       db.docs['momo/'+id]={number,name,network};save();
     }
     return send(r,200,{momo:db.docs['momo/'+id]||null});
+  }
+  if(u==='/api/course/rate'){ // one rating per learner per course, only for owners; no stars = just read mine
+    const c=Number(j.course),n=Number(j.stars);
+    if(!Number.isInteger(c)||!ownedOf(id).includes(c))return send(r,403,{error:'Only learners with this course can rate it.'});
+    if(j.stars!==undefined){if(!Number.isInteger(n)||n<1||n>5)return send(r,400,{error:'Choose 1 to 5 stars'});db.docs['crate/'+c]=Object.assign({},db.docs['crate/'+c],{[id]:n});save()}
+    const key='csay/'+c+':'+id;
+    if(j.comment!==undefined){
+      const t=String(j.comment).replace(/\s+/g,' ').trim();
+      if(!t){delete db.docs[key];save()}else{
+        if(muted(id))return send(r,403,{error:'Your posting has been paused. Contact the admin.'});
+        if(!(db.docs['crate/'+c]||{})[id])return send(r,400,{error:'Choose your stars first'});
+        if(t.length<10||t.length>200)return send(r,400,{error:'Write 10 to 200 characters'});
+        if(/https?:|www\.|\.(com|net|org|io)\b|@|\d[\d ()-]{6,}/i.test(t))return send(r,400,{error:'Please leave out links, emails and phone numbers'});
+        if(limited('say:'+id,5))return send(r,429,{error:'Too many tries. Wait a minute.'});
+        db.docs[key]={uid:id,course:c,text:t,at:Date.now()};save();
+      }
+    }
+    return send(r,200,{mine:(db.docs['crate/'+c]||{})[id]||0,comment:(db.docs[key]||{}).text||''});
+  }
+  if(u==='/api/wallet/send'){
+    const bad=m=>send(r,400,{error:m});
+    if(limited('send:'+id,10))return send(r,429,{error:'Too many tries. Wait a minute and try again.'});
+    const email=String(j.email||'').trim().toLowerCase(),to=Object.keys(db.users).find(k=>db.users[k].email===email),amt=r2(+j.amount);
+    if(muted(id))return bad('Your marketplace access has been paused. Contact the admin.');
+    if(!to||db.users[to].banned)return bad('No learnOVA account uses that email');
+    if(to===id)return bad('You cannot send money to yourself');
+    if(!(amt>=1))return bad('Send at least $1');
+    if(amt>avail(id))return bad('You only have $'+avail(id).toFixed(2));
+    if(j.check)return send(r,200,{name:nm(to)});
+    const code='TRF-'+crypto.randomBytes(4).toString('hex').toUpperCase(),from=db.users[id].email;
+    db.docs['transfers/'+code]={from:id,to,amount:amt,at:Date.now()};save();
+    mailUser(email,'You received $'+amt.toFixed(2),'Money received',[from+' sent you $'+amt.toFixed(2)+'.','Reference: '+code]);
+    mailUser(from,'You sent $'+amt.toFixed(2),'Money sent',['You sent $'+amt.toFixed(2)+' to '+email+'.','Reference: '+code]);
+    return send(r,200,{ok:1,balance:wallet(id)});
   }
   if(u==='/api/wallet')return send(r,200,{balance:wallet(id),withdrawable:avail(id)});
   if(u==='/api/referrals'){const list=refsOf(id);return send(r,200,{joined:list.length,bought:list.filter(x=>x.bought).length,earned:earned(id),list:list.sort((a,b)=>b.at-a.at).map((x,i)=>({n:i+1,bought:x.bought}))})}
@@ -1525,12 +1599,12 @@ function api(q,r,j){
       const cat=String(j.category||'All');
       const gigs=gigsAll().filter(g=>g.status==='approved'&&!muted(g.uid)&&(cat==='All'||g.category===cat)).sort((a,b)=>b.at-a.at).map(g=>{
         const rs=mordersAll().filter(o=>o.gig===g.id&&o.stars);
-        return {id:g.id,uid:g.uid,seller:nm(g.uid),av:avOf(g.uid),title:g.title,desc:g.desc,price:g.price,days:g.days,category:g.category,verified:verified(g.uid).length>0,
+        return {id:g.id,uid:g.uid,seller:nm(g.uid),av:avOf(g.uid),title:g.title,img:g.img||'',desc:g.desc,price:g.price,days:g.days,category:g.category,verified:verified(g.uid).length>0,
           rating:rs.length?Math.round(rs.reduce((a,o)=>a+o.stars,0)/rs.length*10)/10:0,reviews:rs.length,mine:g.uid===me}});
       return send(r,200,{gigs});
     }
     if(u==='/api/m/mine'){
-      const view=o=>({id:o.id,title:o.title,price:o.price,status:o.status,note:o.note,delivery:o.delivery,dispute:o.dispute||'',autoAt:o.deliveredAt?o.deliveredAt+AUTO:0,stars:o.stars||0,earn:Math.round(o.price*(1-FEE)*100)/100,buyer:nm(o.buyer),seller:nm(o.seller),buyerAv:avOf(o.buyer),sellerAv:avOf(o.seller),at:o.at});
+      const view=o=>({id:o.id,title:o.title,price:o.price,status:o.status,note:o.note,contact:o.contact||'',dispute:o.dispute||'',stars:o.stars||0,earn:Math.round(o.price*(1-FEE)*100)/100,buyer:nm(o.buyer),seller:nm(o.seller),buyerAv:avOf(o.buyer),sellerAv:avOf(o.seller),at:o.at});
       return send(r,200,{canSell:done(me).length>0,fee:Math.round(FEE*100),
         gigs:gigsAll().filter(g=>g.uid===me).map(g=>({id:g.id,title:g.title,price:g.price,status:g.status,category:g.category})),
         selling:mordersAll().filter(o=>o.seller===me).sort((a,b)=>b.at-a.at).map(view),buying:mordersAll().filter(o=>o.buyer===me).sort((a,b)=>b.at-a.at).map(view)});
@@ -1543,7 +1617,8 @@ function api(q,r,j){
       if(!(price>=3&&price<=500))return bad('The price must be between $3 and $500');
       if(!(days>=1&&days<=60))return bad('Delivery time must be 1 to 60 days');
       if(gigsAll().filter(g=>g.uid===me&&g.status!=='rejected').length>=10)return bad('You can have up to 10 services');
-      db.docs['gigs/'+crypto.randomBytes(3).toString('hex')]={uid:me,title,desc,price,days,category:CATS.includes(j.category)?j.category:'Other',status:'pending',at:Date.now()};
+      let img='';if(j.image){const f=takeFile(j.image,250000,['image/jpeg','image/png','image/webp']);if(typeof f==='string')return bad(f.replace('file','picture'));img=newFile(me,'gig',f.mime,f.buf)}
+      db.docs['gigs/'+crypto.randomBytes(3).toString('hex')]={img,uid:me,title,desc,price,days,category:CATS.includes(j.category)?j.category:'Other',status:'pending',at:Date.now()};
       save();return send(r,200,{ok:1});
     }
     if(u==='/api/m/order'){
@@ -1551,18 +1626,23 @@ function api(q,r,j){
       if(!g||g.status!=='approved'||(db.users[g.uid]||{}).banned)return bad('This service is not available');
       if(g.uid===me)return bad('You cannot order your own service');
       if(muted(me))return bad('Your marketplace access has been paused. Contact the admin.');
+      const contact=tx(j.contact,100);if(contact.length<6)return bad('Add a phone number or email so the seller can contact you');
       const bal=wallet(me);if(bal<g.price)return bad('Your wallet has $'+bal.toFixed(2)+' but this costs $'+g.price.toFixed(2)+'. Tap Deposit on Home to add money first.');
-      db.docs['morders/ORD-'+crypto.randomBytes(3).toString('hex').toUpperCase()]={buyer:me,seller:g.uid,gig:j.gig,title:g.title,price:g.price,status:'paid',note:tx(j.note,300),delivery:'',at:Date.now()};
+      db.docs['morders/ORD-'+crypto.randomBytes(3).toString('hex').toUpperCase()]={buyer:me,seller:g.uid,gig:j.gig,title:g.title,price:g.price,status:'paid',contact,note:tx(j.note,300),delivery:'',at:Date.now()};
       save();return send(r,200,{ok:1,balance:wallet(me)});
     }
-    if(u==='/api/m/deliver'){const o=ord();if(!o||o.seller!==me||o.status!=='paid')return bad();const m=tx(j.msg,500);if(m.length<3)return bad('Describe or link your finished work');o.status='delivered';o.delivery=m;o.deliveredAt=Date.now();save();return send(r,200,{ok:1})}
+    if(u==='/api/m/deliver'){const o=ord();if(!o||o.seller!==me||o.status!=='paid')return bad();o.status='delivered';o.deliveredAt=Date.now();save();return send(r,200,{ok:1})}
     if(u==='/api/m/decline'){const o=ord();if(!o||o.seller!==me||o.status!=='paid')return bad();o.status='refunded';save();return send(r,200,{ok:1})}
     if(u==='/api/m/accept'){const o=ord();if(!o||o.buyer!==me||o.status!=='delivered')return bad();o.status='completed';save();return send(r,200,{ok:1})}
-    if(u==='/api/m/dispute'){const o=ord();if(!o||o.buyer!==me||o.status!=='delivered')return bad();o.status='disputed';o.dispute=tx(j.note,300)||'No reason given';save();return send(r,200,{ok:1})}
+    if(u==='/api/m/dispute'){const o=ord();if(!o||(o.buyer!==me&&o.seller!==me)||o.status!=='delivered')return bad();o.status='disputed';o.dispute=tx(j.note,300)||'No reason given';save();return send(r,200,{ok:1})}
     if(u==='/api/m/rate'){const o=ord(),n=Math.round(+j.stars);if(!o||o.buyer!==me||o.status!=='completed'||o.stars||!(n>=1&&n<=5))return bad();o.stars=n;save();return send(r,200,{ok:1})}
   }
   if(u.startsWith('/api/admin/')){
     if(!ADMIN||db.users[id].email!==ADMIN)return send(r,403,{error:'Admin only'});
+    if(u==='/api/admin/comments'){
+      if(j.del&&String(j.del).startsWith('csay/')){delete db.docs[j.del];save()}
+      return send(r,200,{list:Object.keys(db.docs).filter(k=>k.startsWith('csay/')).map(k=>({key:k,text:db.docs[k].text,name:nm(db.docs[k].uid),course:COURSE_T[db.docs[k].course]||'',at:db.docs[k].at})).sort((a,b)=>b.at-a.at)});
+    }
     if(u==='/api/admin/alerts')return send(r,200,{items:adminItems(),rate:cediRate()});
     if(u==='/api/admin/rate'){const v=Math.round(Number(j.rate)*100)/100;if(!(v>=5&&v<=50))return send(r,400,{error:'Enter how many cedis make 1 dollar (5 to 50).'});db.settings=Object.assign({},db.settings,{cedi:v});save();return send(r,200,{rate:v})}
     if(u==='/api/admin/push'){
@@ -1797,7 +1877,7 @@ const server=http.createServer((q,r)=>{
   }
   const fm=/^\/f\/([a-f0-9]{24})$/.exec(q.url.split('?')[0]);
   if(fm){const m=db.docs['files/'+fm[1]];
-    if(!m||m.kind!=='avatar'||q.method!=='GET'){r.writeHead(404);return r.end('Not found')}
+    if(!m||!['avatar','gig'].includes(m.kind)||q.method!=='GET'){r.writeHead(404);return r.end('Not found')}
     return fileLoad(fm[1]).then(b=>{if(!b){r.writeHead(404);return r.end('Not found')}r.writeHead(200,{'Content-Type':m.mime,'Content-Length':b.length,'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'});r.end(b)});
   }
   let f;try{f=decodeURIComponent(q.url.split('?')[0])}catch(e){r.writeHead(400);return r.end('Bad request')}

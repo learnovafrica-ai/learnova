@@ -1,3 +1,13 @@
+# Certificate QR code
+
+- Each certificate now has a QR code (`public/qr.js`) that opens `/portfolio.html` and says whether the certificate is real (`/api/certificate/check`). Certificates printed before this have no code.
+
+# Visitor page: sign in for company training, and FAQs
+
+- Company training requests now need an account, on the visitor page, on `/training.html` and on the server. After signing in from there, the user lands on the form.
+- The visitor page menu has a new FAQs page (answers are in `public/landing.js`). Cache `learnova-v246`.
+- Practice on the visitor page opens the app's Practice page without an account. The essay test is hidden there. Cache `learnova-v247`.
+
 # Work tab: Programmes and Guides
 
 - Programmes: a short list of official programme pages (`public/work-programs.js`, checked 31 Dec 2026) plus company submissions. Approve them in Admin > Jobs. They hide after the closing date.
