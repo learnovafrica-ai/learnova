@@ -65,7 +65,7 @@ function mine(){
 }
 var ig=null;
 function workCard(){
-  var c=btn('dwork',function(){go('work')});
+  var c=btn('dwork',function(){window.WT='';go('work')});
   c.style.cssText='display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;text-align:left;border:2px solid #fde68a;border-radius:22px;padding:18px;margin:0;cursor:pointer;color:#fff;background:linear-gradient(120deg,#047857,#0f766e 55%,#1d4ed8);box-shadow:0 10px 26px rgba(16,185,129,.45)';
   
   var w=el('span');w.style.cssText='flex:1;display:block';

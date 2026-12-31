@@ -39,9 +39,10 @@
     $('wb').innerHTML=card('Trainings and workshops for companies','learnOVA for teams','Want your staff trained? Tell us the topic, the number of people and when, and we will get back to you with a plan and a price.','<a class="btn" style="text-decoration:none;display:block;text-align:center" href="/training.html">Request a training</a>');
   };
   function sec(t,items){return '<details class="lesson"><summary style="cursor:pointer;font-weight:700">'+t+'</summary><ul style="padding-left:18px;line-height:1.6">'+items.map(function(i){return '<li>'+i+'</li>'}).join('')+'</ul></details>'}
-  window.wguides=function(){
-    $('wb').innerHTML='<h3>Getting a job</h3>'+
-      sec('1. Get ready',['Pick one or two kinds of work to aim for.','Finish a course in that area and do its practical tasks.','Publish your portfolio in the Portfolio tab.'])+
+  window.LNPROGRAMMES=LIST;
+  window.wguides=function(el){
+    (el||$('wb')).innerHTML='<h3>Getting a job</h3>'+
+      sec('1. Get ready',['Pick one or two kinds of work to aim for.','Finish a course in that area and do its practical tasks.','Publish your portfolio on the Portfolio page.'])+
       sec('2. Write your CV',['Keep it to one or two pages.','Put your contacts, a short summary, skills, projects, education and experience.','Change the summary and skills to match each job. Only write what is true.'])+
       sec('3. Apply',['Read the whole advert and follow its instructions.','Write a short message: the role, why you fit, and one example of your work.','Keep a list of where and when you applied, and follow up politely.'])+
       sec('4. Interview',['Learn what the organisation does.','Practise answers using a real example: the situation, what you did and the result.','Prepare two questions to ask them.'])+

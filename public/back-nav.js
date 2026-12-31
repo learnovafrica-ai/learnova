@@ -19,8 +19,15 @@
 
   go = function (v) {
     if (v !== curV) spots[depth] = window.scrollY;
+    if (curV === 'work' && v !== 'work') try { history.replaceState({ ln: 'work', wt: window.WT, n: depth, sub: (history.state || {}).sub }, ''); } catch (e) { }
     _go(v);
-    if (v !== curV) { curV = v; if (!fromPop) push({ ln: v, n: ++depth }); }
+    if (v === 'work' && curV === 'work' && !window.WT) try { history.replaceState({ ln: 'work', n: depth }, ''); } catch (e) { }
+    if (v !== curV) { curV = v; if (!fromPop) push({ ln: v, wt: v === 'work' ? window.WT : '', n: ++depth }); }
+  };
+  /* a page inside Work gets its own history entry, so Back returns to the Work list */
+  window.openWork = function (t) {
+    spots[depth] = window.scrollY; window.WT = t; drawWork(); window.scrollTo(0, 0);
+    push({ ln: 'work', wt: t, sub: 1, n: ++depth });
   };
   /* the Back button on screen: return to the screen you came from, at the same place; Home only if there is none */
   window.goBack = function () { if (depth > 0) history.back(); else go('home'); };
@@ -62,7 +69,7 @@
       }
       var s = e.state, v = s && s.ln;
       depth = (s && s.n) || 0;
-      if (v && $(v)) { curV = v; _go(v); restore(); }
+      if (v && $(v)) { if (v === 'work') window.WT = s.wt || ''; curV = v; _go(v); restore(); }
       else if (!v) { curV = 'home'; _go('home'); }
     } finally { fromPop = false; }
   });

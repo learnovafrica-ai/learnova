@@ -19,7 +19,8 @@ button{margin-top:18px;width:100%;border:0;border-radius:999px;padding:14px;back
 <h2>Topics</h2>
 <div class="g"><div class="t"><b>AI Tools Essentials</b><span>Using AI tools for everyday office work.</span></div><div class="t"><b>Excel for Work</b><span>Spreadsheets, formulas and clear reports.</span></div><div class="t"><b>Cyber Security</b><span>Spotting scams and keeping company accounts safe.</span></div><div class="t"><b>Digital Marketing</b><span>Reaching and keeping customers online.</span></div><div class="t"><b>Business Administration</b><span>Planning, records and office processes.</span></div><div class="t"><b>Financial Literacy</b><span>Budgeting, saving and managing money well.</span></div><div class="t"><b>Graphic Design with Canva</b><span>Making posters and social media designs.</span></div><div class="t"><b>Content Creation</b><span>Writing and producing posts and videos.</span></div><div class="t"><b>Data Science</b><span>Turning business data into decisions.</span></div><div class="t"><b>Health &amp; Wellbeing</b><span>Healthy habits and managing stress at work.</span></div></div>
 <h2>Request a training</h2>
-<form id="f">
+<div id="gate" class="t" hidden><b>Sign in to request a training</b><span>You need a learnOVA account to send a request.</span><button type="button" data-auth="in">Sign in</button><button type="button" data-auth="up">Create a free account</button></div>
+<form id="f" hidden>
 <label>Company or organisation<input name="company" required minlength="2" maxlength="80" autocomplete="organization"></label>
 <label>Contact person<input name="name" required minlength="2" maxlength="60" autocomplete="name"></label>
 <label>Work email<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
@@ -34,17 +35,26 @@ button{margin-top:18px;width:100%;border:0;border-radius:999px;padding:14px;back
 <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <label class="c"><input type="checkbox" name="consent" required><span>learnOVA may contact me about this request. See the <a href="/privacy.html">privacy policy</a>.</span></label>
 <button type="submit">Send request</button>
-<div id="msg" role="status"></div>
 </form>
+<div id="msg" role="status"></div>
 <script>
 (function(){
   var f=document.getElementById('f'),m=document.getElementById('msg'),b=f.querySelector('button');
+  var token='';try{token=localStorage.getItem('ln_token')||''}catch(e){}
+  var gate=document.getElementById('gate');
+  function show(signedIn){f.hidden=!signedIn;gate.hidden=signedIn}
+  show(!!token);
+  gate.addEventListener('click',function(e){
+    var a=e.target.getAttribute('data-auth');if(!a)return;
+    try{sessionStorage.setItem('ln_auth',a);sessionStorage.setItem('ln_next','training')}catch(x){}
+    location.assign('/');
+  });
   f.elements.date.min=new Date().toISOString().slice(0,10);
   f.addEventListener('submit',function(e){
     e.preventDefault();b.disabled=true;m.textContent='Sending...';
     var d={};new FormData(f).forEach(function(v,k){d[k]=v});d.consent=f.elements.consent.checked;
-    fetch('/api/training/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
-      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong');return j})})
+    fetch('/api/training/request',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(d)})
+      .then(function(r){if(r.status===401){show(false);throw new Error('Please sign in to send your request.')}return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong');return j})})
       .then(function(j){f.reset();m.textContent='Thank you. We have your request'+(j.code?' (reference '+j.code+')':'')+' and will be in touch.'})
       .catch(function(x){m.textContent=x instanceof TypeError?'Could not send. Check your connection and try again.':x.message})
       .then(function(){b.disabled=false});

@@ -82,10 +82,6 @@
       '<rect class="ova-mouth" x="90" y="98" width="20" height="4.5" rx="2.25" fill="#f8c8a6"/>' +
       '</g>' +
 
-      (new Date().getMonth() === 11 ?  // Santa hat, December only
-        '<g class="ova-santa"><path d="M46 44C54 6 92-10 122 6C146 16 166 24 178 52C160 40 148 38 146 44Z" fill="#d3202a"/>' +
-        '<path d="M70 26Q92 4 120 12" stroke="#fff" stroke-opacity=".3" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-        '<rect x="38" y="36" width="118" height="19" rx="9.5" fill="#fff"/><circle cx="178" cy="56" r="13" fill="#fff"/></g>' : '') +
       '</g>' +   // head
       '</g></g>' + // rig, bob
       '</svg>';

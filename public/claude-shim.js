@@ -47,7 +47,7 @@
       document.body.appendChild(o);
       /* welcome screen first: the waving bot, "Welcome to learnOVA", then the sign up page (tap to skip) */
       var seen=false;try{seen=sessionStorage.getItem('ln_splash')==='1'}catch(e){}
-      if(!seen&&typeof window.bot3d==='function'){
+      if(!seen&&!window.LNLanding&&typeof window.bot3d==='function'){
         var sp=document.createElement('div');sp.setAttribute('role','dialog');sp.setAttribute('aria-label','Welcome to learnOVA');sp.tabIndex=0;
         sp.style.cssText='position:fixed;inset:0;z-index:100;background:#101f37;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:Lexend,system-ui,sans-serif;color:#fff;cursor:pointer;opacity:1;transition:opacity .5s ease;padding:20px;text-align:center';
         sp.innerHTML='<div id="spbot" aria-hidden="true" style="pointer-events:none;width:min(94vw,640px)"><img src="/img/logo-full.jpg" alt="learnOVA" style="display:block;width:100%;height:auto"></div>'+
@@ -89,7 +89,9 @@ var EYE='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="cur
         return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
           .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong');return j})});
       }
-      function signedIn(j,isNew){tok=j.token;uid=j.id;localStorage.setItem('ln_token',tok);localStorage.setItem('ln_uid',uid);if(isNew)localStorage.setItem('ln_tour',uid);o.remove();done()}
+      function signedIn(j,isNew){tok=j.token;uid=j.id;localStorage.setItem('ln_token',tok);localStorage.setItem('ln_uid',uid);if(isNew)localStorage.setItem('ln_tour',uid);o.remove();done();
+        /* someone who came here to request company training goes straight to the form */
+        try{if(sessionStorage.getItem('ln_next')==='training'){sessionStorage.removeItem('ln_next');location.assign('/training.html')}}catch(e){}}
       /* Google (Gmail) button: shown only when the server has a Google client ID and Google's script loads */
       var gReady=false;
       function gDraw(){
@@ -109,6 +111,23 @@ var EYE='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="cur
         };
         document.head.appendChild(sc);
       }).catch(function(){});
+      function codePage(body){
+        var v=document.createElement('div');v.setAttribute('role','dialog');v.setAttribute('aria-label','Enter your code');
+        v.style.cssText='position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;background:#101f37;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;text-align:center';
+        v.innerHTML='<h2 style="margin:0">Check your email</h2><p id="vm" role="status" style="margin:0;max-width:320px"></p><input id="vc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Six digit code" style="font-size:28px;letter-spacing:10px;text-align:center;width:240px;padding:12px;border-radius:12px;border:0"><button id="vg" type="button" style="width:240px;padding:14px;border:0;border-radius:12px;background:#ab4e11;color:#fff;font-size:16px;font-weight:700">Verify and create account</button><button id="vr" type="button" style="background:none;border:0;color:#fff;text-decoration:underline">Send a new code</button><button id="vb" type="button" style="background:none;border:0;color:#fff;text-decoration:underline">Back</button>';
+        o.appendChild(v);o.scrollTop=0;
+        var q=function(i){return v.querySelector('#'+i)},say=function(t){q('vm').textContent=t},busy=false;
+        say('Enter the six numbers we sent to '+body.email+'. Check spam too.');$('lx').textContent='';q('vc').focus();
+        function check(){
+          var c=q('vc').value.replace(/\D/g,'');if(c.length!==6)return say('Type all six numbers.');
+          if(busy)return;busy=true;
+          post('/api/signup',Object.assign({code:c},body)).then(function(j){signedIn(j,true)}).catch(function(x){busy=false;say(x.message)});
+        }
+        q('vg').onclick=check;
+        v.addEventListener('keydown',function(ev){ev.stopPropagation();if(ev.key==='Enter'&&ev.target===q('vc'))check()});
+        q('vr').onclick=function(){post('/api/signup',body).then(function(){say('A code was sent to '+body.email+'. You can ask again after one minute.')}).catch(function(x){say(x.message)})};
+        q('vb').onclick=function(){v.remove()};
+      }
       function submit(){
         var e=$('le').value,p=$('lp').value,m=$('lx');
         if(resetting){
@@ -118,7 +137,7 @@ var EYE='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="cur
         var up=mode==='up',body={email:e,password:p};
         if(up){body.name=$('ln').value.trim();body.ref=$('lc').value.trim()}
         post(up?'/api/signup':'/api/login',body)
-          .then(function(j){signedIn(j,up)})
+          .then(function(j){if(j.needCode)return codePage(body);signedIn(j,up)})
           .catch(function(x){m.textContent=x.message});
       }
       $('tin').onclick=function(){if(resetting)return;mode='in';paint()};
@@ -136,6 +155,9 @@ var EYE='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="cur
       };
       $('lc').value=qref;
       paint();
+      var direct='';try{direct=sessionStorage.getItem('ln_auth')||'';sessionStorage.removeItem('ln_auth')}catch(e){}
+      if(direct){mode=direct==='up'?'up':'in';paint()}
+      else if(window.LNLanding){o.inert=true;window.LNLanding(function(m){o.inert=false;mode=m;paint()})}
     });
   }
   /* Only a real 401 means "sign in again". Network errors and 5xx (server waking) are retried and never drop the saved login. */

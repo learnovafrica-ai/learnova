@@ -139,6 +139,7 @@ body{margin:0;background:var(--page);color:var(--text);font-family:"Plus Jakarta
 .ftag{display:inline-block;font:800 11px inherit;font-family:inherit;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:middle;background:#16a34a;color:#fff}.ftag.cart{background:#ab4e11}#ctabs{margin:0 0 12px}#ctabs .ftag{margin-left:4px;padding:2px 7px}
 h1{font-size:26px;letter-spacing:-.5px;margin:22px 0 14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.wmenu{display:flex;flex-direction:column}.wmenu .row{width:100%;margin-top:10px;font:inherit;color:var(--text);text-align:left;cursor:pointer}.wmenu svg{flex:none;width:26px;height:26px;fill:none;stroke:#e97022;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wmenu .row div{flex:1;min-width:0}.wmenu i{font-style:normal;font-size:24px;color:var(--mute)}.wtitle{margin:12px 0 14px}
 .chip{flex:none;border:0;background:var(--card);color:var(--text);font:700 14px inherit;font-family:inherit;padding:10px 16px;border-radius:999px;cursor:pointer}
 .chip.on{background:var(--amber);color:#fff}
 .course{background:var(--card);border-radius:24px;overflow:hidden;margin-bottom:14px}
@@ -393,6 +394,7 @@ h1,h2,h3{letter-spacing:-.02em}
   <div class="hh" id="hhero">
     <div class="hh-pic" id="hpic"><img id="hpimg" alt="" width="900" height="1200" decoding="async"><div class="hh-cap"><h2 id="hgreet">Welcome back</h2><div class="hh-date" id="hdate"></div></div></div>
     <div class="pcard" id="learn"></div>
+    <div class="pcard" id="crate" style="display:none;text-align:center"></div>
     <div class="hh-body">
     <div class="hh-top"><button type="button" class="hh-chip hh-tipbtn" id="htip" aria-controls="htipline">&#128161; Tip</button></div>
     <p id="hp">Buy a course to start learning</p>
@@ -562,7 +564,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <div class="wchip"><i aria-hidden="true"></i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 8q3 4 0 8M11 5.500q5 6.500 0 13M15 3q7 9 0 18"/></svg></div>
 <div><small style="opacity:.75">Balance</small><div id="wbal" aria-live="polite">$0.00</div></div><div id="wname"></div></div>
 <button class="btn" data-go="deposit">Deposit</button><div style="height:10px"></div>
-<button class="btn dark" data-go="cash">Withdraw</button><div style="height:16px"></div>
+<button class="btn dark" data-go="cash">Withdraw</button><button class="btn" data-send="1">Send money</button><div style="height:16px"></div>
 <button class="chip" id="curtog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg> Show in cedis (GH¢)</button>
 </section>
 <section class="view" id="deposit"></section>
@@ -606,7 +608,7 @@ h1,h2,h3{letter-spacing:-.02em}
   <button class="sbcard" data-go="daily"><b>Today's practice</b><span>7 questions and 3 practical tasks keep your streak going.</span><em>Start practice</em></button>
 </nav>
 
-<script src="bot-ova.js"></script><script src="claude-shim.js"></script>
+<script src="qr.js"></script><script src="bot-ova.js"></script><script src="landing.js"></script><script src="claude-shim.js"></script>
 <script src="chat-fun.js"></script>
 <script src="course-split.js"></script>
 <script>
@@ -669,7 +671,7 @@ function go(v){if(v!=='comm')stopPoll();
 }
 document.addEventListener("keydown",function(e){var g=e.target.closest&&e.target.closest("[role=button][data-go]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(g.dataset.go)}});
 document.addEventListener("click",function(e){
-  var g=e.target.closest("[data-go]");if(g){go(g.dataset.go)}
+  var g=e.target.closest("[data-go]");if(g){if(g.dataset.go==='work')WT='';go(g.dataset.go)}
   var t=e.target.closest("[data-toast]");if(t){toast(t.dataset.toast)}
 });
 function drawChips(){$("chips").innerHTML=cats.map(function(c){return '<button class="chip'+(c===cat?' on':'')+'" data-c="'+c+'">'+c+'</button>'}).join("")}
@@ -873,6 +875,15 @@ function certDraw(c){
   function arc(t,r,start,span,flip){g.font='600 17px '+SANS;g.fillStyle='#fff';g.textAlign='center';for(var k=0;k<t.length;k++){var a=start+(flip?-1:1)*span*k/(t.length-1);g.save();g.translate(cx+r*Math.cos(a),cy+r*Math.sin(a));g.rotate(flip?a-Math.PI/2:a+Math.PI/2);g.fillText(t[k],0,6);g.restore()}}
   arc('CERTIFIED',R-43,-Math.PI*0.5-0.8,1.6,false);arc('COMPLETED',R-43,Math.PI*0.5+0.8,1.6,true);
   g.fillStyle='#fff';g.textAlign='center';g.font='800 25px '+SANS;g.fillText('learnOVA',cx,cy+9);
+  /* QR code: scanning opens the learner's portfolio page, which says whether this certificate is real. */
+  var uid='';try{uid=localStorage.getItem('ln_uid')||''}catch(e){}
+  var qr=uid&&window.lnQR&&lnQR(location.origin+'/portfolio.html?u='+uid.slice(0,8)+'&c='+c.id);
+  if(qr){
+    var cell=4,side=cell*(qr.length+6),qx=690,qy=816-side;
+    g.fillStyle='#fff';g.fillRect(qx,qy,side,side);g.fillStyle='#000';
+    qr.forEach(function(row,y){row.forEach(function(d,x){if(d)g.fillRect(qx+(x+3)*cell,qy+(y+3)*cell,cell,cell)})});
+    g.textAlign='right';g.fillStyle='#fff';g.font='600 18px '+SANS;g.fillText('Scan to check',qx-14,770);g.fillText('this certificate',qx-14,794);g.textAlign='center';
+  }
   return cv;
 }
 function certPng(c){
@@ -888,14 +899,17 @@ function drawHome(){
   else{$('hp').textContent=owned.length?'All your courses are complete. Well done!':'Buy a course to start learning';hb.textContent='Browse courses';hb.onclick=function(){go('courses')}}
   setTimeout(function(){$('prog').style.width=pct+'%'},100)
 }
-var WT='jobs',WD={items:[],pra:{}};
+var WT='',WD={items:[],pra:{}};
 function att(x){return esc2(x).replace(/"/g,'&quot;')}
 function cn(id){var c=courses.filter(function(x){return x.id===+id})[0];return c?c.t:'Course '+id}
 function chk(id,l,v){return '<label class="row" style="margin-top:8px"><input type="checkbox" id="'+id+'"'+(v?' checked':'')+'><span style="margin-left:8px">'+l+'</span></label>'}
 function wapi(u,b){return window.LNAPI?window.LNAPI(u,b):Promise.reject(new Error('The Work board needs the deployed backend (learnova.zip).'))}
 function werr(e){var b=$('wb');if(b)b.innerHTML='<div class="row"><span>'+esc2(e.message)+'</span></div>'}
+var WPAGES=[['jobs','Jobs','Find paid work and apply','M3 8h18v11H3zM9 8V5h6v3M3 13h18'],['mk','Marketplace','Buy services from other learners','M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5'],['sell','Sell','Offer your service and track orders','M3 12l9-9h8v8l-9 9zM16 8h.01'],['pf','Portfolio','Show employers what you can do','M5 3h14v18H5zM9 8h6M9 12h6M9 16h3'],['post','Post work','Hire someone or advertise a role','M12 5v14M5 12h14'],['talent','Talent','Browse learner portfolios','M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M19 15c2 1 3 3 3 6'],['prog','Programmes','Internships and graduate schemes','M12 3l10 5-10 5L2 8zM6 11v6c3 3 9 3 12 0v-6'],['train','Company training','Request training for your staff','M4 21V3h10v18M14 9h6v12M2 21h20M7 7h4M7 11h4M7 15h4'],['guides','Guides','CVs, interviews and starting a business','M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14']];
 function drawWork(){
-  $('work').innerHTML=banner('work','Work','Show your portfolio and find paid work','g')+''+'<div class="chips">'+[['jobs','Jobs'],['mk','Marketplace'],['sell','Sell'],['pf','Portfolio'],['post','Post work'],['talent','Talent'],['prog','Programmes'],['train','Company training'],['guides','Guides']].map(function(x){return '<button class="chip'+(WT===x[0]?' on':'')+'" data-wt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div id="wb"><div class="mute">Loading...</div></div>';
+  var p=WPAGES.filter(function(x){return x[0]===WT})[0];
+  if(!p){WT='';$('work').innerHTML=banner('work','Work','Show your portfolio and find paid work','g')+'<nav class="wmenu" aria-label="Work">'+WPAGES.map(function(x){return '<button type="button" class="row" data-wt="'+x[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x[3]+'"/></svg><div><b>'+x[1]+'</b><span>'+x[2]+'</span></div><i aria-hidden="true">&#8250;</i></button>'}).join('')+'</nav>';return}
+  $('work').innerHTML='<button type="button" class="chip" data-wback="1">&#8249; Back</button><h1 class="wtitle">'+p[1]+'</h1><div id="wb"><div class="mute">Loading...</div></div>';
   wload();
 }
 function drawItems(){$('pfi').innerHTML=WD.items.map(function(it,i){return '<div class="course"><div class="cb"><input class="fld pit" data-f="title" placeholder="Project title" aria-label="Project title" value="'+att(it.title)+'"><textarea class="fld pit" data-f="desc" rows="3" placeholder="What you did and the result" aria-label="Description">'+esc2(it.desc)+'</textarea><input class="fld pit" data-f="link" placeholder="Link to the work (optional, https://...)" aria-label="Link" value="'+att(it.link)+'"><button class="chip" data-delp="'+i+'">Remove</button></div></div>'}).join('')}
@@ -917,7 +931,8 @@ function wload(){
 $('work').addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;var d=t.dataset;
   if(workExtra(d))return;
-  if(d.wt){WT=d.wt;drawWork();return}
+  if(d.wt){if(window.openWork)openWork(d.wt);else{WT=d.wt;drawWork()}return}
+  if(d.wback){if(history.state&&history.state.sub)history.back();else{WT='';drawWork();window.scrollTo(0,0)}return}
   if(d.apply){wapi('/api/jobs/apply',{code:d.apply,msg:$('m-'+d.apply).value}).then(function(r){toast('Applied and message sent. Contact: '+(r.contact||'the business will reach you'));wload()}).catch(function(x){toast(x.message)});return}
   if(d.addp){syncItems();if(WD.items.length<8)WD.items.push({title:'',desc:'',link:''});drawItems();return}
   if(d.delp){syncItems();WD.items.splice(+d.delp,1);drawItems();return}
@@ -1113,7 +1128,7 @@ var PLACES=[
  [/talent/,'work','Talent',tabWork('talent')],
  [/post (a )?(work|job)/,'work','Post work',tabWork('post')],
  [/\bjobs?\b/,'work','Jobs',tabWork('jobs')],
- [/\bwork\b/,'work','Work'],
+ [/\bwork\b/,'work','Work',tabWork('')],
  [/mentor|coaching/,'mentor','Mentor'],
  [/setting/,'settings','Settings'],
  [/profile|account/,'profile','your profile'],
@@ -1509,34 +1524,36 @@ function wjobs(){
 function wmarket(){
   var b=$('wb');
   wapi('/api/m/list',{category:MC}).then(function(d){
-    b.innerHTML=`<div class='chips'>${MCATS.map(function(c){return `<button class='chip${MC===c?' on':''}' data-mc='${c}'>${c}</button>`}).join('')}</div>`+(d.gigs.length?d.gigs.map(function(g){return `<div class='course'><div class='cb'><span class='lp' style='background:#9b4411;color:#e97022'>${esc2(g.category)}</span><h3>${esc2(g.title)}</h3><div class='meta' style='display:flex;align-items:center;gap:6px;flex-wrap:wrap'>${avh(g.av,g.seller,{size:22,cls:'avs'})}by ${esc2(g.seller)}${g.verified?` <span class='tag ok'>Verified</span>`:''} - ${g.days} day delivery${g.rating?` - ${g.rating} stars (${g.reviews})`:''}</div><div style='margin-bottom:10px;line-height:1.5'>${esc2(g.desc)}</div><div class='buy'><div class='price'>$${g.price}</div><div style='display:flex;gap:8px'>${g.mine?`<span class='mute'>Your service</span>`:`<button class='chip' data-gm='${at2(g.uid)}' data-nm='${at2(g.seller)}'>Message</button><button class='mini' data-mo='${g.id}' data-pr='${g.price}'>Order now</button>`}</div></div></div></div>`}).join(''):`<div class='row'><span>No services here yet. Be the first to offer one in the Sell tab.</span></div>`);
+    b.innerHTML=`<div class='chips'>${MCATS.map(function(c){return `<button class='chip${MC===c?' on':''}' data-mc='${c}'>${c}</button>`}).join('')}</div>`+(d.gigs.length?d.gigs.map(function(g){return `<div class='course'><div class='cb'><span class='lp' style='background:#9b4411;color:#e97022'>${esc2(g.category)}</span>${g.img?`<img src='/f/${at2(g.img)}' alt='${at2(g.title)}' loading='lazy' style='width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:8px 0'>`:''}<h3>${esc2(g.title)}</h3><div class='meta' style='display:flex;align-items:center;gap:6px;flex-wrap:wrap'>${avh(g.av,g.seller,{size:22,cls:'avs'})}by ${esc2(g.seller)}${g.verified?` <span class='tag ok'>Verified</span>`:''} - ${g.days} day delivery${g.rating?` - ${g.rating} stars (${g.reviews})`:''}</div><div style='margin-bottom:10px;line-height:1.5'>${esc2(g.desc)}</div><div class='buy'><div class='price'>$${g.price}</div><div style='display:flex;gap:8px'>${g.mine?`<span class='mute'>Your service</span>`:`<button class='chip' data-gm='${at2(g.uid)}' data-nm='${at2(g.seller)}'>Message</button><button class='mini' data-mo='${g.id}' data-pr='${g.price}'>Order now</button>`}</div></div></div></div>`}).join(''):`<div class='row'><span>No services here yet. Be the first to offer one in the Sell tab.</span></div>`);
   }).catch(werr);
 }
 function ordRow(o,seller){
-  var st={paid:'Paid, waiting for delivery',delivered:'Delivered, waiting for approval',completed:'Completed',disputed:'In review by the admin',refunded:'Refunded'}[o.status],h=`<div class='row' style='display:block;margin-top:8px'><b>${esc2(o.title)} - $${o.price}</b><br><span style='display:inline-flex;align-items:center;gap:6px'>${avh(seller?o.buyerAv:o.sellerAv,seller?o.buyer:o.seller,{size:22,cls:'avs'})}${seller?'Buyer: '+esc2(o.buyer):'Seller: '+esc2(o.seller)} - ${st}</span>${o.note?`<div class='mute' style='margin-top:6px'>Request: ${esc2(o.note)}</div>`:''}${o.delivery?`<div style='margin-top:6px'>Delivery: ${esc2(o.delivery)}</div>`:''}`;
-  if(seller&&o.status==='paid')h+=`<textarea id='d-${o.id}' class='fld' rows='2' placeholder='Describe or link your finished work' aria-label='Delivery'></textarea><button class='mini' data-od='${o.id}'>Deliver</button> <button class='chip' data-odc='${o.id}'>Decline and refund</button>`;
+  var st={paid:'New order, money held',delivered:'Marked as paid, waiting for buyer to confirm',completed:'Completed',disputed:'In review by the admin',refunded:'Refunded'}[o.status],h=`<div class='row' style='display:block;margin-top:8px'><b>${esc2(o.title)} - $${o.price}</b><br><span style='display:inline-flex;align-items:center;gap:6px'>${avh(seller?o.buyerAv:o.sellerAv,seller?o.buyer:o.seller,{size:22,cls:'avs'})}${seller?'Buyer: '+esc2(o.buyer):'Seller: '+esc2(o.seller)} - ${st}</span>${o.note?`<div class='mute' style='margin-top:6px'>Request: ${esc2(o.note)}</div>`:''}${seller&&o.contact?`<div style='margin-top:6px;user-select:text'>Buyer contact: ${esc2(o.contact)}</div>`:''}`;
+  if(seller&&o.status==='paid')h+=`<button class='mini' data-od='${o.id}'>Mark as paid</button> <button class='chip' data-odc='${o.id}'>Decline and refund</button>`;
+  if(seller&&o.status==='delivered')h+=`<button class='chip' data-ods='${o.id}'>Buyer not confirming? Ask admin</button>`;
   if(seller&&o.status==='completed')h+=`<div class='tag ok' style='margin-top:6px'>You earned $${o.earn}</div>`;
-  if(o.status==='delivered'&&o.autoAt)h+=`<div class='mute' style='margin-top:6px'>${seller?'Payment is released when the buyer approves, or automatically on ':'If you do nothing, payment is released automatically on '}${new Date(o.autoAt).toLocaleDateString()}.</div>`;
-  if(!seller&&o.status==='delivered')h+=`<div style='display:flex;gap:8px;margin-top:8px'><button class='mini' data-oa='${o.id}'>Approve and pay</button><button class='chip' data-ods='${o.id}'>Open a dispute</button></div>`;
+  if(!seller&&o.status==='delivered')h+=`<div style='display:flex;gap:8px;margin-top:8px'><button class='mini' data-oa='${o.id}'>Confirm payment</button><button class='chip' data-ods='${o.id}'>Open a dispute</button></div>`;
   if(!seller&&o.status==='completed'&&!o.stars)h+=`<select id='r-${o.id}' class='fld' aria-label='Rating'>${[5,4,3,2,1].map(function(n){return `<option value='${n}'>${n} star${n>1?'s':''}</option>`}).join('')}</select><button class='mini' data-orate='${o.id}'>Rate</button>`;
   return h+'</div>';
 }
 function wsell(){
   var b=$('wb');
   wapi('/api/m/mine').then(function(d){
-    b.innerHTML=(d.canSell?`<div class='lesson'><b>Offer a service</b><br>Sell what you learned, such as designs, editing, writing or websites. The team checks each listing before it goes live. You earn the price minus a ${d.fee}% fee once the buyer approves your work.</div><input id='gt' class='fld' placeholder='Service title, e.g. I will design your logo' aria-label='Title'><textarea id='gd' class='fld' rows='3' placeholder='What the buyer gets and what you need from them' aria-label='Description'></textarea><select id='gc' class='fld' aria-label='Category'>${MCATS.slice(1).map(function(c){return `<option>${c}</option>`}).join('')}</select><input id='gp' class='fld' type='number' min='3' placeholder='Price in dollars' aria-label='Price'><input id='gdays' class='fld' type='number' min='1' placeholder='Delivery time in days' aria-label='Delivery days'><button class='btn' data-gnew='1'>Submit for approval</button>`:`<div class='row'><span>Finish all 4 levels of a course to start selling your skills. You can still order services from others.</span></div>`)+`<h3>Orders to deliver</h3>`+(d.selling.length?d.selling.map(function(o){return ordRow(o,true)}).join(''):`<div class='mute'>No orders yet.</div>`)+`<h3>Your purchases</h3>`+(d.buying.length?d.buying.map(function(o){return ordRow(o,false)}).join(''):`<div class='mute'>You have not ordered anything yet.</div>`)+`<h3>Your services</h3>`+(d.gigs.length?d.gigs.map(function(g){return `<div class='row'><div><b>${esc2(g.title)}</b><span>${esc2(g.category)} - $${g.price}</span></div><span class='tag'>${g.status}</span></div>`}).join(''):`<div class='mute'>No services yet.</div>`);
+    b.innerHTML=(d.canSell?`<div class='lesson'><b>Offer a service</b><br>Sell what you learned, such as designs, editing, writing or websites. The team checks each listing before it goes live. You earn the price minus a ${d.fee}% fee once the buyer confirms.</div><input id='gt' class='fld' placeholder='Service title, e.g. I will design your logo' aria-label='Title'><textarea id='gd' class='fld' rows='3' placeholder='What the buyer gets and what you need from them' aria-label='Description'></textarea><select id='gc' class='fld' aria-label='Category'>${MCATS.slice(1).map(function(c){return `<option>${c}</option>`}).join('')}</select><input id='gp' class='fld' type='number' min='3' placeholder='Price in dollars' aria-label='Price'><input id='gdays' class='fld' type='number' min='1' placeholder='Delivery time in days' aria-label='Delivery days'><label class='mute' for='gimg'>Picture (optional)</label><input id='gimg' class='fld' type='file' accept='image/*'><button class='btn' data-gnew='1'>Submit for approval</button>`:`<div class='row'><span>Finish all 4 levels of a course to start selling your skills. You can still order services from others.</span></div>`)+`<button class='chip' data-send='1'>Send money</button><h3>Orders to deliver</h3>`+(d.selling.length?d.selling.map(function(o){return ordRow(o,true)}).join(''):`<div class='mute'>No orders yet.</div>`)+`<h3>Your purchases</h3>`+(d.buying.length?d.buying.map(function(o){return ordRow(o,false)}).join(''):`<div class='mute'>You have not ordered anything yet.</div>`)+`<h3>Your services</h3>`+(d.gigs.length?d.gigs.map(function(g){return `<div class='row'><div><b>${esc2(g.title)}</b><span>${esc2(g.category)} - $${g.price}</span></div><span class='tag'>${g.status}</span></div>`}).join(''):`<div class='mute'>No services yet.</div>`);
   }).catch(werr);
 }
 function mrun(p,body,msg){wapi(p,body).then(function(){if(msg)toast(msg);wapi('/api/wallet').then(function(w){EARN=w.balance;showBal()}).catch(function(){});wload()}).catch(function(x){toast(x.message)})}
+function gigPic(done){var f=$('gimg')&&$('gimg').files[0];if(!f)return done('');var im=new Image();im.onload=function(){var k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);done(c.toDataURL('image/jpeg',.75))};im.onerror=function(){toast('That picture could not be read')};im.src=URL.createObjectURL(f)}
 function workExtra(d){
   if(d.jf){JF=d.jf;wload();return true}
   if(d.mc!==undefined){MC=d.mc;wload();return true}
-  if(d.gnew!==undefined){mrun('/api/m/gig',{title:$('gt').value,desc:$('gd').value,category:$('gc').value,price:$('gp').value,days:$('gdays').value},'Submitted for approval');return true}
-  if(d.mo){if(confirm('Order for $'+d.pr+'? The money is held safely until you approve the work.')){mrun('/api/m/order',{gig:d.mo,note:prompt('What do you need? (optional)')||''},'Ordered! Track it in the Sell tab.')}return true}
+  if(d.gnew!==undefined){gigPic(function(img){mrun('/api/m/gig',{image:img,title:$('gt').value,desc:$('gd').value,category:$('gc').value,price:$('gp').value,days:$('gdays').value},'Submitted for approval')});return true}
+  if(d.mo){if(confirm('Order for $'+d.pr+'? The money is held safely until you confirm.')){var c=prompt('Your phone number or email, so the seller can contact you');if(c===null)return true;if(c.trim().length<6){toast('Add your contact to order');return true}mrun('/api/m/order',{gig:d.mo,contact:c,note:prompt('What do you need? (optional)')||''},'Ordered! Track it in the Sell tab.')}return true}
+  if(d.send){var em=prompt('Gmail of the person you are sending to');if(!em)return true;var am=prompt('Amount in dollars');if(!am)return true;wapi('/api/wallet/send',{email:em,amount:am,check:1}).then(function(x){if(confirm('Send $'+am+' to '+x.name+' ('+em.trim()+')? This cannot be undone.'))mrun('/api/wallet/send',{email:em,amount:am},'Money sent')}).catch(function(x){toast(x.message)});return true}
   if(d.gm){CT='people';CM={id:d.gm,nm:d.nm,type:'',draft:''};go('comm');return true}
-  if(d.od){mrun('/api/m/deliver',{order:d.od,msg:$('d-'+d.od).value},'Delivered');return true}
+  if(d.od){if(confirm('Mark this order as paid? The buyer will be asked to confirm.'))mrun('/api/m/deliver',{order:d.od},'Waiting for the buyer to confirm');return true}
   if(d.odc){mrun('/api/m/decline',{order:d.odc},'Order declined and refunded');return true}
-  if(d.oa){mrun('/api/m/accept',{order:d.oa},'Approved. The seller has been paid.');return true}
+  if(d.oa){mrun('/api/m/accept',{order:d.oa},'Confirmed. The seller has been paid.');return true}
   if(d.ods){mrun('/api/m/dispute',{order:d.ods,note:prompt('What is wrong with the work?')||''},'Sent to the admin to review');return true}
   if(d.orate){mrun('/api/m/rate',{order:d.orate,stars:$('r-'+d.orate).value},'Thanks for rating');return true}
   return false;
@@ -1788,7 +1805,12 @@ function outline(c,L,p){var dn=DN[cur.id+':'+cur.lv]||[],pas=cur.lv<p,all=pas||d
   h+=L.map(function(s,i){var ok=pas||dn.indexOf(i)>-1;return '<button class="opt'+(ok?' on':'')+'" data-pn2="'+i+'">'+(i+1)+'. '+tt(s)+(ok?' (done)':'')+'</button>'}).join('');
   return h+'<div style="height:12px"></div><button class="btn dark" data-sum="1">Download level summary (PDF)</button><div style="height:10px"></div><button class="btn dark" data-ws="1">Download level worksheet</button><div style="height:10px"></div><button class="btn" data-pt="1"'+(all?'':' disabled style="opacity:.45"')+'>'+(all?'Take the level test':'Finish all topics to unlock the test')+'</button>'}
 var DONE={},owned=[],prog={},cur=null,DN={},PRA={},CN='',AV='',RV={},NT={};
-function openC(id){cur={id:id,lv:Math.min(prog[id]||0,3),m:(prog[id]||0)>3?'c':'o'};go('player');drawP()}
+function rateBox(id,stars,say){var el=$('crate');if(!stars&&say===undefined){el.style.display='none';el.dataset.c=id}
+  wapi('/api/course/rate',{course:id,stars:stars,comment:say}).then(function(d){if(el.dataset.c!=id)return;var h='<b>'+(d.mine?'Your rating':'Rate this course')+'</b><div>';
+    for(var i=1;i<=5;i++)h+='<button type="button" aria-label="'+i+' stars" aria-pressed="'+(d.mine===i)+'" data-s="'+i+'" style="background:none;border:0;font-size:32px;padding:4px 6px;cursor:pointer;color:'+(i<=d.mine?'#e97022':'var(--mute)')+'">'+(i<=d.mine?'★':'☆')+'</button>';
+    el.innerHTML=h+'</div>'+(d.mine?'<textarea id="csay" class="fld" maxlength="200" rows="3" aria-label="Your comment" placeholder="What did you like about this course? (optional)"></textarea><div class="mute">Your first name, comment and stars are shown publicly. Clear the box and post to remove it.</div><button type="button" class="mini" data-say="1">Post comment</button>':'');el.style.display='block';if(d.mine)$('csay').value=d.comment;
+    el.onclick=function(e){var b=e.target.closest('[data-s]');if(b)rateBox(id,+b.dataset.s);else if(e.target.closest('[data-say]'))rateBox(id,undefined,$('csay').value)};if(stars)toast('Rating saved');if(say!==undefined)toast(d.comment?'Comment posted':'Comment removed')}).catch(function(e){if(stars||say!==undefined)toast(e.message)})}
+function openC(id){cur={id:id,lv:Math.min(prog[id]||0,3),m:(prog[id]||0)>3?'c':'o'};go('player');drawP();rateBox(id)}
 function shuf(a){return a.sort(function(){return Math.random()-.5})}
 function drawP(){
   var c=courses.filter(function(x){return x.id===cur.id})[0],p=prog[c.id]||0,L=D[c.id][cur.lv].filter(function(s){return s.indexOf('|')<0}),h=cover(c,' rnd')+'<h1>'+c.e+' '+c.t+'</h1><button class="chip" data-pb="1">Back</button><div class="steps2" style="margin-top:14px">';

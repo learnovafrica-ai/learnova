@@ -265,4 +265,7 @@ function draw(){
 if(tok)load();else login();
 </script>
 <script src="admin-alerts.js"></script>
-<script src="admin-install.js"></script></body></html>
+<script src="admin-install.js"></script><details id="cm" style="margin:16px"><summary>Learner comments on the visitor page</summary><div id="cml"></div></details>
+<script>(function(){var d=document.getElementById('cm'),l=document.getElementById('cml');
+function show(del){api('/api/admin/comments',del?{del:del}:{}).then(function(r){l.textContent='';if(!r.list.length)l.textContent='No comments yet.';r.list.forEach(function(c){l.appendChild(h('p',{text:c.name+' ('+c.course+'): '+c.text+' '}));l.appendChild(h('button',{text:'Remove',on:function(){if(confirm('Remove this comment?'))show(c.key)}}))})}).catch(function(e){l.textContent=e.message})}
+d.addEventListener('toggle',function(){if(d.open)show()})})();</script></body></html>
