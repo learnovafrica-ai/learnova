@@ -1,9 +1,5 @@
 html:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a0a0a;--card:#161616;--c2:#1d1d1d;--c3:#2a2a2a;--pop:#1a1a1a;--rbox:#141414;--navbg:#0a0a0a;--page:#000;--text:#f5f5f5;--mute:#8e8e8e;--line:#262626;--chip:#222;--amber:#f97316;--amber-ink:#fff;--orange:#ffa24d;--btn:#f97316;--btn-ink:#fff}
 #nav button:not(.dsk){flex:1 1 0;min-width:0;padding-left:0;padding-right:0}#nav button i{background:none!important}#nav button.on,#nav button.on i{color:var(--text)}#nav button.on i svg{stroke:var(--text)}
-:root:not([data-theme="light"]) #profile .phero{background:#161616!important}
-:root:not([data-theme="light"]) #profile .phero .center>.av{box-shadow:0 0 0 4px #0a0a0a,0 0 0 8px #f97316!important}
-:root:not([data-theme="light"]) #profile .phero .center>.av.nopic:not(.has-img){box-shadow:0 0 0 3px #f97316!important}
-#profile .prank{background:linear-gradient(90deg,#e85d04,#ffa24d)!important}
 #home>:not(.top):not(#dash):not(#dcards){display:none!important}
 #home>.top{display:flex!important;align-items:center;gap:12px;grid-column:1/-1}
 #home>.top>:not(#avbtn):not(#dword){display:none!important}

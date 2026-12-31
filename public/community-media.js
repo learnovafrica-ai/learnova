@@ -1,11 +1,7 @@
-/* learnOVA community media: profile pictures and avatars, class voice notes, class board PDFs.
+/* learnOVA community media: profile photos, class voice notes, class board PDFs.
    Loaded after the main script in index.html. It adds helpers that index.html calls while drawing Community and Work
    (avh, vnoteHtml, pdfHtml, cmBoardPost, cmAfterPaint) and listens for the buttons it draws itself. */
 (function () {
-  var AVP = [['\uD83E\uDD8A', '#ff9f43', '#ee5a24'], ['\uD83D\uDC3C', '#8b9bb1', '#47566b'], ['\uD83E\uDD81', '#f6c244', '#d9822b'], ['\uD83D\uDC2F', '#ffb347', '#e0662f'],
-    ['\uD83D\uDC38', '#7bd88f', '#2f9e5b'], ['\uD83D\uDC19', '#c77dff', '#7b2cbf'], ['\uD83E\uDD84', '#ff8fd1', '#9b5de5'], ['\uD83D\uDC27', '#eb7f38', '#9b4d19'],
-    ['\uD83E\uDD16', '#e97022', '#ab4e11'], ['\uD83D\uDC7E', '#9d7bff', '#a66934'], ['\uD83D\uDE80', '#ff6b6b', '#c0392b'], ['\uD83C\uDF1F', '#ffd25a', '#f08c00'],
-    ['\uD83C\uDFA8', '#ff7eb3', '#e0457b'], ['\uD83C\uDFA7', '#3ddc97', '#0e8f68'], ['\uD83D\uDCDA', '#f2994a', '#b85c00'], ['\u26BD', '#6fcf97', '#27774f'],['','#f4d8b5','#c98f5a','a1-curly'],['','#e5e5e5','#8e9eb4','a2-fade'],['','#ffe08a','#e0a526','a3-afro'],['','#e8d5f2','#a67ac7','a4-long'],['','#ffd0dc','#e5698f','a5-puffs']];
   var MYAV = '';
 
   function e(s) { return typeof esc2 === 'function' ? esc2(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -14,7 +10,7 @@
   function api(u, b) { return window.LNAPI ? window.LNAPI(u, b) : Promise.reject(new Error('This needs the deployed backend.')); }
 
   /* ---------- avatars ---------- */
-  // markup for one person's picture: uploaded photo, preset avatar, or their first letter
+  // markup for one person's picture: uploaded photo or their first letter
   // the blue verified badge sits on the profile picture, like Instagram and TikTok
   var TICK = "<svg viewBox='0 0 24 24' aria-hidden='true'><path fill='#1d9bf0' stroke='#fff' stroke-width='1.4' d='M12 1.5l2.5 2 3.2-.2 1 3 2.700 1.8-1 3.1 1 3.100-2.700 1.800-1 3-3.200-.2-2.500 2-2.500-2-3.200.2-1-3-2.700-1.800 1-3.100-1-3.100 2.700-1.800 1-3 3.200.2z'/><path fill='none' stroke='#fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M7.8 12.3l2.8 2.8 5.6-5.8'/></svg>";
   var st0 = document.createElement('style');
@@ -29,20 +25,15 @@
     o = o || {}; var sz = o.size, st = sz ? 'width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz * .45) + 'px;' : '', c = 'av' + (o.cls ? ' ' + o.cls : '');
     av = String(av || '');
     if (/^p:[a-f0-9]{24}$/.test(av)) return "<div class='" + c + " avp' style='" + st + "flex:none'><img src='/f/" + av.slice(2) + "' alt='' loading='lazy' decoding='async'></div>";
-    var m = /^e:(\d{1,2})$/.exec(av);
-    if (m && AVP[+m[1]] && AVP[+m[1]][3]) return "<div class='" + c + " avp' style='" + st + "flex:none;background:" + AVP[+m[1]][1] + "'><img src='img/avatars/" + AVP[+m[1]][3] + ".svg' alt='' loading='lazy'></div>";
-    if (m && AVP[+m[1]]) { var p = AVP[+m[1]]; return "<div class='" + c + " ave' style='" + st + "flex:none;background:linear-gradient(135deg," + p[1] + "," + p[2] + ")'>" + p[0] + "</div>"; }
     return "<div class='" + c + "' style='" + st + "flex:none'>" + e(String(name || '?').trim().charAt(0).toUpperCase() || '?') + "</div>";
   }
   // the round button at the top of the app shows your own picture
   function paintTop() {
     var b = document.querySelector('.top .av'); if (!b) return;
     if (!MYAV) { b.classList.remove('has-pic'); return; }
-    b.classList.remove('has-pic', 'has-img'); b.style.backgroundImage = ''; b.style.backgroundSize = '';
-    var m = /^e:(\d{1,2})$/.exec(MYAV), t = b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild : null;
+    b.classList.remove('has-pic'); b.style.backgroundImage = ''; b.style.backgroundSize = '';
+    var t = b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild : null;
     if (/^p:/.test(MYAV)) { b.style.background = "#445266 url('/f/" + MYAV.slice(2) + "') center/cover no-repeat"; if (t) t.nodeValue = ''; b.classList.add('has-pic'); }
-    else if (m && AVP[+m[1]] && AVP[+m[1]][3]) { b.style.background = AVP[+m[1]][1] + " url('img/avatars/" + AVP[+m[1]][3] + ".svg') center/cover no-repeat"; if (t) t.nodeValue = ''; b.classList.add('has-pic'); }
-    else if (m && AVP[+m[1]]) { var p = AVP[+m[1]]; b.style.background = 'linear-gradient(135deg,' + p[1] + ',' + p[2] + ')'; if (t) t.nodeValue = p[0]; b.classList.add('has-pic'); }
   }
   var _applyAv = window.applyAv;
   if (typeof _applyAv === 'function') window.applyAv = function () { _applyAv(); paintTop(); };
@@ -58,20 +49,20 @@
   function profileUi() {
     var box = document.getElementById('profile'); if (!box) return;
     var old = box.querySelector('.center .av'); if (!old) return;
-    var wrap = old.parentNode; var op = box.querySelector('.avpick'); if (op) op.remove();
-    wrap.innerHTML = window.avh(MYAV + (window.MYV ? '|v' : ''), window.CN, { size: 84, cls: 'avbig' + (window.MYAV ? '' : ' nopic') }) +
-      "<div style='margin-top:10px'><button class='chip' data-avopen='1'>Change picture</button></div><div id='avpanel' hidden></div>";
+    var wrap = old.parentNode;
+    wrap.innerHTML = window.avh(MYAV + (window.MYV ? '|v' : ''), window.CN, { size: 72, cls: 'avbig' });
+    var id = box.querySelector('.pf-id'), who = box.querySelector('.pf-who');
+    who.insertAdjacentHTML('beforeend', "<button type='button' class='chip' data-avopen='1'>" + (MYAV ? 'Change photo' : 'Add photo') + "</button>");
+    if (!document.getElementById('avpanel')) id.insertAdjacentHTML('afterend', "<div id='avpanel' hidden></div>");
   }
   var _dp = window.drawProfile;
   if (typeof _dp === 'function') window.drawProfile = function () { _dp(); profileUi(); };
   function panel() {
-    var h = "<div class='lesson avedit'><b>Your picture</b><p class='mute' style='margin:4px 0 10px;font-size:13px'>Other students see it in Community and Work.</p>" +
-      "<button class='btn' data-avup='1'>Upload a photo</button><input id='avfile' type='file' accept='image/*' hidden aria-label='Choose a photo'>" +
-      "<p class='mute' style='margin:12px 0 6px;font-size:13px'>Or pick an avatar</p><div class='cm-avgrid'>";
-    AVP.forEach(function (p, i) { h += "<button class='cm-avopt" + (MYAV === 'e:' + i ? ' on' : '') + "' data-avset='" + i + "' aria-label='Avatar " + (i + 1) + "' style='background:" + (p[3] ? p[1] : 'linear-gradient(135deg,' + p[1] + ',' + p[2] + ')') + "'>" + (p[3] ? "<img src='img/avatars/" + p[3] + ".svg' alt='' style='width:100%;height:100%;border-radius:50%'>" : p[0]) + "</button>"; });
-    return h + "</div>" + (MYAV ? "<div style='height:10px'></div><button class='chip' data-avclear='1'>Remove my picture</button>" : '') + "</div>";
+    return "<div class='avedit'><p class='mute'>Your photo is visible to other students in Community and Work.</p>" +
+      "<button type='button' class='chip' data-avup='1'>Upload photo</button><input id='avfile' type='file' accept='image/*' hidden aria-label='Choose a photo'>" +
+      (MYAV ? " <button type='button' class='chip' data-avclear='1'>Remove photo</button>" : '') + "</div>";
   }
-  function afterAv(v) { setMine(v); profileUi(); var p = document.getElementById('avpanel'); if (p) { p.hidden = false; p.innerHTML = panel(); } }
+  function afterAv(v) { setMine(v); if (window.drawProfile) window.drawProfile(); var p = document.getElementById('avpanel'); if (p) { p.hidden = false; p.innerHTML = panel(); } }
   // crop to a square and shrink so uploads stay small
   function shrink(file, cb, fail) {
     var url = URL.createObjectURL(file), img = new Image();
@@ -88,7 +79,7 @@
     var f = ev.target.files[0]; ev.target.value = '';
     if (!/^image\//.test(f.type)) return toastMsg('Please choose a picture file.');
     toastMsg('Uploading...');
-    shrink(f, function (b64) { api('/api/avatar/upload', { data: b64 }).then(function (d) { afterAv(d.av); toastMsg('Picture saved'); }).catch(function (x) { toastMsg(x.message); }); }, function () { toastMsg('That picture could not be opened. Try another one.'); });
+    shrink(f, function (b64) { api('/api/avatar/upload', { data: b64 }).then(function (d) { afterAv(d.av); toastMsg('Photo saved'); }).catch(function (x) { toastMsg(x.message); }); }, function () { toastMsg('That picture could not be opened. Try another one.'); });
   });
 
   /* ---------- voice notes ---------- */
@@ -218,8 +209,7 @@
     if (d.vsend !== undefined) return sendRec();
     if (d.avopen !== undefined) { var p = document.getElementById('avpanel'); if (p) { p.hidden = !p.hidden; if (!p.hidden) p.innerHTML = panel(); } return; }
     if (d.avup !== undefined) { var fi = document.getElementById('avfile'); if (fi) fi.click(); return; }
-    if (d.avset !== undefined) return void api('/api/avatar/set', { preset: +d.avset }).then(function (r) { afterAv(r.av); toastMsg('Avatar saved'); }).catch(function (x) { toastMsg(x.message); });
-    if (d.avclear !== undefined) return void api('/api/avatar/clear', {}).then(function (r) { afterAv(r.av); toastMsg('Picture removed'); }).catch(function (x) { toastMsg(x.message); });
+    if (d.avclear !== undefined) return void api('/api/avatar/clear', {}).then(function (r) { afterAv(r.av); toastMsg('Photo removed'); }).catch(function (x) { toastMsg(x.message); });
   });
   // after a chat box is redrawn, show which note is playing
   window.cmAfterPaint = function () { drawPlay(); };

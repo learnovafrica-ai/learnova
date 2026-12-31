@@ -25,16 +25,6 @@
 .nav .ig-word.sblogo{font-size:44px;margin:0 10px 22px;color:#fff}
 @media(max-width:430px){.top .ig-word{font-size:32px}}
 
-/* avatars */
-.av.has-img{background-size:cover!important;background-position:center 18%!important;background-repeat:no-repeat!important;color:transparent!important;border-color:#fff}
-.avpick{margin:0 0 14px}.avpick>b{display:block;margin:0 0 8px;font-size:14px}
-.avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.avopt{aspect-ratio:1;padding:0;border-radius:50%;border:3px solid transparent;background:#0001;overflow:hidden;cursor:pointer;display:grid;place-items:center;font:800 20px Lexend,system-ui,sans-serif;color:#fff}
-.avopt img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 18%}
-.avopt.on{border-color:#ab4e11;box-shadow:0 0 0 3px #e9702266}
-.avopt.avletter{background:linear-gradient(135deg,#e97022,#ab4e11)}
-.avopt:focus-visible{outline:3px solid #ab4e11;outline-offset:2px}
-@media(max-width:360px){.avgrid{grid-template-columns:repeat(3,1fr)}}
 
 
 /* ===== Home hero card ===== */
@@ -133,21 +123,30 @@
 .sm-v{flex:none;font-size:13px;color:var(--mute);font-weight:600}
 .sm-ch{flex:none;font-size:24px;line-height:1;color:var(--mute)}
 
-/* default picture at the top until the learner chooses one */
-.top .av:not(.has-pic):not(.has-img){background:url(img/avatar-default.png) center/cover no-repeat!important;color:transparent!important;border:0!important;box-shadow:none!important}
 .top .av .abadge{color:#fff}
 
-/* profile header */
-#profile .phero{position:relative;overflow:hidden;text-align:center;color:#fff;border-radius:28px;padding:30px 16px 16px;margin:12px 0 16px;background:radial-gradient(70% 45% at 50% 0,#ffffff2e,transparent),radial-gradient(60% 50% at 0 100%,#f5a23a55,transparent),radial-gradient(60% 50% at 100% 100%,#c7248f66,transparent),#08080b;box-shadow:0 16px 34px #0007}
-#profile .phero .center{margin:0}
-#profile .phero .center>.av{width:132px!important;height:132px!important;margin:0 auto!important;border:0!important;box-shadow:0 0 0 4px #08080b,0 0 0 8px #e0357a,0 0 36px #e0357a99!important}
-#profile .phero .center>.av.nopic:not(.has-img){background:url(img/avatar-default.png) center/cover no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:0 0 40px #e0357a80!important}
-#profile .phero h2{margin:18px 0 8px;font-size:26px;overflow-wrap:anywhere;color:#fff}
-#profile .prank{display:inline-block;border-radius:99px;padding:5px 14px;font-size:13px;font-weight:800;color:#160a05;background:linear-gradient(90deg,#f5b23a,#ee5a4a,#e04aa8)}
-#profile .pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
-#profile .pstats div{background:#ffffff14;border:1px solid #ffffff24;border-radius:16px;padding:12px 4px;font-size:12px}
-#profile .pstats b{display:block;font-size:24px}
-#profile .phero .lesson{color:var(--text);text-align:left}
+/* profile page */
+#profile .pf{max-width:640px;margin:0 auto}
+#profile .pf h1{font-size:24px;margin:16px 0 12px}
+#profile .pf-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
+#profile .pf h3{font-size:16px;margin:0 0 12px}
+#profile .pf-id{display:flex;align-items:center;gap:16px}
+#profile .pf-id .center{margin:0}
+#profile .pf-id .av.avbig{margin:0;font-size:28px;box-shadow:none;border:1px solid var(--line)}
+#profile .pf-who{min-width:0}
+#profile .pf-who h2{margin:0;font-size:20px;overflow-wrap:anywhere}
+#profile .pf-who p{margin:2px 0 8px;color:var(--mute);font-size:14px}
+#profile .pf-who .chip{margin:0}
+#profile .avedit{margin-top:14px}
+#profile .pf-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+#profile .pf-stats div{display:flex;flex-direction:column-reverse}
+#profile .pf-stats dt{font-size:13px;color:var(--mute)}
+#profile .pf-stats dd{margin:0;font-size:22px;font-weight:700}
+#profile .pf label{display:block;margin-top:8px;font-size:13px;font-weight:700}
+#profile .pf .btn{box-shadow:none;border-radius:10px;padding:13px;font-size:15px;margin-top:12px}
+#profile .pf-list button{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:15px 0;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+#profile .pf-list button::after{content:"\203A";color:var(--mute)}
+#profile .pf-list button:last-child{padding-bottom:0}
 
 /* learnOVA logo in the header and side bar */
 .ig-word{display:inline-block;box-sizing:border-box;width:166px;max-width:52vw;height:auto!important;aspect-ratio:664/140;padding:0!important;font-size:0!important;background:url(img/logo-mark.jpg) center/cover no-repeat!important;border-radius:10px}

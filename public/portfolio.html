@@ -11,17 +11,15 @@ fetch('/api/portfolio/public',{method:'POST',headers:{'Content-Type':'applicatio
 .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})})
 .then(function(p){
   document.title=p.name+' - Portfolio';app.textContent='';
-  var AE=["\ud83e\udd8a","\ud83d\udc3c","\ud83e\udd81","\ud83d\udc2f","\ud83d\udc38","\ud83d\udc19","\ud83e\udd84","\ud83d\udc27","\ud83e\udd16","\ud83d\udc7e","\ud83d\ude80","\ud83c\udf1f","\ud83c\udfa8","\ud83c\udfa7","\ud83d\udcda","\u26bd"];
   var ver=/\|v$/.test(p.av||''),av=String(p.av||'').replace(/\|v$/,''),ad=null,mm;
   if(/^p:[a-f0-9]{24}$/.test(av)){ad=h('img',{src:'/f/'+av.slice(2),alt:'',style:'width:84px;height:84px;border-radius:50%;object-fit:cover;display:block'})}
-  else if((mm=/^e:(\d{1,2})$/.exec(av))&&+mm[1]>=16&&+mm[1]<21){ad=h('img',{src:'img/avatars/a'+(+mm[1]-15)+'-'+['curly','fade','afro','long','puffs'][+mm[1]-16]+'.svg',alt:'',style:'width:84px;height:84px;border-radius:50%;background:#172948;display:block'})}
-  else if((mm=/^e:(\d{1,2})$/.exec(av))&&AE[+mm[1]]){ad=h('div',{text:AE[+mm[1]],style:'width:84px;height:84px;border-radius:50%;background:#9b4411;display:grid;place-items:center;font-size:42px'})}
   if(ver){var vb=h('span',{text:'\u2713',title:'Verified account',style:'position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#1d9bf0;color:#fff;border:3px solid #fff;display:grid;place-items:center;font-weight:900'});
     if(!ad)ad=h('div',{text:String(p.name||'?').charAt(0).toUpperCase(),style:'width:84px;height:84px;border-radius:50%;background:#9b4411;color:#fff;display:grid;place-items:center;font-size:36px'});
     var wr=h('div',{style:'position:relative;width:84px'},[ad,vb]);wr.setAttribute('aria-label','Verified account');ad=wr}
   if(ad)app.appendChild(ad);
   app.appendChild(h('h1',{text:p.name}));
   if(p.headline)app.appendChild(h('div',{class:'m',text:p.headline}));
+  if(p.edu)app.appendChild(h('div',{class:'m',text:'Education: '+p.edu}));
   if(p.open)app.appendChild(h('div',{style:'margin-top:10px'},[h('span',{class:'t ok',text:'Open to work'})]));
   if(p.bio)app.appendChild(h('p',{text:p.bio}));
   app.appendChild(h('h2',{text:'Completed on learnOVA'}));app.appendChild(h('p',{class:'m',text:'Verified means every practical in the course was reviewed and approved by the learnOVA team.'}));
