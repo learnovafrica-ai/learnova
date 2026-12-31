@@ -566,6 +566,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <button class="btn" data-go="deposit">Deposit</button><div style="height:10px"></div>
 <button class="btn dark" data-go="cash">Withdraw</button><button class="btn" data-send="1">Send money</button><div style="height:16px"></div>
 <button class="chip" id="curtog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg> Show in cedis (GH¢)</button>
+<h3>Money sent and received</h3><div id="wtx" aria-live="polite"></div>
 </section>
 <section class="view" id="deposit"></section>
 <section class="view" id="cash"></section>
@@ -657,7 +658,7 @@ function go(v){if(v!=='comm')stopPoll();
   window.scrollTo(0,0);
   if(v==="home"){drawHome()}
   if(v==="work"){drawWork()}
-  if(v==="wallet"){showBal();wapi('/api/wallet').then(function(w){EARN=w.balance;showBal()}).catch(function(){})}
+  if(v==="wallet"){showBal();wapi('/api/wallet').then(function(w){EARN=w.balance;WTX=w.transfers||[];showBal()}).catch(function(){})}
   if(v==="cash"){drawCash();PayChoose("cash")}
   if(v==="deposit"){drawDeposit();PayChoose("deposit")}
   if(v==="daily"){drawDaily()}
@@ -792,7 +793,7 @@ addW(9,['Example, reading an income disclosure: if the report shows most partici
 addW(10,['Example, a wet floor: the hazard is water, the risk is a slip and fall, and controls are fixing the leak, a warning sign and quick mopping.','Example, assessing ladder work: rate falls as high risk, then eliminate the task by using a platform, add edge protection and train staff before relying on harnesses.','Example, running a drill: sound the alarm, time how long people take to reach the assembly point, count heads and fix any blocked exit.','Example, a monthly dashboard: inspections done, actions closed on time, near misses reported and lost days. Review it with leaders and set one improvement.']);
 addW(11,['Example, a filing scheme: Clients, Finance, Contracts and Archive folders, with file names that start with the date and the client, like 2026-03 Acme invoice.','Example, a weekly plan: block two focus hours each morning, group meetings in the afternoon, set reminders for deadlines and leave buffers between calls.','Example, comparing quotes: three suppliers offer different prices and delivery times. Score price, quality, speed and service before approving an order.','Example, a procedure: for onboarding a new client, list steps one to eight with an owner and a due time, then test it with a real new client.']);
 addW(12,['Example, a passphrase: four random words with symbols are stronger and easier to remember than a short complex password. Store it safely and use it only once.','Example, a router check: change the default admin password, turn on automatic updates, use WPA3 or WPA2 and disable remote admin you do not need.','Example, spotting ransomware early: a user opens a fake invoice, files get renamed, and the best response is to disconnect the device and call the response contact.','Example, a risk table: list the laptop, the customer data and the website, rate likelihood and impact from 1 to 5, and fix the highest scores first.']);
-function esc2(x){return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function esc2(x){return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function extra(s){
   if(s[0]==='@')return '<div class="mute" style="margin:-6px 4px 12px">Do the task for real, then report what you did and found.</div>';
   var sn=s.split('. '),k=cur.id+':'+cur.lv+':'+(cur.li||0),w=s.split(/\s+/).length;
@@ -965,7 +966,7 @@ document.addEventListener('click',function(e){
   if(d.intr!==undefined){openInterests();return}
   if(d.cv){openC(+d.cv);return}
   if(d.cd){certPng(courses.filter(function(c){return c.id===+d.cd})[0]);return}
-  if(d.so!==undefined){try{localStorage.removeItem('ln_token');localStorage.removeItem('ln_uid')}catch(x){}if(window.LNAPI)location.reload();else toast('Sign out works in the deployed app')}
+  if(d.so!==undefined){if(window.LNAPI)window.LNAPI('/api/logout',{}).catch(function(){});try{localStorage.removeItem('ln_token');localStorage.removeItem('ln_uid')}catch(x){}if(window.LNAPI)location.reload();else toast('Sign out works in the deployed app')}
 });
 function pop(o){var p=$('pop'),a=$('avbtn');p.classList.toggle('on',o);$('wpop').classList.remove('on');$('popbg').style.display=o?'block':'none';a.setAttribute('aria-expanded',o?'true':'false');if(o){var f=p.querySelector('button');if(f)f.focus()}}
 function popw(o){var p=$('wpop'),a=$('walbtn');p.classList.toggle('on',o);$('pop').classList.remove('on');$('avbtn').setAttribute('aria-expanded','false');$('popbg').style.display=o?'block':'none';a.setAttribute('aria-expanded',o?'true':'false');if(o){var f=p.querySelector('button');if(f)f.focus()}}
@@ -980,8 +981,10 @@ var EARN;
 /* Prices and wallet: cedis by default, or dollars. The admin sets the rate on the admin page (/api/rate). */
 var GHS_RATE=11.97,CUR='GHS';try{CUR=localStorage.getItem('ln_cur')==='USD'?'USD':'GHS'}catch(e){}
 function money(n){n=+n||0;return CUR==='GHS'?'GH\u00a2'+(n*GHS_RATE).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}):'$'+n.toFixed(2)}
-function showBal(){$('wbal').textContent=money((typeof EARN==='number')?EARN:bal);$('wname').textContent=(typeof CN==='string'&&CN)||'learnOVA learner';var t=$('curtog');if(t)t.lastChild.textContent=CUR==='GHS'?' Show in dollars ($)':' Show in cedis (GH\u00a2)';var w=$('walbtn');if(w)w.setAttribute('title',CUR==='GHS'?'1 USD = GH\u00a2'+GHS_RATE:'')}
+function showBal(){$('wbal').textContent=money((typeof EARN==='number')?EARN:bal);$('wname').textContent=(typeof CN==='string'&&CN)||'learnOVA learner';drawTx();var t=$('curtog');if(t)t.lastChild.textContent=CUR==='GHS'?' Show in dollars ($)':' Show in cedis (GH\u00a2)';var w=$('walbtn');if(w)w.setAttribute('title',CUR==='GHS'?'1 USD = GH\u00a2'+GHS_RATE:'')}
 var CFEE=1;
+var WTX=null;
+function drawTx(){var b=$('wtx');if(!b||!WTX)return;b.innerHTML=WTX.length?WTX.map(function(t){return '<div class="row"><div style="flex:1;min-width:0"><b>'+(t.out?'Sent to ':'Received from ')+esc2(t.name)+'</b><span>'+new Date(t.at).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' - '+esc2(t.code)+'</span></div><b style="white-space:nowrap;color:'+(t.out?'#e0603a':'#2fa866')+'">'+(t.out?'- ':'+ ')+money(t.amount)+'</b></div>'}).join(''):'<div class="mute">No money sent or received yet.</div>'}
 function drawCash(){
   $('cash').innerHTML='<button class="chip" data-go="home">Back</button>'+banner('coins','Cash out','Withdraw from your wallet')+'<div id="cb"><div class="mute">Loading...</div></div>';
   wapi('/api/cashout/mine').then(function(d){
@@ -1543,7 +1546,7 @@ function wsell(){
     b.innerHTML=(d.canSell?`<div class='lesson'><b>Offer a service</b><br>Sell what you learned, such as designs, editing, writing or websites. The team checks each listing before it goes live. You earn the price minus a ${d.fee}% fee once the buyer confirms.</div><input id='gt' class='fld' placeholder='Service title, e.g. I will design your logo' aria-label='Title'><textarea id='gd' class='fld' rows='3' placeholder='What the buyer gets and what you need from them' aria-label='Description'></textarea><select id='gc' class='fld' aria-label='Category'>${MCATS.slice(1).map(function(c){return `<option>${c}</option>`}).join('')}</select><input id='gp' class='fld' type='number' min='3' placeholder='Price in dollars' aria-label='Price'><input id='gdays' class='fld' type='number' min='1' placeholder='Delivery time in days' aria-label='Delivery days'><label class='mute' for='gimg'>Picture (optional)</label><input id='gimg' class='fld' type='file' accept='image/*'><button class='btn' data-gnew='1'>Submit for approval</button>`:`<div class='row'><span>Finish all 4 levels of a course to start selling your skills. You can still order services from others.</span></div>`)+`<button class='chip' data-send='1'>Send money</button><h3>Orders to deliver</h3>`+(d.selling.length?d.selling.map(function(o){return ordRow(o,true)}).join(''):`<div class='mute'>No orders yet.</div>`)+`<h3>Your purchases</h3>`+(d.buying.length?d.buying.map(function(o){return ordRow(o,false)}).join(''):`<div class='mute'>You have not ordered anything yet.</div>`)+`<h3>Your services</h3>`+(d.gigs.length?d.gigs.map(function(g){return `<div class='row'><div><b>${esc2(g.title)}</b><span>${esc2(g.category)} - $${g.price}</span></div><span class='tag'>${g.status}</span></div>`}).join(''):`<div class='mute'>No services yet.</div>`);
   }).catch(werr);
 }
-function mrun(p,body,msg){wapi(p,body).then(function(){if(msg)toast(msg);wapi('/api/wallet').then(function(w){EARN=w.balance;showBal()}).catch(function(){});wload()}).catch(function(x){toast(x.message)})}
+function mrun(p,body,msg){wapi(p,body).then(function(){if(msg)toast(msg);wapi('/api/wallet').then(function(w){EARN=w.balance;WTX=w.transfers||[];showBal()}).catch(function(){});wload()}).catch(function(x){toast(x.message)})}
 function gigPic(done){var f=$('gimg')&&$('gimg').files[0];if(!f)return done('');var im=new Image();im.onload=function(){var k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);done(c.toDataURL('image/jpeg',.75))};im.onerror=function(){toast('That picture could not be read')};im.src=URL.createObjectURL(f)}
 function workExtra(d){
   if(d.jf){JF=d.jf;wload();return true}
