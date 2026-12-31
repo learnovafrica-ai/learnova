@@ -1,3 +1,24 @@
+# Work tab: Programmes and Guides
+
+- Programmes: a short list of official programme pages (`public/work-programs.js`, checked 31 Dec 2026) plus company submissions. Approve them in Admin > Jobs. They hide after the closing date.
+- Guides: getting a job, and starting a small business in Ghana. Recheck the ORC fees from time to time.
+- Cache `learnova-v233`.
+
+# Sign in with Google (Gmail)
+
+- New button on the sign in and sign up screen. It appears only when `GOOGLE_CLIENT_ID` is set on the server. Cache `learnova-v231`.
+
+- Fixed: the sign up form had no name box, so email sign up always failed with "Please type your name".
+
+- Added a privacy policy at `/privacy.html`, linked from the sign in screen and the sitemap. Cache `learnova-v232`.
+
+Setup:
+1. In Google Cloud Console, open Google Auth Platform and fill in the app name and support email. Set Audience to External and publish the app.
+2. Create a client of type "Web application". Under Authorized JavaScript origins add `https://www.learnovafrica.com` and `https://learnovafrica.com`. No redirect URI is needed.
+3. Copy the Client ID into the host's environment variables as `GOOGLE_CLIENT_ID`, then redeploy. No client secret is used.
+
+The first time an existing password account uses Google, its old password is replaced and other devices are signed out. "Forgot password" sets a new one.
+
 # Mastery in Trading: full Premium lessons
 
 - Added `premium-lessons/41-0.json` to `41-3.json` (40 lessons). Listed in `public/full-lessons.js`. Cache `learnova-v216`.
@@ -558,3 +579,9 @@ Fix: `public/read-aloud.js` (cache bumped to v65 in `sw.js`).
 - Admin: `/admin.html` > Home PDF can post as admin and remove any post. Reported PDF posts appear under Reports with "Remove post". The old single admin PDF is moved into the feed automatically.
 - `public/home-pdf.js` rewritten. PDF.js is bundled in `public/vendor/pdfjs/` (no CDN); browsers without module support fall back to their own PDF viewer. `server.js`: `/api/homepdf` (list), `/api/homepdf/post`, `/like`, `/del`, `/file`; `.mjs` served as JavaScript. Service worker v85.
 - Comments and sharing on PDF posts: each post has a Comment button (count, opens the comments with a "Write a comment..." box; the commenter or the post's owner can delete a comment; 300 characters, 10 a minute) and a Share button (the phone's share sheet where available, otherwise copies a link like `/?pdf=ID`; opening that link scrolls to and highlights the post). Learners can like their own posts. New endpoints `/api/homepdf/comment` and `/api/homepdf/comment/del`. Service worker v86.
+
+## Company trainings and workshops
+- New public page `/training.html`: a company sees the topics and sends a request without an account. Also linked from Work > Company training.
+- Requests appear on `/admin.html` under the **training** tab and in admin alerts, and are emailed if Resend is set up. Mark them contacted, booked or closed, or delete them.
+- No prices are shown and nothing is charged. You agree the price with the company.
+- Topics are listed in `TRAIN_TOPICS` in `server.js` and in `public/training.html`; change both. Service worker v234.

@@ -28,6 +28,16 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   ok('editing an approved practical removes verification',(await ver()).length===0);
   await api('admin/review',{uid:ama.id,key:'1:2:4',status:'revise',feedback:'x'},boss.token);
   ok('a revision request keeps it unverified',(await ver()).length===0);
+  // company training requests
+  {const req={company:'Acme Ltd',name:'Efua Mensah',email:'efua@acme.co',topic:'Excel for Work',people:12,consent:true};
+    ok('a company can ask for training without an account',/^TRN-/.test((await api('training/request',req)).j.code));
+    ok('a training request needs a valid email',(await api('training/request',{...req,email:'nope'})).s===400);
+    ok('a training request needs consent',(await api('training/request',{...req,consent:false})).s===400);
+    ok('learners cannot read training requests',(await api('db',{op:'list',path:'training'},ama.token)).s===403&&(await api('admin/overview',{},ama.token)).s===403);
+    const t=(await api('admin/overview',{},boss.token)).j.training;ok('the admin sees the request',t.length===1&&t[0].company==='Acme Ltd'&&t[0].status==='new');
+    ok('the admin can update the status',(await api('admin/training',{code:t[0].code,status:'contacted'},boss.token)).j.ok===1);
+    ok('a learner cannot delete a request',(await api('admin/training',{code:t[0].code,remove:true},ama.token)).s===403);
+    ok('the admin can delete a request',(await api('admin/training',{code:t[0].code,remove:true},boss.token)).j.ok===1&&(await api('admin/overview',{},boss.token)).j.training.length===0)}
   // classrooms
   const tch=(await api('signup',{name:'Test Learner',email:'teach@x.co',password:'secret1'})).j,stu=(await api('signup',{name:'Test Learner',email:'stud@x.co',password:'secret1'})).j;
   ok('class needs a name',(await api('class/create',{name:'ab'},tch.token)).s===400);

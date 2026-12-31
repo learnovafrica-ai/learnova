@@ -457,6 +457,7 @@ function adminItems(){
     else if(kind==='jobs'&&x.status==='pending')add(key,'jobs','Job post to approve: '+x.title,emailOf(x.owner),x.at,1);
     else if(kind==='gigs'&&x.status==='pending')add(key,'market','Service to approve: '+x.title,emailOf(x.uid),x.at,1);
     else if(kind==='morders'&&x.status==='disputed')add(key+':d','market','Order dispute',emailOf(x.buyer),x.at,1);
+    else if(kind==='training'&&x.status==='new')add(key,'training','Company training request: '+x.company,x.topic+', '+x.people+' people',x.at,1);
     else if(kind==='reports')add(key,'reports','New report',emailOf(x.by),x.at,1);
     else if(kind==='requests'&&now-(x.at||x.created||now)<WEEK)add(key,'bookings','Booking request',emailOf(x.uid),x.at||x.created);
     else if(kind==='finals'){for(const c in x)if(x[c].status==='pending')add('final:'+code+':'+c+':'+x[c].at,'finals','Final task to review',emailOf(code),x[c].at,1)}
@@ -539,8 +540,91 @@ setInterval(()=>{
   if(changed)save();
 },+process.env.MAIL_WATCH_MS||5000).unref();
 setInterval(()=>{const m=outbox.shift();if(m)mailUser(...m)},+process.env.MAIL_GAP_MS||700).unref(); // Resend allows only a couple a second
+// ---- Sign in with Google (Gmail). Off until GOOGLE_CLIENT_ID is set. The browser sends Google's signed ID token
+// and it is checked here against Google's public keys, so nobody can sign in by just typing an email address.
+const GID=(process.env.GOOGLE_CLIENT_ID||'').trim(),GCERTS=process.env.GOOGLE_CERTS_URL||'https://www.googleapis.com/oauth2/v3/certs';
+let gKeys=[],gAt=0;
+async function googleClaims(tok){
+  const p=String(tok||'').split('.');if(p.length!==3)return null;
+  const read=x=>{try{return JSON.parse(Buffer.from(x,'base64url').toString())||{}}catch(e){return {}}};
+  const h=read(p[0]),c=read(p[1]);if(h.alg!=='RS256')return null;
+  let k=gKeys.find(x=>x.kid===h.kid);
+  if((!k&&Date.now()-gAt>6e4)||Date.now()-gAt>36e5){
+    const res=await fetch(GCERTS,{signal:AbortSignal.timeout(8000)});if(!res.ok)throw new Error('Google keys '+res.status);
+    gKeys=(await res.json()).keys||[];gAt=Date.now();k=gKeys.find(x=>x.kid===h.kid);
+  }
+  if(!k||!crypto.verify('RSA-SHA256',Buffer.from(p[0]+'.'+p[1]),crypto.createPublicKey({key:k,format:'jwk'}),Buffer.from(p[2],'base64url')))return null;
+  const now=Date.now()/1000;
+  if(c.aud!==GID||!['accounts.google.com','https://accounts.google.com'].includes(c.iss)||!(c.exp>now)||!c.sub)return null;
+  return c;
+}
+// Optional friend code: leave it empty to skip. A wrong code stops sign up so the person can fix it.
+const friendCode=x=>{const rc=String(x||'').trim().toUpperCase().slice(0,30);return {rc,bad:!!rc&&!db.docs['codes/'+rc]}};
+function newAccount(email,pw,name,rc){
+  const id=crypto.randomUUID(),salt=crypto.randomBytes(16).toString('hex');
+  db.users[id]={email,salt,hash:hash(pw,salt),created:Date.now()};
+  if(rc){db.docs['refs/'+rc+'/uses/'+id]={at:Date.now()};db.docs['data/users/'+id+'/profile']={used:rc}}
+  db.docs['data/users/'+id+'/profile']=Object.assign({},db.docs['data/users/'+id+'/profile'],{name});
+  welcomeMail(email);return id;
+}
+function startSession(r,id,extra){
+  const email=db.users[id].email;
+  if(db.users[id].banned)return send(r,403,{error:'This account has been banned. Contact the admin.'});
+  if(MER_EMAILS.includes(email)){db.users[id].merchant=true;if(!(db.docs['merchants/'+id]||{}).name)db.docs['merchants/'+id]=Object.assign({info:MERCHANT,buy:0,sell:0},db.docs['merchants/'+id],{name:'learnOVA Merchant'})}
+  db.users[id].seen=Date.now();const token=crypto.randomBytes(24).toString('hex');db.sessions[token]=id;save();
+  return send(r,200,Object.assign({token,id},extra));
+}
+async function googleSignIn(r,j){
+  if(!GID)return send(r,503,{error:'Google sign-in is not set up yet. Use your email and password.'});
+  const c=await googleClaims(j.credential);
+  if(!c)return send(r,401,{error:'Google sign-in failed. Please try again.'});
+  const email=String(c.email||'').trim().toLowerCase();
+  // Google only vouches for the mailbox itself on Gmail and Google Workspace addresses.
+  if(!(c.email_verified===true&&(email.endsWith('@gmail.com')||c.hd)))return send(r,403,{error:'Please use a Gmail account, or sign up with your email and password.'});
+  let id=Object.keys(db.users).find(k=>db.users[k].email===email),isNew=false;
+  if(!id){
+    const {rc,bad}=friendCode(j.ref);
+    if(bad)return send(r,400,{error:'That friend code was not found. Check it or leave it empty.'});
+    const name=String(c.name||'').replace(/\s+/g,' ').trim().slice(0,60)||email.split('@')[0];
+    id=newAccount(email,crypto.randomBytes(32).toString('hex'),name,rc);isNew=true;
+  }else if(!db.users[id].google){
+    // First Google sign-in on a password account. Sign up never proved who owns that email, so someone else
+    // could have set the password: replace it and sign out old sessions. "Forgot password" sets a new one.
+    const us=db.users[id];us.salt=crypto.randomBytes(16).toString('hex');us.hash=hash(crypto.randomBytes(32).toString('hex'),us.salt);delete us.reset;
+    for(const t in db.sessions)if(db.sessions[t]===id)delete db.sessions[t];
+  }
+  db.users[id].google=c.sub;
+  return startSession(r,id,isNew?{new:true}:{});
+}
+/* Company training and workshops: a company sends a request from /training.html (no account needed). */
+const TRAIN_TOPICS=['AI Tools Essentials','Excel for Work','Cyber Security','Digital Marketing','Business Administration','Financial Literacy','Graphic Design with Canva','Content Creation','Data Science','Health & Wellbeing','Something else'];
+const TRAIN_FORMATS=['At our workplace','Online','A mix of both','Not sure yet'],TRAIN_LENGTHS=['Half-day workshop','One-day workshop','Several sessions over weeks','Not sure yet'],TRAIN_STATUS=['new','contacted','booked','closed'];
+function trainingRequest(q,r,j){
+  if(q.method!=='POST')return send(r,405,{error:'Send the form to make a request'});
+  if(j.website)return send(r,200,{ok:1}); // hidden field that only bots fill in
+  const line=(x,n)=>tx(x,n).replace(/\s+/g,' ');
+  const company=line(j.company,80),name=line(j.name,60),email=line(j.email,120).toLowerCase(),phone=line(j.phone,30),city=line(j.city,80),notes=tx(j.notes,1000),date=String(j.date||''),people=Math.floor(Number(j.people));
+  if(company.length<2)return send(r,400,{error:'Add your company or organisation name'});
+  if(name.length<2)return send(r,400,{error:'Add the name of the person we should contact'});
+  if(!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email))return send(r,400,{error:'Enter a valid email address'});
+  if(!TRAIN_TOPICS.includes(j.topic))return send(r,400,{error:'Choose a training topic'});
+  if(j.topic==='Something else'&&notes.length<5)return send(r,400,{error:'Tell us what your team needs to learn'});
+  if(!(people>=1&&people<=5000))return send(r,400,{error:'Enter how many people will attend (1 to 5000)'});
+  if(date&&!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>=new Date().toISOString().slice(0,10)))return send(r,400,{error:'Choose a date that has not passed'});
+  if(j.consent!==true)return send(r,400,{error:'Tick the box so we may contact you'});
+  const ip=String(q.headers['x-forwarded-for']||q.socket.remoteAddress||'').split(',').pop().trim();
+  if(limited('train:'+ip,5)||limited('train:all',40))return send(r,429,{error:'Too many requests. Wait a minute and try again.'});
+  if(Object.keys(db.docs).filter(k=>k.startsWith('training/')&&db.docs[k].status==='new').length>=300)return send(r,429,{error:'We cannot take more requests right now. Email learnovafrica@gmail.com instead.'});
+  const code='TRN-'+crypto.randomBytes(3).toString('hex').toUpperCase();
+  const d={company,name,email,phone,city,topic:j.topic,format:TRAIN_FORMATS.includes(j.format)?j.format:'Not sure yet',length:TRAIN_LENGTHS.includes(j.length)?j.length:'Not sure yet',people,date,notes,status:'new',at:Date.now()};
+  db.docs['training/'+code]=d;save();
+  notify('Company training request: '+company,[['Code',code],['Company',company],['Contact',name],['Email',email],['Phone',phone||'-'],['Topic',d.topic],['People',String(people)],['Format',d.format+', '+d.length],['Preferred date',date||'-'],['City',city||'-'],['Notes',notes||'-']]);
+  return send(r,200,{ok:1,code});
+}
 function api(q,r,j){
   const u=q.url.split('?')[0];
+  if(u==='/api/training/request')return trainingRequest(q,r,j);
+  if(u==='/api/google')return googleSignIn(r,j).catch(e=>{console.error('google:',e.message);if(!r.headersSent)send(r,502,{error:'Could not reach Google. Please try again.'})});
   if(u==='/api/signup'||u==='/api/login'){
     const email=String(j.email||'').trim().toLowerCase(),pw=String(j.password||'');
     if(!/^\S+@\S+\.\S+$/.test(email)||pw.length<6)return send(r,400,{error:'Valid email and a password of 6+ characters required'});
@@ -549,19 +633,11 @@ function api(q,r,j){
       if(id)return send(r,409,{error:'Account already exists'});
       const name=String(j.name||'').replace(/\s+/g,' ').trim().slice(0,60);
       if((name.match(/\p{L}/gu)||[]).length<2)return send(r,400,{error:'Please type your name to create your account.'});
-      // Optional friend code: leave it empty to skip. A wrong code stops sign up so the person can fix it.
-      const rc=String(j.ref||'').trim().toUpperCase().slice(0,30),rcd=rc&&db.docs['codes/'+rc];
-      if(rc&&!rcd)return send(r,400,{error:'That friend code was not found. Check it or leave it empty.'});
-      id=crypto.randomUUID();const salt=crypto.randomBytes(16).toString('hex');
-      db.users[id]={email,salt,hash:hash(pw,salt),created:Date.now()};
-      if(rc){db.docs['refs/'+rc+'/uses/'+id]={at:Date.now()};db.docs['data/users/'+id+'/profile']={used:rc}}
-      db.docs['data/users/'+id+'/profile']=Object.assign({},db.docs['data/users/'+id+'/profile'],{name});
-      welcomeMail(email);
+      const {rc,bad}=friendCode(j.ref);
+      if(bad)return send(r,400,{error:'That friend code was not found. Check it or leave it empty.'});
+      id=newAccount(email,pw,name,rc);
     }else if(!id||db.users[id].hash!==hash(pw,db.users[id].salt))return send(r,401,{error:'Wrong email or password'});
-    if(db.users[id].banned)return send(r,403,{error:'This account has been banned. Contact the admin.'});
-    if(MER_EMAILS.includes(email)){db.users[id].merchant=true;if(!(db.docs['merchants/'+id]||{}).name)db.docs['merchants/'+id]=Object.assign({info:MERCHANT,buy:0,sell:0},db.docs['merchants/'+id],{name:'learnOVA Merchant'})}
-    db.users[id].seen=Date.now();const token=crypto.randomBytes(24).toString('hex');db.sessions[token]=id;save();
-    return send(r,200,{token,id});
+    return startSession(r,id);
   }
   if(u==='/api/forgot'){ // the code goes only to the learner's own sign-up address
     const email=String(j.email||'').trim().toLowerCase();
@@ -594,7 +670,7 @@ function api(q,r,j){
     const sl=String(j.slug||'');const uid=sl.length>=6&&Object.keys(db.users).find(k=>k.startsWith(sl)),p=uid&&!db.users[uid].banned&&pub(uid);
     return p?send(r,200,p):send(r,404,{error:'Portfolio not found'});
   }
-  if(u==='/api/config')return send(r,200,{info:MERCHANT,instagram:IG_URL,botAI:brain.enabled});
+  if(u==='/api/config')return send(r,200,{info:MERCHANT,instagram:IG_URL,botAI:brain.enabled,google:GID});
   const id=db.sessions[(q.headers.authorization||'').replace('Bearer ','')];
   if(!id)return send(r,401,{error:'Sign in required'});
   if(Date.now()-lastSweep>1000){lastSweep=Date.now();sweep()}
@@ -826,17 +902,25 @@ function api(q,r,j){
   if(u==='/api/jobs/post'){
     const title=tx(j.title,100),desc=tx(j.desc,1000);
     if(title.length<4||desc.length<10)return send(r,400,{error:'Add a title and a description of the work'});
-    db.docs['jobs/JOB-'+crypto.randomBytes(3).toString('hex').toUpperCase()]={owner:id,title,desc,budget:tx(j.budget,60),contact:tx(j.contact,100),status:'pending',type:TYPES.includes(j.type)?j.type:'freelance',at:Date.now()};
+    const job={owner:id,title,desc,budget:tx(j.budget,60),contact:tx(j.contact,100),status:'pending',type:TYPES.includes(j.type)?j.type:'freelance',at:Date.now()};
+    if(j.type==='programme'){ // company programmes: internships, training and graduate schemes
+      const org=tx(j.org,80),link=String(j.link||'').trim(),deadline=String(j.deadline||'');
+      if(org.length<2)return send(r,400,{error:'Add the company or organisation name'});
+      if(link&&(link.length>300||!/^https?:\/\/[^\s"'<>]+$/.test(link)))return send(r,400,{error:'The application link must start with https:// and have no spaces'});
+      if(deadline&&!(/^\d{4}-\d{2}-\d{2}$/.test(deadline)&&deadline>=new Date().toISOString().slice(0,10)))return send(r,400,{error:'Choose a closing date that has not passed'});
+      Object.assign(job,{type:'programme',org,link,deadline});
+    }
+    db.docs['jobs/JOB-'+crypto.randomBytes(3).toString('hex').toUpperCase()]=job;
     save();return send(r,200,{ok:1});
   }
   if(u==='/api/jobs/list'){
-    const jobs=Object.keys(db.docs).filter(k=>k.startsWith('jobs/')&&db.docs[k].status==='approved').map(k=>Object.assign({code:k.slice(5)},db.docs[k])).sort((a,b)=>b.at-a.at)
-      .map(x=>({code:x.code,type:x.type||'freelance',title:x.title,desc:x.desc,budget:x.budget,by:nameOf(x.owner)==='Learner'?'Business':nameOf(x.owner),av:nameOf(x.owner)==='Learner'?'':avOf(x.owner),applied:!!db.docs['apps/'+x.code+'/'+id],mine:x.owner===id}));
+    const jobs=Object.keys(db.docs).filter(k=>k.startsWith('jobs/')&&db.docs[k].status==='approved'&&!(db.docs[k].deadline&&db.docs[k].deadline<new Date().toISOString().slice(0,10))).map(k=>Object.assign({code:k.slice(5)},db.docs[k])).sort((a,b)=>b.at-a.at)
+      .map(x=>({code:x.code,type:x.type||'freelance',title:x.title,desc:x.desc,budget:x.budget,org:x.org,link:x.link,deadline:x.deadline,by:nameOf(x.owner)==='Learner'?'Business':nameOf(x.owner),av:nameOf(x.owner)==='Learner'?'':avOf(x.owner),applied:!!db.docs['apps/'+x.code+'/'+id],mine:x.owner===id}));
     return send(r,200,{jobs});
   }
   if(u==='/api/jobs/apply'){
     const jb=db.docs['jobs/'+j.code],k='apps/'+j.code+'/'+id;
-    if(!jb||jb.status!=='approved')return send(r,400,{error:'This work is not open'});
+    if(!jb||jb.status!=='approved'||(jb.deadline&&jb.deadline<new Date().toISOString().slice(0,10)))return send(r,400,{error:'This work is not open'});
     if(jb.owner===id)return send(r,400,{error:'You cannot apply to your own post'});
     if(db.docs[k])return send(r,400,{error:'You already applied'});
     const pt=db.docs['portfolio/'+id];
@@ -1551,7 +1635,8 @@ function api(q,r,j){
       const disputes=mordersAll().filter(o=>o.status==='disputed').map(o=>Object.assign({},o,{buyerEmail:(db.users[o.buyer]||{}).email,sellerEmail:(db.users[o.seller]||{}).email}));
       const mapps=Object.keys(db.docs).filter(k=>k.startsWith('mapps/')&&db.docs[k].app).map(k=>{const o=db.docs[k],uid=k.slice(6);return {uid,email:(db.users[uid]||{}).email,status:isMer(uid)?'approved':(o.status==='approved'?'rejected':o.status),score:o.score,at:o.submittedAt||0,app:o.app,note:o.note||'',started:o.startedAt,attempts:o.attempts||0}}).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at);
       const unlocks=Object.keys(db.docs).filter(k=>k.startsWith('unlock/')).map(k=>{const c=db.docs[k],x=k.slice(7);return {code:'LN-'+x.slice(0,4)+'-'+x.slice(4),course:c.course,std:c.std,at:c.at,usedAt:c.usedAt||0,usedCourse:c.usedCourse||0,usedBy:((db.users[c.usedBy]||{}).email)||(c.usedBy?'removed account':'')}}).sort((a,b)=>b.at-a.at);
-      return send(r,200,{unlocks,homepdfs:pdfList().map(x=>Object.assign({},x,{by:x.uid?(db.users[x.uid]||{}).email:'admin',likes:(x.likes||[]).length})),stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length,pendingLessons:lessons.filter(o=>o.status==='submitted').length},biz:bizStats(),users,practicals,requests,deposits,lessons,jobs,payouts,reports,live,gigs,disputes,mapps});
+      const training=Object.keys(db.docs).filter(k=>k.startsWith('training/')).map(k=>Object.assign({code:k.slice(9)},db.docs[k]));
+      return send(r,200,{training,unlocks,homepdfs:pdfList().map(x=>Object.assign({},x,{by:x.uid?(db.users[x.uid]||{}).email:'admin',likes:(x.likes||[]).length})),stats:{users:users.length,purchases,referrals,requests:requests.length,pending:practicals.filter(x=>!x.review).length,pendingDeposits:deposits.filter(o=>o.status==='submitted').length,pendingLessons:lessons.filter(o=>o.status==='submitted').length},biz:bizStats(),users,practicals,requests,deposits,lessons,jobs,payouts,reports,live,gigs,disputes,mapps});
     }
     if(u==='/api/admin/unlock/make'){
       const course=Number(j.course)||0,count=Math.floor(Number(j.count)||1);
@@ -1584,6 +1669,13 @@ function api(q,r,j){
     if(u==='/api/admin/resetcode'){
       const us=db.users[j.uid];if(!us)return send(r,404,{error:'No such user'});
       const code=String(crypto.randomInt(100000,999999));us.reset={code,exp:Date.now()+864e5};save();return send(r,200,{code});
+    }
+    if(u==='/api/admin/training'){
+      const k='training/'+j.code,t=Object.hasOwn(db.docs,k)&&db.docs[k];if(!t)return send(r,404,{error:'No such request'});
+      if(j.remove===true)delete db.docs[k];
+      else if(TRAIN_STATUS.includes(j.status))t.status=j.status;
+      else return send(r,400,{error:'Choose a status'});
+      save();return send(r,200,{ok:1});
     }
     if(u==='/api/admin/job'){
       const jb=db.docs['jobs/'+j.code];if(!jb)return send(r,404,{error:'No such post'});
