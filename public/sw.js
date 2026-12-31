@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v230';
+var VERSION = 'learnova-v234';
 var SHELL = [
   '/',
   '/index.html','/home-learn.js','/final-task.js',
@@ -27,6 +27,8 @@ var SHELL = [
   '/quiet-check.js',
   '/call-ring.js',
   '/promo.js',
+  '/work-programs.js',
+  '/training.html',
   '/pdf-lite.js','/vendor/pdfjs/pdf.min.mjs','/vendor/pdfjs/pdf.worker.min.mjs',
   '/home-hero.css',
   '/img/promo-friend.jpg',

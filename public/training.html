@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trainings and workshops for companies - learnOVA Africa</title>
+<meta name="description" content="Request a staff training or workshop for your company from learnOVA Africa: AI tools, Excel, cyber security, digital marketing and more.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0 auto;max-width:640px;padding:20px;background:#0f1c31;color:#f8f8f8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.5px}h2{font-size:20px;margin-top:30px}a{color:#e97022}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.t{background:#172948;border-radius:16px;padding:14px}.t b,.t span{display:block}.t span{color:#94a3b8;font-size:14px}
+label{display:block;margin-top:12px;font-weight:600;font-size:14px}
+input,select,textarea{width:100%;margin-top:4px;background:#1d345c;color:#fff;border:0;border-radius:12px;padding:12px;font:inherit}
+.c{display:flex;gap:10px;align-items:flex-start;font-weight:400}.c input{width:auto;margin-top:5px}
+button{margin-top:18px;width:100%;border:0;border-radius:999px;padding:14px;background:#ab4e11;color:#fff;font:700 16px inherit;cursor:pointer}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}.hp{position:absolute;left:-9999px}#msg{margin-top:12px;font-weight:700}
+</style></head><body>
+<p><a href="/">&larr; learnOVA</a></p>
+<h1>Trainings and workshops for companies</h1>
+<p>Train your team at your workplace or online. Tell us what they need and we will get back to you with a plan and a price. Sending a request is free and does not commit you to anything.</p>
+<h2>Topics</h2>
+<div class="g"><div class="t"><b>AI Tools Essentials</b><span>Using AI tools for everyday office work.</span></div><div class="t"><b>Excel for Work</b><span>Spreadsheets, formulas and clear reports.</span></div><div class="t"><b>Cyber Security</b><span>Spotting scams and keeping company accounts safe.</span></div><div class="t"><b>Digital Marketing</b><span>Reaching and keeping customers online.</span></div><div class="t"><b>Business Administration</b><span>Planning, records and office processes.</span></div><div class="t"><b>Financial Literacy</b><span>Budgeting, saving and managing money well.</span></div><div class="t"><b>Graphic Design with Canva</b><span>Making posters and social media designs.</span></div><div class="t"><b>Content Creation</b><span>Writing and producing posts and videos.</span></div><div class="t"><b>Data Science</b><span>Turning business data into decisions.</span></div><div class="t"><b>Health &amp; Wellbeing</b><span>Healthy habits and managing stress at work.</span></div></div>
+<h2>Request a training</h2>
+<form id="f">
+<label>Company or organisation<input name="company" required minlength="2" maxlength="80" autocomplete="organization"></label>
+<label>Contact person<input name="name" required minlength="2" maxlength="60" autocomplete="name"></label>
+<label>Work email<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+<label>Phone (optional)<input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+<label>Topic<select name="topic" required><option value="">Choose a topic</option><option>AI Tools Essentials</option><option>Excel for Work</option><option>Cyber Security</option><option>Digital Marketing</option><option>Business Administration</option><option>Financial Literacy</option><option>Graphic Design with Canva</option><option>Content Creation</option><option>Data Science</option><option>Health &amp; Wellbeing</option><option>Something else</option></select></label>
+<label>Number of people<input name="people" type="number" required min="1" max="5000" inputmode="numeric"></label>
+<label>Where<select name="format"><option>At our workplace</option><option>Online</option><option>A mix of both</option><option>Not sure yet</option></select></label>
+<label>How long<select name="length"><option>Half-day workshop</option><option>One-day workshop</option><option>Several sessions over weeks</option><option>Not sure yet</option></select></label>
+<label>Preferred date (optional)<input name="date" type="date"></label>
+<label>City or town (optional)<input name="city" maxlength="80"></label>
+<label>What should your team be able to do afterwards?<textarea name="notes" rows="4" maxlength="1000"></textarea></label>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="c"><input type="checkbox" name="consent" required><span>learnOVA may contact me about this request. See the <a href="/privacy.html">privacy policy</a>.</span></label>
+<button type="submit">Send request</button>
+<div id="msg" role="status"></div>
+</form>
+<script>
+(function(){
+  var f=document.getElementById('f'),m=document.getElementById('msg'),b=f.querySelector('button');
+  f.elements.date.min=new Date().toISOString().slice(0,10);
+  f.addEventListener('submit',function(e){
+    e.preventDefault();b.disabled=true;m.textContent='Sending...';
+    var d={};new FormData(f).forEach(function(v,k){d[k]=v});d.consent=f.elements.consent.checked;
+    fetch('/api/training/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong');return j})})
+      .then(function(j){f.reset();m.textContent='Thank you. We have your request'+(j.code?' (reference '+j.code+')':'')+' and will be in touch.'})
+      .catch(function(x){m.textContent=x instanceof TypeError?'Could not send. Check your connection and try again.':x.message})
+      .then(function(){b.disabled=false});
+  });
+})();
+</script>
+</body></html>

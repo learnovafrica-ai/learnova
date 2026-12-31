@@ -895,14 +895,14 @@ function chk(id,l,v){return '<label class="row" style="margin-top:8px"><input ty
 function wapi(u,b){return window.LNAPI?window.LNAPI(u,b):Promise.reject(new Error('The Work board needs the deployed backend (learnova.zip).'))}
 function werr(e){var b=$('wb');if(b)b.innerHTML='<div class="row"><span>'+esc2(e.message)+'</span></div>'}
 function drawWork(){
-  $('work').innerHTML=banner('work','Work','Show your portfolio and find paid work','g')+''+'<div class="chips">'+[['jobs','Jobs'],['mk','Marketplace'],['sell','Sell'],['pf','Portfolio'],['post','Post work'],['talent','Talent']].map(function(x){return '<button class="chip'+(WT===x[0]?' on':'')+'" data-wt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div id="wb"><div class="mute">Loading...</div></div>';
+  $('work').innerHTML=banner('work','Work','Show your portfolio and find paid work','g')+''+'<div class="chips">'+[['jobs','Jobs'],['mk','Marketplace'],['sell','Sell'],['pf','Portfolio'],['post','Post work'],['talent','Talent'],['prog','Programmes'],['train','Company training'],['guides','Guides']].map(function(x){return '<button class="chip'+(WT===x[0]?' on':'')+'" data-wt="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div id="wb"><div class="mute">Loading...</div></div>';
   wload();
 }
 function drawItems(){$('pfi').innerHTML=WD.items.map(function(it,i){return '<div class="course"><div class="cb"><input class="fld pit" data-f="title" placeholder="Project title" aria-label="Project title" value="'+att(it.title)+'"><textarea class="fld pit" data-f="desc" rows="3" placeholder="What you did and the result" aria-label="Description">'+esc2(it.desc)+'</textarea><input class="fld pit" data-f="link" placeholder="Link to the work (optional, https://...)" aria-label="Link" value="'+att(it.link)+'"><button class="chip" data-delp="'+i+'">Remove</button></div></div>'}).join('')}
 function syncItems(){var out=[];document.querySelectorAll('#pfi .course').forEach(function(c){var o={};c.querySelectorAll('.pit').forEach(function(f){o[f.dataset.f]=f.value});out.push(o)});WD.items=out}
 function wload(){
   var b=$('wb');
-  if(WT==='jobs')return wjobs();if(WT==='mk')return wmarket();if(WT==='sell')return wsell();if(false)wapi('/api/jobs/list').then(function(d){b.innerHTML=d.jobs.length?d.jobs.map(function(x){return '<div class="course"><div class="cb"><h3>'+esc2(x.title)+'</h3><div class="meta">'+esc2(x.by)+' \u00b7 '+esc2(x.budget||'Budget on request')+'</div><div style="margin-bottom:10px;line-height:1.5">'+esc2(x.desc)+'</div>'+(x.applied?'<span class="tag ok">Applied</span>':'<textarea id="m-'+x.code+'" class="fld" rows="2" aria-label="Message" placeholder="Why you are a good fit and what you built"></textarea><button class="mini" data-apply="'+x.code+'">Apply with my portfolio</button>')+'</div></div>'}).join(''):'<div class="row"><span>No approved work posts yet. Check back soon.</span></div>'}).catch(werr);
+  if(WT==='jobs')return wjobs();if(WT==='prog')return wprog();if(WT==='train')return wtrain();if(WT==='guides')return wguides();if(WT==='mk')return wmarket();if(WT==='sell')return wsell();if(false)wapi('/api/jobs/list').then(function(d){b.innerHTML=d.jobs.length?d.jobs.map(function(x){return '<div class="course"><div class="cb"><h3>'+esc2(x.title)+'</h3><div class="meta">'+esc2(x.by)+' \u00b7 '+esc2(x.budget||'Budget on request')+'</div><div style="margin-bottom:10px;line-height:1.5">'+esc2(x.desc)+'</div>'+(x.applied?'<span class="tag ok">Applied</span>':'<textarea id="m-'+x.code+'" class="fld" rows="2" aria-label="Message" placeholder="Why you are a good fit and what you built"></textarea><button class="mini" data-apply="'+x.code+'">Apply with my portfolio</button>')+'</div></div>'}).join(''):'<div class="row"><span>No approved work posts yet. Check back soon.</span></div>'}).catch(werr);
   if(WT==='talent')wapi('/api/portfolio/list').then(function(d){b.innerHTML=d.list.length?d.list.map(function(x){return '<div class="course"><div class="cb"><div style="display:flex;align-items:center;gap:10px">'+avh(x.av,x.name,{size:40})+'<h3 style="margin:0">'+esc2(x.name)+'</h3></div><div class="meta">'+esc2(x.headline||'')+'</div><div class="meta">'+x.completed.map(cn).map(esc2).join(', ')+'</div>'+((x.verified||[]).length?'<span class="tag ok">Verified: '+x.verified.map(cn).map(esc2).join(', ')+'</span> ':'')+(x.open?'<span class="tag ok">Open to work</span> ':'')+'<a class="mini" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="/portfolio.html?u='+x.slug+'">View portfolio</a></div></div>'}).join(''):'<div class="row"><span>No published portfolios yet.</span></div>'}).catch(werr);
   if(WT==='pf')wapi('/api/portfolio/mine').then(function(d){
     var p=d.p||{};WD.items=p.items||[];WD.pra=d.pra||{};
@@ -1500,7 +1500,7 @@ function jtn(t){var r=JT.filter(function(x){return x[0]===t})[0];return r?r[1]:'
 function wjobs(){
   var b=$('wb');
   wapi('/api/jobs/list').then(function(d){
-    var L=d.jobs.filter(function(x){return JF==='all'||x.type===JF});
+    var L=d.jobs.filter(function(x){return x.type!=='programme'&&(JF==='all'||x.type===JF)});
     b.innerHTML=`<div class='chips'>${[['all','All']].concat(JT).map(function(t){return `<button class='chip${JF===t[0]?' on':''}' data-jf='${t[0]}'>${t[1]}</button>`}).join('')}</div>`+(L.length?L.map(function(x){return `<div class='course'><div class='cb'><span class='lp' style='background:#9b4411;color:#e97022'>${esc2(jtn(x.type))}</span><h3>${esc2(x.title)}</h3><div class='meta' style='display:flex;align-items:center;gap:6px'>${x.av?avh(x.av,x.by,{size:22,cls:'avs'}):''}${esc2(x.by)} - ${esc2(x.budget||'Budget on request')}</div><div style='margin-bottom:10px;line-height:1.5'>${esc2(x.desc)}</div>${x.mine?`<span class='mute'>Your post. Applications arrive in your messages.</span>`:x.applied?`<span class='tag ok'>Applied</span>`:`<textarea id='m-${x.code}' class='fld' rows='2' aria-label='Message' placeholder='Why you are a good fit and what you built'></textarea><button class='mini' data-apply='${x.code}'>Apply with my portfolio</button>`}</div></div>`}).join(''):`<div class='row'><span>Nothing here yet. Check back soon.</span></div>`);
   }).catch(werr);
 }
@@ -2118,6 +2118,7 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="career-data-3.js"></script>
 <script src="career-data-4.js"></script>
 <script src="career-boost.js"></script>
+<script src="work-programs.js"></script>
 <script src="topic-explainer-data.js"></script>
 <script src="topic-explainer.js"></script>
 <script src="merchant-apply.js"></script>

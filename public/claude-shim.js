@@ -33,6 +33,7 @@
         '<h1 style="font-size:22px;line-height:1.3;text-align:center;margin:0 0 8px">Practical online courses from learnOVA Africa</h1><p style="text-align:center;line-height:1.5;margin:0 0 18px">Learn new skills step by step, build real projects and earn certificates.</p>'+
         '<div role="group" aria-label="Sign in or sign up" style="display:flex;gap:6px;background:#ffffff33;border-radius:999px;padding:4px;margin-bottom:16px"><button id="tin" style="'+tab+'">Sign in</button><button id="tup" style="'+tab+'">Sign up</button></div>'+
         '<p id="lt" style="color:#fff;margin:0 0 16px;text-align:center;line-height:1.5"></p>'+
+        '<input id="ln" type="text" autocomplete="name" maxlength="60" placeholder="Your name" aria-label="Your name" style="'+f+';display:none">'+
         '<input id="le" type="email" autocomplete="email" placeholder="Email" aria-label="Email" style="'+f+'">'+
         '<div id="lw" style="position:relative"><input id="lp" type="password" placeholder="Password (6+ characters)" aria-label="Password" style="'+f+';padding-right:56px">'+
         '<button type="button" id="leye" aria-label="Show password" aria-pressed="false" style="position:absolute;right:6px;top:0;height:calc(100% - 10px);width:46px;border:0;background:none;color:#4e5e74;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:12px"></button></div>'+
@@ -40,7 +41,9 @@
         '<div id="lx" role="alert" style="color:#fff;font-weight:700;min-height:22px;font-size:14px"></div>'+
         '<button id="lgo" style="width:100%;padding:16px;border:0;border-radius:999px;background:#fff;color:#ab4e11;font-weight:800;font-size:16px;margin-top:6px;cursor:pointer"></button>'+
         '<button id="lf" style="width:100%;padding:12px;border:0;background:none;color:#fff;font-weight:700;font-size:14px;margin-top:6px;cursor:pointer;text-decoration:underline">Forgot password? Email me a code</button>'+
-        '<a href="/terms.html" style="display:block;text-align:center;color:#fff;font-size:13px;margin-top:8px">Terms and refund policy</a></div>';
+        '<div id="lg" style="display:none;margin-top:10px"><div style="text-align:center;font-size:13px;font-weight:700;margin-bottom:10px">or</div><div id="lgb" style="display:flex;justify-content:center;min-height:44px"></div></div>'+
+        '<a href="/terms.html" style="display:block;text-align:center;color:#fff;font-size:13px;margin-top:8px">Terms and refund policy</a>'+
+        '<a href="/privacy.html" style="display:block;text-align:center;color:#fff;font-size:13px;margin-top:8px">Privacy policy</a></div>';
       document.body.appendChild(o);
       /* welcome screen first: the waving bot, "Welcome to learnOVA", then the sign up page (tap to skip) */
       var seen=false;try{seen=sessionStorage.getItem('ln_splash')==='1'}catch(e){}
@@ -74,26 +77,48 @@ var EYE='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="cur
         $('tup').style.cssText=tab+(up?'background:#fff;color:#ab4e11':'background:none;color:#fff');
         $('tin').setAttribute('aria-pressed',!up);$('tup').setAttribute('aria-pressed',up);
         $('lt').textContent=up?'Create your free account to save your courses and progress.':'Welcome back. Sign in to continue.';
+        $('ln').style.display=up?'block':'none';
         $('lr').style.display=up?'block':'none';
         $('lf').style.display=up?'none':'block';
         $('lgo').textContent=up?'Create account':'Sign in';
         $('lp').autocomplete=up?'new-password':'current-password';
         $('lx').textContent='';
+        gDraw();
       }
       function post(path,body){
         return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
           .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong');return j})});
       }
+      function signedIn(j,isNew){tok=j.token;uid=j.id;localStorage.setItem('ln_token',tok);localStorage.setItem('ln_uid',uid);if(isNew)localStorage.setItem('ln_tour',uid);o.remove();done()}
+      /* Google (Gmail) button: shown only when the server has a Google client ID and Google's script loads */
+      var gReady=false;
+      function gDraw(){
+        if(!gReady||!o.isConnected)return;
+        $('lg').style.display=resetting?'none':'block';$('lgb').textContent='';
+        window.google.accounts.id.renderButton($('lgb'),{theme:'outline',size:'large',shape:'pill',text:mode==='up'?'signup_with':'signin_with',width:Math.min(380,$('lgo').offsetWidth||320)});
+      }
+      fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json()}).then(function(cfg){
+        if(!cfg.google)return;
+        var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+        sc.onload=function(){
+          window.google.accounts.id.initialize({client_id:cfg.google,callback:function(res){
+            $('lx').textContent='Signing you in...';
+            post('/api/google',{credential:res.credential,ref:mode==='up'?$('lc').value.trim():''}).then(function(j){signedIn(j,j.new)}).catch(function(x){$('lx').textContent=x.message});
+          }});
+          gReady=true;gDraw();
+        };
+        document.head.appendChild(sc);
+      }).catch(function(){});
       function submit(){
         var e=$('le').value,p=$('lp').value,m=$('lx');
         if(resetting){
-          post('/api/reset',{email:e,code:$('lrc').value,password:p}).then(function(){resetting=false;$('lrc').remove();m.textContent='Password changed. Sign in with your new password.';$('lgo').textContent='Sign in';$('lp').placeholder='Password (6+ characters)'}).catch(function(x){m.textContent=x.message});
+          post('/api/reset',{email:e,code:$('lrc').value,password:p}).then(function(){resetting=false;$('lrc').remove();m.textContent='Password changed. Sign in with your new password.';$('lgo').textContent='Sign in';$('lp').placeholder='Password (6+ characters)';gDraw()}).catch(function(x){m.textContent=x.message});
           return;
         }
         var up=mode==='up',body={email:e,password:p};
-        if(up)body.ref=$('lc').value.trim();
+        if(up){body.name=$('ln').value.trim();body.ref=$('lc').value.trim()}
         post(up?'/api/signup':'/api/login',body)
-          .then(function(j){tok=j.token;uid=j.id;localStorage.setItem('ln_token',tok);localStorage.setItem('ln_uid',uid);if(up)localStorage.setItem('ln_tour',uid);o.remove();done()})
+          .then(function(j){signedIn(j,up)})
           .catch(function(x){m.textContent=x.message});
       }
       $('tin').onclick=function(){if(resetting)return;mode='in';paint()};
@@ -107,7 +132,7 @@ var EYE='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="cur
         post('/api/forgot',{email:em}).then(function(){note.textContent='If that email has an account, a code is on its way. Check your inbox and spam.'}).catch(function(x){note.textContent=x.message});
         var c=document.createElement('input');resetting=true;
         c.id='lrc';c.placeholder='Reset code from your email';c.setAttribute('aria-label','Reset code');c.style.cssText=$('le').style.cssText;
-        $('lp').placeholder='New password (6+ characters)';$('lw').before(c);$('lgo').textContent='Reset password';this.style.display='none';
+        $('lp').placeholder='New password (6+ characters)';$('lw').before(c);$('lgo').textContent='Reset password';this.style.display='none';$('lg').style.display='none';
       };
       $('lc').value=qref;
       paint();

@@ -77,7 +77,7 @@ function drawCodes(){
 function draw(){
   app.textContent='';var s=D.stats;
   app.appendChild(h('div',{class:'grid'},[['Learners',s.users],['Course purchases',s.purchases],['Referrals',s.referrals],['Booking requests',s.requests],['Practicals to review',s.pending],['Deposits to approve',s.pendingDeposits],['Merchant applications',(D.mapps||[]).filter(function(m){return m.status==='pending'}).length]].map(function(x){return h('div',{class:'stat'},[h('b',{text:x[1]}),h('span',{class:'mute',text:x[0]})])}).concat([h('button',{class:'stat',style:'border:2px solid #e97022;cursor:pointer;font:inherit;color:inherit',on:function(){tab='active';draw()}},[h('b',{text:D.biz.active3}),h('span',{class:'mute',text:'Active learners (3 days) - tap to see'})])])));
-  app.appendChild(h('div',{class:'tabs'},['business','codes','active','deposits','lessons','market','reports','live','payouts','practicals','finals','weekly','bookings','learners','jobs','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'E-books':t==='bot'?'Bot AI':t==='finals'?'Final tasks':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
+  app.appendChild(h('div',{class:'tabs'},['business','codes','active','deposits','lessons','market','reports','live','payouts','practicals','finals','weekly','bookings','learners','jobs','training','merchants','homepdf','bot'].map(function(t){return h('button',{class:t===tab?'on':'',text:t==='homepdf'?'E-books':t==='bot'?'Bot AI':t==='finals'?'Final tasks':t[0].toUpperCase()+t.slice(1),on:function(){tab=t;draw()}})})));
   if(tab==='business')drawBusiness();
   if(tab==='active')drawActive();
   if(tab==='codes')drawCodes();
@@ -100,7 +100,21 @@ function draw(){
     if(!J.length)app.appendChild(h('p',{class:'mute',text:'No work posts yet.'}));
     J.forEach(function(x){
       function dec(st){api('/api/admin/job',{code:x.code,status:st}).then(load).catch(function(e){alert(e.message)})}
-      app.appendChild(h('div',{class:'card'},[h('b',{text:x.title+' - '+(x.budget||'no budget')}),h('div',{class:'mute',text:(x.email||'')+' - contact: '+(x.contact||'none')}),h('pre',{text:x.desc}),h('span',{class:'tag',text:x.status}),h('div',{class:'row'},[h('button',{class:'ok',text:'Approve',on:function(){dec('approved')}}),h('button',{class:'no',text:'Reject',on:function(){dec('rejected')}})])]));
+      app.appendChild(h('div',{class:'card'},[h('b',{text:x.type==='programme'?'Programme: '+x.title+' - '+x.org:x.title+' - '+(x.budget||'no budget')}),x.type==='programme'?h('div',{class:'mute',text:'Link: '+(x.link||'none (apply in app)')+' - closes: '+(x.deadline||'no date')}):h('span'),h('div',{class:'mute',text:(x.email||'')+' - contact: '+(x.contact||'none')}),h('pre',{text:x.desc}),h('span',{class:'tag',text:x.status}),h('div',{class:'row'},[h('button',{class:'ok',text:'Approve',on:function(){dec('approved')}}),h('button',{class:'no',text:'Reject',on:function(){dec('rejected')}})])]));
+    });
+  }
+  if(tab==='training'){
+    var rank={'new':0,contacted:1,booked:2,closed:3},T=(D.training||[]).slice().sort(function(a,b){return rank[a.status]-rank[b.status]||b.at-a.at});
+    app.appendChild(h('p',{class:'mute',text:'Company training requests from /training.html. Reply to the company by email or phone, then update the status.'}));
+    if(!T.length)app.appendChild(h('p',{class:'mute',text:'No training requests yet.'}));
+    T.forEach(function(x){
+      function send(b){b.code=x.code;api('/api/admin/training',b).then(load).catch(function(e){alert(e.message)})}
+      app.appendChild(h('div',{class:'card'},[h('b',{text:x.company+' - '+x.topic}),h('div',{class:'mute',text:x.code+' - sent '+new Date(x.at).toLocaleString()}),
+        h('pre',{text:'Contact: '+x.name+'\nEmail: '+x.email+'\nPhone: '+(x.phone||'-')+'\nPeople: '+x.people+'\nFormat: '+x.format+'\nLength: '+x.length+'\nPreferred date: '+(x.date||'-')+'\nCity: '+(x.city||'-')+'\nNotes: '+(x.notes||'-')}),
+        h('span',{class:'tag',text:x.status}),
+        h('div',{class:'row'},[h('a',{href:'mailto:'+encodeURIComponent(x.email).replace('%40','@')+'?subject='+encodeURIComponent('Your learnOVA training request '+x.code),text:'Email them',style:'color:#e97022;font-weight:700;align-self:center'})].concat(
+          ['contacted','booked','closed'].map(function(s){return h('button',{class:x.status===s?'on':'',text:'Mark '+s,on:function(){send({status:s})}})}),
+          [h('button',{class:'no',text:'Delete',on:function(){if(confirm('Delete the request from '+x.company+'?'))send({remove:true})}})]))]));
     });
   }
   if(tab==='payouts'){
