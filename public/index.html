@@ -940,6 +940,7 @@ $('work').addEventListener('click',function(e){
   if(d.wsave){syncItems();wapi('/api/portfolio/save',{headline:$('pfh').value,bio:$('pfb').value,skills:$('pfs').value,contact:$('pfc').value,open:$('pfo').checked,showContact:$('pfsc').checked,published:$('pfp').checked,items:WD.items}).then(function(){toast('Portfolio saved');wload()}).catch(function(x){toast(x.message)});return}
   if(d.wpost){wapi('/api/jobs/post',{type:$('jy').value,title:$('jt').value,desc:$('jd').value,budget:$('jb').value,contact:$('jc').value}).then(function(){toast('Submitted. It goes live after approval.');wload()}).catch(function(x){toast(x.message)})}
 });
+$('wallet').addEventListener('click',function(e){var t=e.target.closest('[data-send]');if(t)workExtra(t.dataset)});
 var AGE='',EDU='',EDUS=['Primary school','JHS completed','SHS completed','Tertiary completed','Postgraduate','Other'];
 function drawProfile(){
   var n=courses.filter(function(c){return owned.indexOf(c.id)>-1}).length,d=courses.filter(function(c){return (prog[c.id]||0)>3}).length;

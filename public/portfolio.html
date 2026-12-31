@@ -8,6 +8,8 @@ var N={'1': 'Web Design Basics', '2': 'Python for Beginners', '3': 'Digital Mark
 var app=document.getElementById('app');
 function h(t,a,k){var e=document.createElement(t);for(var x in a||{}){if(x==='text')e.textContent=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
 var Q=new URLSearchParams(location.search),CHECK=null;
+/* opened with nobody's portfolio attached (for example from a search result): go to the home page */
+if(!Q.get('u'))location.replace('/');
 /* opened from the QR code on a certificate: answer "is it real?" first, then show the portfolio */
 function banner(){
   if(!CHECK)return;
@@ -40,5 +42,7 @@ var post=function(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'ap
   p.items.forEach(function(i){app.appendChild(h('div',{class:'c'},[h('b',{text:i.title}),h('p',{text:i.desc}),i.link?h('a',{href:i.link,target:'_blank',rel:'noopener nofollow',text:'View the work'}):null]))});
   if(p.contact){app.appendChild(h('h2',{text:'Contact'}));app.appendChild(h('p',{text:p.contact}))}
   banner();
-}).catch(function(e){app.textContent='';app.appendChild(h('p',{class:'m',text:CHECK&&e.message==='Portfolio not found'?'This learner has not published a portfolio yet.':e.message}));banner()});
+}).catch(function(e){app.textContent='';var gone=e.message==='Portfolio not found';
+  if(gone)document.head.appendChild(h('meta',{name:'robots',content:'noindex'}));
+  app.appendChild(h('p',{class:'m',text:gone?'This learner has not published a portfolio yet.':e.message}));app.appendChild(h('p',{},[h('a',{href:'/',text:'Go to learnOVA Africa'})]));banner()});
 </script></body></html>
