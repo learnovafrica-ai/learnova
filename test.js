@@ -246,6 +246,7 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   const tr=await api('wallet/send',{email:'ama@x.co',amount:1},buyer.token);
   ok('money moves between users by email',tr.j.ok===1&&(await wal())===Math.round((s0-1)*100)/100&&(await api('wallet',{},ama.token)).j.balance===Math.round((r0+1)*100)/100);
   ok('cannot send more than the wallet holds',(await api('wallet/send',{email:'ama@x.co',amount:99999},buyer.token)).s===400);
+  {const s=(await api('wallet',{},buyer.token)).j.transfers,r=(await api('wallet',{},ama.token)).j.transfers;ok('both people see the transfer in their wallet history',s.length===1&&s[0].out===true&&r.some(x=>x.code===s[0].code&&x.out===false))}
   // chat groups
   const rooms=async(t)=>(await api('c/rooms',{},t)).j.rooms.map(r=>r.group),RM=(t,g)=>api('c/room',{group:g},t),RS=(t,g,x)=>api('c/room/send',{group:g,text:x},t);
   ok('everyone has the general room; course groups come from owned courses',JSON.stringify(await rooms(kofi.token))==='[0,7]'&&JSON.stringify(await rooms(buyer.token))==='[0,1]');

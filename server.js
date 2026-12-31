@@ -192,6 +192,24 @@ function migrateUnmerge(){
   db.meta.unmerged=true;save();
 }
 migrateUnmerge();
+const skey=t=>crypto.createHash('sha256').update(String(t)).digest('hex');
+function dropSession(k){delete db.sessions[k];delete db.sessionAt[k]}
+function sessionUser(k){
+  const id=db.sessions[k];if(!id)return;
+  const now=Date.now(),days=db.users[id]&&db.users[id].email===ADMIN?14:90;
+  if(now-(db.sessionAt[k]||0)>days*864e5){dropSession(k);save();return}
+  if(now-db.sessionAt[k]>36e5){db.sessionAt[k]=now;save()}
+  return id;
+}
+// Runs at every start: older sign-ins (stored as the raw token) are converted, so nobody is signed out.
+function secureSessions(){
+  db.sessions=db.sessions||{};db.sessionAt=db.sessionAt||{};
+  for(const k of Object.keys(db.sessions))if(k.length!==64){const h=skey(k);db.sessions[h]=db.sessions[k];db.sessionAt[h]=Date.now();delete db.sessions[k]}
+  const many=Object.values(refKeys()).filter(a=>a.length>1).length;
+  if(many)console.log('SECURITY CHECK: '+many+' learner(s) used more than one friend code. Review referral earnings before paying cash outs.');
+  save();
+}
+const ipOf=q=>String(q.headers['x-forwarded-for']||q.socket.remoteAddress||'').split(',').pop().trim();
 const hash=(p,s)=>crypto.scryptSync(p,s,32).toString('hex');
 const send=(r,c,o)=>{r.writeHead(c,{'Content-Type':'application/json'});r.end(JSON.stringify(o))};
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.json':'application/json','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8'};
@@ -286,11 +304,14 @@ function pub(u){const d=db.docs['portfolio/'+u];if(!d||!d.published)return null;
 const MINP=+process.env.MIN_PAYOUT||5;
 // Referral earnings are counted on the server: $1 for each friend who signed up under a code the user really owns AND has bought at least one course.
 const REF_BONUS=1;
+function refKeys(){const m={};for(const k of Object.keys(db.docs)){const x=/^refs\/[^/]+\/uses\/([^/]+)$/.exec(k);if(x)(m[x[1]]=m[x[1]]||[]).push(k)}return m}
+function firstRef(){const m=refKeys(),o={},at=k=>(db.docs[k]||{}).at||0;for(const u in m)o[u]=m[u].sort((a,b)=>at(a)-at(b)||(a<b?-1:1))[0];return o}
 function refsOf(u){
   const code=(db.docs['data/users/'+u+'/profile']||{}).code,c=code&&db.docs['codes/'+code];
   if(!c||c.owner!==u)return [];
   const pre='refs/'+code+'/uses/',buyers=new Set(Object.keys(db.docs).filter(k=>k.startsWith('buys/')).map(k=>db.docs[k].uid));
-  return Object.keys(db.docs).filter(k=>k.startsWith(pre)).map(k=>({uid:k.slice(pre.length),at:(db.docs[k]||{}).at||0,bought:buyers.has(k.slice(pre.length))}));
+  const first=firstRef();
+  return Object.keys(db.docs).filter(k=>k.startsWith(pre)&&first[k.slice(pre.length)]===k).map(k=>({uid:k.slice(pre.length),at:(db.docs[k]||{}).at||0,bought:buyers.has(k.slice(pre.length))}));
 }
 function earned(u){return refsOf(u).filter(x=>x.bought).length*REF_BONUS}
 const payoutsOf=u=>Object.keys(db.docs).filter(k=>k.startsWith('payouts/')&&db.docs[k].uid===u).map(k=>Object.assign({code:k.slice(8)},db.docs[k])).sort((a,b)=>b.at-a.at);
@@ -595,7 +616,8 @@ function startSession(r,id,extra){
   const email=db.users[id].email;
   if(db.users[id].banned)return send(r,403,{error:'This account has been banned. Contact the admin.'});
   if(MER_EMAILS.includes(email)){db.users[id].merchant=true;if(!(db.docs['merchants/'+id]||{}).name)db.docs['merchants/'+id]=Object.assign({info:MERCHANT,buy:0,sell:0},db.docs['merchants/'+id],{name:'learnOVA Merchant'})}
-  db.users[id].seen=Date.now();const token=crypto.randomBytes(24).toString('hex');db.sessions[token]=id;save();
+  db.users[id].seen=Date.now();const token=crypto.randomBytes(24).toString('hex'),sk=skey(token);db.sessions[sk]=id;db.sessionAt[sk]=Date.now();
+  Object.keys(db.sessions).filter(k=>db.sessions[k]===id).sort((a,b)=>(db.sessionAt[b]||0)-(db.sessionAt[a]||0)).slice(10).forEach(dropSession);save();
   return send(r,200,Object.assign({token,id},extra));
 }
 async function googleSignIn(r,j){
@@ -650,7 +672,7 @@ function api(q,r,j){
   if(u==='/api/google')return googleSignIn(r,j).catch(e=>{console.error('google:',e.message);if(!r.headersSent)send(r,502,{error:'Could not reach Google. Please try again.'})});
   if(u==='/api/signup'||u==='/api/login'){
     const email=String(j.email||'').trim().toLowerCase(),pw=String(j.password||'');
-    if(!/^\S+@\S+\.\S+$/.test(email)||pw.length<6)return send(r,400,{error:'Valid email and a password of 6+ characters required'});
+    if(!/^\S+@\S+\.\S+$/.test(email)||email.length>200||pw.length<6||pw.length>500)return send(r,400,{error:'Valid email and a password of 6+ characters required'});
     let id=Object.keys(db.users).find(k=>db.users[k].email===email);
     if(u==='/api/signup'){
       if(id)return send(r,409,{error:'Account already exists'});
@@ -660,7 +682,12 @@ function api(q,r,j){
       if(bad)return send(r,400,{error:'That friend code was not found. Check it or leave it empty.'});
       if(RKEY){signupCode(r,email,String(j.code||'').trim(),()=>startSession(r,newAccount(email,pw,name,rc))).catch(e=>{console.error('signup code:',e.message);if(!r.headersSent)send(r,502,{error:'We could not send the code. Please try again shortly.'})});return}
       id=newAccount(email,pw,name,rc);
-    }else if(!id||db.users[id].hash!==hash(pw,db.users[id].salt))return send(r,401,{error:'Wrong email or password'});
+    }else{
+      const keys=[['login:'+email,8],['loginip:'+ipOf(q),40]],now=Date.now();
+      if(keys.some(([k,max])=>(rl[k]||[]).filter(t=>now-t<9e5).length>=max))return send(r,429,{error:'Too many wrong tries. Wait 15 minutes, or use Forgot password.'});
+      if(!id||db.users[id].hash!==hash(pw,db.users[id].salt)){for(const [k] of keys)rl[k]=[...(rl[k]||[]).filter(t=>now-t<9e5),now];return send(r,401,{error:'Wrong email or password'})}
+      delete rl['login:'+email];
+    }
     return startSession(r,id);
   }
   if(u==='/api/forgot'){ // the code goes only to the learner's own sign-up address
@@ -712,12 +739,13 @@ function api(q,r,j){
       .map(x=>({type:x.type||'freelance',title:clean(x.title),desc:clean(x.desc),budget:clean(x.budget),org:clean(x.org),deadline:x.deadline||'',link:x.type==='programme'&&/^https:\/\//.test(x.link||'')?x.link:''}))});
   }
   if(u==='/api/config')return send(r,200,{info:MERCHANT,instagram:IG_URL,botAI:brain.enabled,google:GID});
-  const id=db.sessions[(q.headers.authorization||'').replace('Bearer ','')];
+  const sk=skey((q.headers.authorization||'').replace('Bearer ','')),id=sessionUser(sk);
   if(!id)return send(r,401,{error:'Sign in required'});
   const me0=db.users[id];
   if(!me0||me0.banned)return send(r,401,{error:'Sign in required'});
   if(!me0.seen||Date.now()-me0.seen>36e5){me0.seen=Date.now();save()}
   SEEN.set(id,Date.now());
+  if(u==='/api/logout'){dropSession(sk);save();return send(r,200,{ok:1})}
   if(u==='/api/training/request')return trainingRequest(q,r,j);
   // ---- Homepage PDFs: the admin uploads PDFs only; every signed-in learner sees them on Home (second card) and reads them right there.
   // ---- Full lessons: Premium only. Files live outside public/, so Standard learners and visitors cannot fetch them.
@@ -1165,7 +1193,7 @@ function api(q,r,j){
     mailUser(from,'You sent $'+amt.toFixed(2),'Money sent',['You sent $'+amt.toFixed(2)+' to '+email+'.','Reference: '+code]);
     return send(r,200,{ok:1,balance:wallet(id)});
   }
-  if(u==='/api/wallet')return send(r,200,{balance:wallet(id),withdrawable:avail(id)});
+  if(u==='/api/wallet')return send(r,200,{balance:wallet(id),withdrawable:avail(id),transfers:Object.keys(db.docs).filter(k=>k.startsWith('transfers/')&&(db.docs[k].from===id||db.docs[k].to===id)).map(k=>{const t=db.docs[k],out=t.from===id,o=out?t.to:t.from;return {code:k.slice(10),out,name:db.users[o]?nm(o):'Former member',amount:t.amount,at:t.at}}).sort((a,b)=>b.at-a.at).slice(0,30)});
   if(u==='/api/referrals'){const list=refsOf(id);return send(r,200,{joined:list.length,bought:list.filter(x=>x.bought).length,earned:earned(id),list:list.sort((a,b)=>b.at-a.at).map((x,i)=>({n:i+1,bought:x.bought}))})}
   if(u==='/api/deposit/mine'){
     const merchants=Object.keys(db.users).filter(m=>isMer(m)&&merName(m)).map(merPub);
@@ -1825,18 +1853,26 @@ function api(q,r,j){
     const p=String(j.path||'').replace(/^\/+|\/+$/g,''),s=p.split('/');
     if(s[0]==='data'&&s[1]==='users'&&s[2]!==id)return send(r,403,{error:'Private data'});
     if(s[0]==='reviews'&&s[1]!==id)return send(r,403,{error:'Private data'});
+    if(s[0]==='data'&&!(s.length===4&&s[1]==='users'&&s[2]===id&&s[3]==='profile'))return send(r,403,{error:'Private data'});
+    const ownCode=c=>(db.docs['codes/'+c]||{}).owner===id;
+    if(s[0]==='refs'&&!(s[3]===id||ownCode(s[1])))return send(r,403,{error:'Private data'});
     if(j.op==='get'){if(!['data','codes','refs','reviews'].includes(s[0]))return send(r,403,{error:'Not allowed'});return send(r,200,{data:db.docs[p]||null})}
     if(j.op==='set'){
       if(!['data','codes','refs'].includes(s[0]))return send(r,403,{error:'Not allowed'});
       if(s[0]==='codes'){
+        if(s.length!==2||!/^[A-Z0-9-]{4,30}$/.test(s[1]))return send(r,403,{error:'Invalid code'});
         if(db.docs[p]&&db.docs[p].owner!==id)return send(r,403,{error:'Code taken'});
         if(!j.data||j.data.owner!==id)return send(r,403,{error:'Invalid code'});
       }
       if(s[0]==='refs'){
         const c=db.docs['codes/'+s[1]];
         if(s.length!==4||s[2]!=='uses'||s[3]!==id||!c||c.owner===id||db.docs[p])return send(r,403,{error:'Invalid referral'});
+        if(refKeys()[id]||Object.keys(db.docs).some(k=>k.startsWith('buys/')&&db.docs[k].uid===id))return send(r,403,{error:'A friend code can only be used once, before your first purchase'});
       }
-      if(s[0]==='data'&&s[3]==='profile'&&j.data){
+      if(s[0]==='codes'){db.docs[p]={owner:id};save();return send(r,200,{ok:1})}
+      if(s[0]==='refs'){db.docs[p]={at:Date.now()};save();return send(r,200,{ok:1})}
+      if(s[0]==='data'){
+        if(!j.data||typeof j.data!=='object'||Array.isArray(j.data))return send(r,400,{error:'Invalid data'});
         const old=db.docs[p]||{},rv=db.docs['reviews/'+id];
         if(rv&&old.pra)for(const k in rv)if(old.pra[k]!==(j.data.pra||{})[k])delete rv[k]; // edited after review: needs review again
         j.data.owned=old.owned||[];j.data.std=old.std||[];delete j.data.bal;
@@ -1853,10 +1889,10 @@ function api(q,r,j){
         j.data.doneAt=doneAt;
         db.docs[p]=j.data;save();fresh.forEach(c=>courseDoneMail(id,c));return send(r,200,{ok:1});
       }
-      db.docs[p]=j.data;save();return send(r,200,{ok:1});
     }
     if(j.op==='add'){
-      if(s[0]!=='requests')return send(r,403,{error:'Not allowed'});
+      if(p!=='requests')return send(r,403,{error:'Not allowed'});
+      if(limited('req:'+id,10))return send(r,429,{error:'Too many requests. Wait a minute.'});
       const k=crypto.randomUUID();db.docs[p+'/'+k]=Object.assign({},j.data,{uid:id});save();return send(r,200,{id:k});
     }
     if(j.op==='list'){
@@ -1869,7 +1905,14 @@ function api(q,r,j){
   send(r,404,{error:'Not found'});
 }
 
+process.on('unhandledRejection',e=>console.error('Unhandled:',e&&e.message||e));
 const server=http.createServer((q,r)=>{
+  r.setHeader('X-Content-Type-Options','nosniff');
+  r.setHeader('X-Frame-Options','SAMEORIGIN');
+  r.setHeader('Content-Security-Policy',"frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
+  r.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+  r.setHeader('Strict-Transport-Security','max-age=31536000');
+  if(q.url.startsWith('/api/'))r.setHeader('Cache-Control','no-store');
   if(q.url.startsWith('/api/')){
     const lim=/^\/api\/(avatar\/upload|final\/submit|class\/(msg|post)|homepdf\/post|feed\/post|weekly\/submit|admin\/homepdf\/set)(\?|$)/.test(q.url)?7e6:1e6;
     let b='',big=false;q.on('data',d=>{if(big)return;b+=d;if(b.length>lim){big=true;send(r,413,{error:'Request too large'});q.destroy()}});
@@ -1898,4 +1941,4 @@ const server=http.createServer((q,r)=>{
     r.writeHead(200,h);r.end(d);
   });
 });
-initStore().then(()=>{grandfather()}).then(()=>server.listen(PORT,process.env.HOST||(process.env.PORT&&process.env.NODE_ENV!=='test'?'0.0.0.0':'127.0.0.1'),()=>console.log('learnOVA running on port '+PORT))).catch(()=>process.exit(1));
+initStore().then(()=>{grandfather();secureSessions()}).then(()=>server.listen(PORT,process.env.HOST||(process.env.PORT&&process.env.NODE_ENV!=='test'?'0.0.0.0':'127.0.0.1'),()=>console.log('learnOVA running on port '+PORT))).catch(()=>process.exit(1));
