@@ -529,6 +529,32 @@ setInterval(()=>{
   const m=JSON.stringify({title:fresh.length===1?fresh[0].t:fresh.length+' new admin alerts',body:fresh.length===1?fresh[0].d:fresh.slice(0,3).map(x=>x.t).join(', '),url:'/admin.html',tag:'learnova-admin'});
   a.subs.slice().forEach(sb=>push.send(sb,m).then(c=>{if(c===404||c===410){a.subs=a.subs.filter(x=>x!==sb);save()}}).catch(()=>{}));
 },+process.env.ADMIN_ALERT_MS||15000).unref();
+// Merchant alerts: a phone notification (once turned on in /merchant.html) and an email for each new request waiting for that merchant.
+function merItems(uid){
+  const out=[];
+  for(const key in db.docs){
+    const x=db.docs[key];if(!x||x.merchant!==uid)continue;
+    const add=t=>out.push({k:key,t:t+': $'+x.amount,d:key.slice(key.indexOf('/')+1)+' from '+nm(x.uid)});
+    if(key.startsWith('payouts/')&&x.status==='pending')add('Withdrawal to pay');
+    else if(key.startsWith('deposits/')&&x.status==='submitted')add('Deposit to check');
+    else if(key.startsWith('lessons/')&&x.status==='submitted')add('Lesson payment to confirm');
+  }
+  return out;
+}
+setInterval(()=>{
+  let dirty=false;
+  for(const uid in db.users){
+    if(!isMer(uid)||db.users[uid].banned)continue;
+    const items=merItems(uid),st=db.docs['mpush/'+uid]||{subs:[],sent:[]},had=new Set(st.sent),fresh=items.filter(x=>!had.has(x.k)),keys=items.map(x=>x.k);
+    if(keys.join()===st.sent.join())continue;
+    st.sent=keys;db.docs['mpush/'+uid]=st;dirty=true;
+    if(!fresh.length)continue;
+    const title=fresh.length===1?fresh[0].t:fresh.length+' new merchant requests',m=JSON.stringify({title,body:fresh.length===1?fresh[0].d:fresh.slice(0,3).map(x=>x.t).join(', '),url:'/merchant.html',tag:'learnova-merchant'});
+    st.subs.slice().forEach(sb=>push.send(sb,m).then(c=>{if(c===404||c===410){st.subs=st.subs.filter(x=>x!==sb);save()}}).catch(()=>{}));
+    mailUser(db.users[uid].email,title,'Waiting for you',fresh.map(x=>x.t+' ('+x.d+')').concat('Open your merchant page'+(APPURL?': '+APPURL+'/merchant.html':'.')));
+  }
+  if(dirty)save();
+},+process.env.ADMIN_ALERT_MS||15000).unref();
 // ---- Learner emails: watch for status changes, so it does not matter whether the learner, a merchant or the admin made them.
 const fiat=(usd,ghsv)=>'$'+Number(usd).toFixed(2)+' (GH\u20b5'+Number(ghsv||usd*cediRate()).toFixed(2)+')';
 function mailSnapshot(){
@@ -1139,6 +1165,14 @@ function api(q,r,j){
       if(buy&&sell&&buy>sell)return send(r,400,{error:'Your buying rate should not be higher than your selling rate'});
       const number=tx(j.number,20).replace(/[^0-9+ ]/g,'');
       db.docs['merchants/'+id]={name,info:tx(j.info,160),buy,sell,network:tx(j.network,30),number,account:tx(j.account,60)};save();return send(r,200,{ok:1});
+    }
+    if(u==='/api/merchant/push'){
+      if(j.off){const st=db.docs['mpush/'+id];if(st){st.subs=st.subs.filter(x=>x.endpoint!==String(j.off));save()}return send(r,200,{ok:1})}
+      const sb=j.sub||{},ep=String(sb.endpoint||''),k=sb.keys||{};
+      if(!push.okEndpoint(ep)||typeof k.p256dh!=='string'||typeof k.auth!=='string'||k.p256dh.length>200||k.auth.length>100)return send(r,400,{error:'This device cannot receive notifications'});
+      for(const o of Object.keys(db.docs))if(o.startsWith('mpush/'))db.docs[o].subs=db.docs[o].subs.filter(x=>x.endpoint!==ep);
+      const st=db.docs['mpush/'+id]=db.docs['mpush/'+id]||{subs:[],sent:merItems(id).map(x=>x.k)};
+      st.subs=st.subs.concat({endpoint:ep,keys:{p256dh:k.p256dh,auth:k.auth}}).slice(-5);save();return send(r,200,{ok:1});
     }
     if(u==='/api/merchant/queue'){
       const list=Object.keys(db.docs).filter(k=>k.startsWith('payouts/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];

@@ -1,3 +1,17 @@
+# Merchant app
+
+- `/merchant.html` can be installed as its own app, with a learnOVA MERCHANT icon. Cache `learnova-v277`.
+
+# Admin app icon
+
+- The admin app now uses a learnOVA ADMIN icon (`public/img/admin-icon-*.png`). Cache `learnova-v276`.
+
+# Alerts for admin and merchants
+
+- Stars now need a Submit tap.
+- Merchants get phone notifications (turned on at `/merchant.html`) and an email (needs `RESEND_API_KEY`) for new deposits, withdrawals and lesson payments.
+- Admin: the notifications button is always visible until allowed, and each new alert sounds again. Cache `learnova-v275`.
+
 # Ratings and comments
 
 - Stars and "What do you have to say?" are now two different cards. Each hides once used.

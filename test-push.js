@@ -3,7 +3,7 @@ const {spawn}=require('child_process'),http=require('http'),crypto=require('cryp
 const PORT=3221,EP=3222,DATA=path.join(__dirname,'data','ln-push-'+Date.now()+'.json');
 const got=[];
 const ep=http.createServer((q,r)=>{const b=[];q.on('data',d=>b.push(d));q.on('end',()=>{got.push({url:q.url,h:q.headers,body:Buffer.concat(b)});r.writeHead(q.url.includes('gone')?410:201);r.end()})}).listen(EP);
-const srv=spawn('node',['server.js'],{env:{...process.env,PORT,DATA_FILE:DATA,PUSH_TEST_LOCAL:'1',PUSH_GAP_MS:'1500',PUSH_TICK_MS:'400',PUSH_SEEN_MS:'1'},stdio:'ignore'});
+const srv=spawn('node',['server.js'],{env:{...process.env,PORT,DATA_FILE:DATA,PUSH_TEST_LOCAL:'1',PUSH_GAP_MS:'1500',PUSH_TICK_MS:'400',PUSH_SEEN_MS:'1',ADMIN_EMAIL:'boss@x.co',MERCHANT_EMAILS:'mer@x.co',ADMIN_ALERT_MS:'300'},stdio:'ignore'});
 const api=async(p,b,t)=>{const r=await fetch('http://localhost:'+PORT+'/api/'+p,{method:'POST',headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:JSON.stringify(b||{})});return {s:r.status,j:await r.json().catch(()=>({}))}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const unb=s=>Buffer.from(s,'base64url'),hk=(ikm,salt,info,n)=>Buffer.from(crypto.hkdfSync('sha256',ikm,salt,info,n));
@@ -61,6 +61,22 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
   // ---- group voice calls are switched off
   const g1=(await api('signup',{name:'Test Learner',email:'caller@x.co',password:'secret1'})).j;
   ok('a group call is refused',(await api('c/call',{group:0,action:'join',sid:'a'},g1.token)).s===403);
+  // ---- admin and merchant alerts for deposits and withdrawals
+  const mk=async email=>(await api('signup',{name:'Test Person',email,password:'secret1'})).j;
+  const boss=await mk('boss@x.co'),mer=await mk('mer@x.co'),buyer=await mk('buyer@x.co');
+  const dev=n=>({endpoint:'http://127.0.0.1:'+EP+'/push/'+n,keys:sub.keys});
+  ok('a learner cannot register for merchant alerts',(await api('merchant/push',{sub:dev('x')},buyer.token)).s===403);
+  ok('admin and merchant turn alerts on',(await api('admin/push',{sub:dev('admin')},boss.token)).s===200&&(await api('merchant/push',{sub:dev('mer')},mer.token)).s===200);
+  const dep=(await api('deposit/create',{amount:20,merchant:mer.id},buyer.token));
+  const code=((await api('deposit/mine',{},buyer.token)).j.deposits||[])[0]?.code;
+  const seenAt=u=>got.filter(g=>g.url==='/push/'+u).map(g=>JSON.parse(decrypt(g.body,ua,auth)));
+  await api('deposit/paid',{code,ref:'REF123'},buyer.token);await sleep(900);
+  ok('the admin is alerted about a deposit to approve',dep.s===200&&seenAt('admin').some(m=>/Deposit to approve/.test(m.title+m.body)));
+  ok('the merchant is alerted about a deposit to check',seenAt('mer').length===1&&/Deposit to check/.test(seenAt('mer')[0].title));
+  await sleep(700);ok('the same request is not sent twice',seenAt('mer').length===1);
+  await api('admin/deposit',{code,status:'approved'},boss.token);
+  const w2=await api('cashout/request',{amount:10,details:'MTN 0240000000',merchant:mer.id},buyer.token);await sleep(900);
+  ok('both are alerted about a withdrawal',w2.s===200&&seenAt('mer').some(m=>/Withdrawal to pay/.test(m.title))&&seenAt('admin').some(m=>/Withdrawal request/.test(m.title+m.body)));
   srv.kill();ep.close();require('fs').rmSync(DATA,{force:true});
   console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);srv.kill();process.exit(1)});
