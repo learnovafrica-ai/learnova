@@ -1,3 +1,11 @@
+# Practice: Acronyms question type
+
+- Asks what letters stand for in the chosen subject. The words are in `public/acronyms.js`. Cache `learnova-v280`.
+
+# Practice subject emojis stay
+
+- `pro.js` no longer removes the icons on Practice subject cards. Cache `learnova-v278`.
+
 # Merchant app
 
 - `/merchant.html` can be installed as its own app, with a learnOVA MERCHANT icon. Cache `learnova-v277`.
