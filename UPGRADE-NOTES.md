@@ -1,3 +1,29 @@
+# Ratings and comments
+
+- Stars and "What do you have to say?" are now two different cards. Each hides once used.
+- Public comments show the learner's profile photo (or first initial). Cache `learnova-v274`.
+
+# Visitor page: offline card
+
+- A card under the Jobs and Practice boxes says Practice and some books work offline. Cache `learnova-v273`.
+
+# Offline panel
+
+- With no internet, `public/offline.js` shows a panel with Practice and the built-in E-books. The essay test is hidden while offline. Book covers are saved for offline use. Cache `learnova-v272`.
+
+# Practice page redesign
+
+- Subject cards with question counts, answer-sheet style options and progress, score ring, Surprise me, keys 1-4 or A-D. Code in `public/practice.js` and the end of `public/pc.css`. Cache `learnova-v270`.
+
+# Practice: essay test opens from one tab
+
+- The essay test on the Practice page is closed by default. Tap "Essay test" to open it. Cache `learnova-v269`.
+
+# Practice: Fun and real life has 1,000 questions per set
+
+- `public/fun-gen.js` builds Brain teasers, Money sense, Everyday science and Ghana and Africa up to 1,000 each, including the hand-written ones. Cache `learnova-v268`.
+- Country facts are in the `AF` table in that file; update it when a capital or currency changes.
+
 # Certificate QR code
 
 - Each certificate now has a QR code (`public/qr.js`) that opens `/portfolio.html` and says whether the certificate is real (`/api/certificate/check`). Certificates printed before this have no code.

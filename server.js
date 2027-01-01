@@ -379,6 +379,7 @@ const muted=u=>!!(db.users[u]&&db.users[u].muted);
 const CALLS=new Map();
 const nm=u=>{const n=nameOf(u);return n==='Learner'?'Student':n};
 const avOf=u=>{const v=(db.docs['avatar/'+u]||{}).v||'';return (/^p:[a-f0-9]{24}$/.test(v)?v:'')+((db.users[u]||{}).vbadge?'|v':'')};
+const picUrl=u=>{const m=/^p:([a-f0-9]{24})/.exec(avOf(u));return m?'/f/'+m[1]:''};
 const ownedOf=u=>((db.docs['data/users/'+u+'/profile']||{}).owned||[]).map(Number).filter(n=>![9,10,17].includes(n));
 // ---- Study reminders (Web Push): a nudge about every 6 hours, sent even when the app is closed. Skipped at night (22:00 to 07:00 on the learner's own clock) and while the learner is already in the app.
 const push=require('./push').createPush(()=>db,()=>save(),'mailto:'+(process.env.ADMIN_EMAIL||'admin@learnova.app'));
@@ -488,6 +489,14 @@ function addPdf(uid,j){
   l.sort((a,b)=>b.at-a.at);l.slice(100).forEach(x=>fileDrop(x.f));db.docs['homepdfs']=l.slice(0,100);
   save();return e;
 }
+// Free courses and e-books can be rated by any signed-in learner. Their ids and titles are read from the app files.
+const EXTRA_T={};
+try{
+  const rd=f=>fs.readFileSync(path.join(__dirname,'public',f),'utf8');
+  JSON.parse((rd('index.html').match(/var FREE=(\[.*\]),FP=/)||[])[1]||'[]').forEach(c=>{EXTRA_T[c.id]=c.t});
+  for(const m of rd('library-data.js').matchAll(/\{id:'([a-z0-9-]+)',kind:'(?:story|book)'[^\n]*?\bt:'((?:[^'\\]|\\.)*)'/g))EXTRA_T[m[1]]=m[2].replace(/\\(.)/g,'$1');
+}catch(e){console.log('Free course and e-book titles not loaded:',e.message)}
+const extraTitle=k=>EXTRA_T[k]||(/^adm-/.test(k)&&((db.docs.homepdfs||[]).find(x=>'adm-'+x.id===k)||{}).title)||'';
 const cediRate=()=>(db.settings&&db.settings.cedi)||11.97; // Bank of Ghana mid rate, 14 Dec 2026
 // Everything the admin should know about, read straight from the data so nothing is missed. act = waiting for the admin.
 function adminItems(){
@@ -727,10 +736,10 @@ function api(q,r,j){
     const sl=String(j.slug||'');const uid=sl.length>=6&&Object.keys(db.users).find(k=>k.startsWith(sl)),p=uid&&!db.users[uid].banned&&pub(uid);
     return p?send(r,200,p):send(r,404,{error:'Portfolio not found'});
   }
-  if(u==='/api/course/ratings'){ // public: averages only, no names
+  if(u==='/api/course/ratings'){ // public: averages, plus comments with first name and profile photo
     const out={};for(const k in db.docs){if(!k.startsWith('crate/'))continue;const v=Object.values(db.docs[k]);if(v.length)out[k.slice(6)]={avg:Math.round(v.reduce((a,n)=>a+n,0)/v.length*10)/10,n:v.length}}
     const say=Object.keys(db.docs).filter(k=>k.startsWith('csay/')).map(k=>db.docs[k]).filter(x=>db.users[x.uid]&&!db.users[x.uid].banned).sort((a,b)=>b.at-a.at).slice(0,6)
-      .map(x=>({text:x.text,name:String(nm(x.uid)).split(' ')[0],course:COURSE_T[x.course]||'',stars:(db.docs['crate/'+x.course]||{})[x.uid]||0}));
+      .map(x=>({text:x.text,pic:picUrl(x.uid),name:String(nm(x.uid)).split(' ')[0],course:COURSE_T[x.course]||extraTitle(String(x.course)),stars:(db.docs['crate/'+x.course]||{})[x.uid]||0}));
     return send(r,200,{ratings:out,comments:say});
   }
   if(u==='/api/jobs/public'){ // visitors: approved posts only, with no contacts, ids or personal names
@@ -1160,8 +1169,8 @@ function api(q,r,j){
     return send(r,200,{momo:db.docs['momo/'+id]||null});
   }
   if(u==='/api/course/rate'){ // one rating per learner per course, only for owners; no stars = just read mine
-    const c=Number(j.course),n=Number(j.stars);
-    if(!Number.isInteger(c)||!ownedOf(id).includes(c))return send(r,403,{error:'Only learners with this course can rate it.'});
+    const key0=String(j.course),open=!!extraTitle(key0),c=open?key0:Number(j.course),n=Number(j.stars);
+    if(!open&&(!Number.isInteger(c)||!ownedOf(id).includes(c)))return send(r,403,{error:'Only learners with this course can rate it.'});
     if(j.stars!==undefined){if(!Number.isInteger(n)||n<1||n>5)return send(r,400,{error:'Choose 1 to 5 stars'});db.docs['crate/'+c]=Object.assign({},db.docs['crate/'+c],{[id]:n});save()}
     const key='csay/'+c+':'+id;
     if(j.comment!==undefined){
@@ -1175,7 +1184,8 @@ function api(q,r,j){
         db.docs[key]={uid:id,course:c,text:t,at:Date.now()};save();
       }
     }
-    return send(r,200,{mine:(db.docs['crate/'+c]||{})[id]||0,comment:(db.docs[key]||{}).text||''});
+    const all=Object.values(db.docs['crate/'+c]||{});
+    return send(r,200,{pic:picUrl(id),mine:(db.docs['crate/'+c]||{})[id]||0,comment:(db.docs[key]||{}).text||'',n:all.length,avg:all.length?Math.round(all.reduce((a,x)=>a+x,0)/all.length*10)/10:0});
   }
   if(u==='/api/wallet/send'){
     const bad=m=>send(r,400,{error:m});
@@ -1669,7 +1679,7 @@ function api(q,r,j){
     if(!ADMIN||db.users[id].email!==ADMIN)return send(r,403,{error:'Admin only'});
     if(u==='/api/admin/comments'){
       if(j.del&&String(j.del).startsWith('csay/')){delete db.docs[j.del];save()}
-      return send(r,200,{list:Object.keys(db.docs).filter(k=>k.startsWith('csay/')).map(k=>({key:k,text:db.docs[k].text,name:nm(db.docs[k].uid),course:COURSE_T[db.docs[k].course]||'',at:db.docs[k].at})).sort((a,b)=>b.at-a.at)});
+      return send(r,200,{list:Object.keys(db.docs).filter(k=>k.startsWith('csay/')).map(k=>({key:k,text:db.docs[k].text,name:nm(db.docs[k].uid),course:COURSE_T[db.docs[k].course]||extraTitle(String(db.docs[k].course)),at:db.docs[k].at})).sort((a,b)=>b.at-a.at)});
     }
     if(u==='/api/admin/alerts')return send(r,200,{items:adminItems(),rate:cediRate()});
     if(u==='/api/admin/rate'){const v=Math.round(Number(j.rate)*100)/100;if(!(v>=5&&v<=50))return send(r,400,{error:'Enter how many cedis make 1 dollar (5 to 50).'});db.settings=Object.assign({},db.settings,{cedi:v});save();return send(r,200,{rate:v})}
