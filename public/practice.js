@@ -62,6 +62,7 @@ function subjects(lv){var s=[];BANK.forEach(function(q){if(q.lvl===lv&&s.indexOf
 /* every question that fits the choices: your own courses go up to the level you have reached */
 function pool(topic){
   var out=[];
+  if(set.diff){out=window.LNAdv(String(set.sector));if(topic){var z=topic.toLowerCase();out=out.filter(function(q){return (q.q+' '+q.tag).toLowerCase().indexOf(z)>-1})}return out}
   if(set.type==='acr'){var s=String(set.sector),id=+s.replace('c:',''),c=id&&courses.filter(function(x){return x.id===id})[0];
     out=window.LNAcr?window.LNAcr(c?c.t:s):[];if(topic){var w=topic.toLowerCase();out=out.filter(function(q){return (q.q+' '+q.right).toLowerCase().indexOf(w)>-1})}return out}
   if(set.level==='fun'){out=funPool(String(set.sector));if(topic){var k=topic.toLowerCase();out=out.filter(function(q){return (q.q+' '+q.right).toLowerCase().indexOf(k)>-1})}return out}
@@ -91,19 +92,20 @@ function setup(msg){
   stopTimer();hush();run=null;box.textContent='';
   var mine=myCourses();
   if(!set.level||(set.level==='mine'&&!mine.length))set.level=mine.length?'mine':'shs';
-  if(!set.type)set.type='mcq';if(!set.n)set.n=10;
-  var list=set.level==='mine'?mine.map(function(c){return [String(c.id),c.t]}):set.level==='fun'?Object.keys(FUN).map(function(s){return [s,s]}):subjects(set.level).map(function(s){return [s,s]});
-  var extra=(set.level==='mine'||set.level==='fun')?[]:allCourses().map(function(c){return ['c:'+c.id,(c.e?c.e+' ':'')+c.t]});
+  if(!set.type)set.type='mcq';if(set.diff){set.level='shs';if(set.type==='acr')set.type='mcq'}if(!set.n)set.n=10;
+  var list=set.diff?window.LNAdv.keys.map(function(s){return [s,s]}):set.level==='mine'?mine.map(function(c){return [String(c.id),c.t]}):set.level==='fun'?Object.keys(FUN).map(function(s){return [s,s]}):subjects(set.level).map(function(s){return [s,s]});
+  var extra=(set.diff||set.level==='mine'||set.level==='fun')?[]:allCourses().map(function(c){return ['c:'+c.id,(c.e?c.e+' ':'')+c.t]});
   if(!list.concat(extra).some(function(o){return o[0]===String(set.sector)}))set.sector=list.length?list[0][0]:extra.length?extra[0][0]:'';
 
   var h=head('Practice'),d=set.done;
   h.appendChild(el('p',d&&d.total?d.right+' of '+d.total+' answered correctly so far':'Pick a subject, then shade your answers.'));
-  var dots=el('div',null,'pr-sheet');dots.setAttribute('aria-hidden','true');['A','B','C','D'].forEach(function(l,i){dots.appendChild(el('i',l,i===1?'on':''))});h.appendChild(dots);
+  var dg=el('div',null,'pr-seg');dg.setAttribute('role','group');dg.setAttribute('aria-label','Difficulty');h.appendChild(dg);
+  [['','Normal'],['adv','Advanced']].forEach(function(o){var on=(set.diff||'')===o[0],b=choice('d'+o[0],on,'',function(){set.diff=o[0];if(o[0]){set.level='shs';if(set.type==='acr')set.type='mcq'}set.sector='';openAll=false;save();redraw('d'+o[0])});b.textContent=o[1];dg.appendChild(b)});
   h.appendChild(btn('Surprise me','pr-surprise',surprise));
 
   var levels=[['fun','Fun and real life'],['shs','Senior High'],['uni','University']];if(mine.length)levels.unshift(['mine','My courses']);
   var lg=group('Level'),seg=el('div',null,'pr-seg');lg.appendChild(seg);
-  levels.forEach(function(o){var b=choice('l'+o[0],set.level===o[0],'',function(){set.level=o[0];set.sector='';openAll=false;redraw('l'+o[0])});b.textContent=o[1];seg.appendChild(b)});
+  levels.forEach(function(o){var b=choice('l'+o[0],set.level===o[0],'',function(){set.level=o[0];set.diff='';set.sector='';openAll=false;redraw('l'+o[0])});b.textContent=o[1];seg.appendChild(b)});
 
   var top=6;
   if(set.level==='shs'){var rank=function(o){var i=FIRST.indexOf(o[1]);return i<0?FIRST.length:i};list.sort(function(a,b){return rank(a)-rank(b)});top=FIRST.length}
@@ -119,14 +121,18 @@ function setup(msg){
   var cid=+String(set.sector).replace('c:','');
   if(cid)sg.appendChild(el('p',owned.indexOf(cid)>-1?'Your level: '+NAMES[myLevel(cid)]+'. Questions are set up to this level.':'Beginner questions. Own this course to practise the higher levels.','mute'));
 
+  if(set.diff){var pg=group('Topic'),pr=el('div',null,'pr-grid'),tags=[];pg.appendChild(pr);
+    window.LNAdv(String(set.sector)).forEach(function(q){if(tags.indexOf(q.tag)<0)tags.push(q.tag)});
+    if(set.topic&&tags.indexOf(set.topic)<0)set.topic='';
+    [''].concat(tags).forEach(function(t){var b=choice('g'+t,(set.topic||'')===t,'pr-type',function(){set.topic=t;redraw('g'+t)});b.appendChild(el('b',t||'All topics'));pr.appendChild(b)})}
   var tg=group('Question type'),types=el('div',null,'pr-grid');tg.appendChild(types);
-  TYPES.forEach(function(t){var b=choice('t'+t[0],set.type===t[0],'pr-type',function(){set.type=t[0];redraw('t'+t[0])});b.appendChild(el('b',t[1]));b.appendChild(el('small',t[2]));types.appendChild(b)});
+  TYPES.forEach(function(t){if(set.diff&&t[0]==='acr')return;var b=choice('t'+t[0],set.type===t[0],'pr-type',function(){set.type=t[0];redraw('t'+t[0])});b.appendChild(el('b',t[1]));b.appendChild(el('small',t[2]));types.appendChild(b)});
 
   var ng=group('Number of questions'),row=el('div',null,'pr-nums');ng.appendChild(row);
   [5,10,15,20].forEach(function(n){var b=choice('n'+n,set.n===n,'',function(){set.n=n;redraw('n'+n)});b.textContent=n;row.appendChild(b)});
 
   var f=el('form',null,'pr-go'),topic=el('input');topic.type='text';topic.className='pr-input';topic.placeholder='e.g. Photosynthesis, fractions';topic.value=set.topic||'';topic.oninput=function(){set.topic=topic.value};
-  f.appendChild(field('Topic (optional)',topic));
+  if(!set.diff)f.appendChild(field('Topic (optional)',topic));
   var v=el('label',null,'pr-switch'),c=el('input');c.type='checkbox';c.checked=set.voice!==false;c.onchange=function(){set.voice=c.checked;save()};
   v.appendChild(el('span','learnOVA reads reactions aloud'));v.appendChild(c);f.appendChild(v);
   f.appendChild(el('button','Start '+set.n+' questions','pr-start'));
@@ -136,7 +142,7 @@ function setup(msg){
 }
 /* a random subject at the current level, with the chosen type and number */
 function surprise(){
-  var list=set.level==='mine'?myCourses().map(function(c){return String(c.id)}):set.level==='fun'?Object.keys(FUN):subjects(set.level);
+  var list=set.diff?window.LNAdv.keys:set.level==='mine'?myCourses().map(function(c){return String(c.id)}):set.level==='fun'?Object.keys(FUN):subjects(set.level);
   var keep=set.sector;list=list.filter(function(id){return count(id)>0});set.sector=keep;
   if(!list.length){setup('No questions are ready for this choice yet.');return}set.sector=pick(list);set.topic='';save();start();
 }
@@ -147,7 +153,7 @@ function start(){
 }
 function begin(list,asked){
   stopTimer();hush();
-  run={q:list.map(function(q){return {q:q.q,right:q.right,o:mix(q.o),why:q.why,tag:q.tag}}),i:0,score:0,streak:0,top:0,points:0,missed:[],half:true,type:set.type||'mcq',asked:asked,marks:[],key:[set.level,set.sector,set.type||'mcq',list.length,set.topic||''].join('|')};
+  run={q:list.map(function(q){return {q:q.q,right:q.right,o:mix(q.o),why:q.why,tag:q.tag}}),i:0,score:0,streak:0,top:0,points:0,missed:[],half:true,type:set.type||'mcq',asked:asked,marks:[],key:[set.level+(set.diff||''),set.sector,set.type||'mcq',list.length,set.topic||''].join('|')};
   question();window.scrollTo(0,0);
 }
 /* records one answer and returns what learnOVA says about it */
