@@ -1,3 +1,31 @@
+# More fun acronyms
+
+- More Brain teaser acronyms. Cache `learnova-v287`.
+
+# Fun acronyms for Brain teasers
+
+- Number codes, text slang and surprising acronyms (`public/acronyms.js`). Cache `learnova-v286`.
+
+# Visitor page: bolder offline card
+
+- Orange card with a no-signal mark and a Practise now button (`public/landing.js`). Cache `learnova-v285`.
+
+# Advanced practice by topic
+
+- Every Advanced topic has over 500 questions and can be picked on the Practice page. Cache `learnova-v284`.
+
+# Practice: Normal and Advanced
+
+- The A B C D circles are replaced by a Normal/Advanced switch. Advanced questions are in `public/practice-adv.js` (four core subjects). Cache `learnova-v283`.
+
+# Practice: 500+ questions for three subjects
+
+- English Language, Integrated Science and Social Studies get extra questions from fact tables at the end of `public/practice-gen.js`. Cache `learnova-v282`.
+
+# Practice: more acronym questions
+
+- About 400 more short forms in `public/acronyms.js`, and every one is now also asked in reverse. Cache `learnova-v281`.
+
 # Practice: Acronyms question type
 
 - Asks what letters stand for in the chosen subject. The words are in `public/acronyms.js`. Cache `learnova-v280`.
