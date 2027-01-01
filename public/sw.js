@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v277';
+var VERSION = 'learnova-v280';
 var SHELL = [
   '/',
   '/index.html','/home-learn.js','/final-task.js',
@@ -42,6 +42,7 @@ var SHELL = [
   '/home-dash.js',
   '/social-menu.js',
   '/social-menu.css',
+  '/acronyms.js',
   '/practice.js',
   '/practice-bank.json',
   '/practice-gen.js',

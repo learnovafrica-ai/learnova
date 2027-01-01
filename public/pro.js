@@ -7,7 +7,7 @@
     document.querySelectorAll(SEL).forEach(function (el) {
       var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
       while ((n = w.nextNode())) {
-        if (n.parentNode.closest('textarea,#cmsgs,.msg,.post,[contenteditable]')) continue;
+        if (n.parentNode.closest('textarea,#cmsgs,.msg,.post,[contenteditable],.pr-ico')) continue;
         var t = n.nodeValue.replace(RE, function (m) { return /^[©®™]/.test(m) ? m : ''; });
         var only = n.parentNode.childNodes.length === 1 && !t.trim();
         if (t !== n.nodeValue && !(only && n.parentNode.tagName === 'BUTTON')) n.nodeValue = t;

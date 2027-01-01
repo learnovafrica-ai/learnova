@@ -62,6 +62,8 @@ function subjects(lv){var s=[];BANK.forEach(function(q){if(q.lvl===lv&&s.indexOf
 /* every question that fits the choices: your own courses go up to the level you have reached */
 function pool(topic){
   var out=[];
+  if(set.type==='acr'){var s=String(set.sector),id=+s.replace('c:',''),c=id&&courses.filter(function(x){return x.id===id})[0];
+    out=window.LNAcr?window.LNAcr(c?c.t:s):[];if(topic){var w=topic.toLowerCase();out=out.filter(function(q){return (q.q+' '+q.right).toLowerCase().indexOf(w)>-1})}return out}
   if(set.level==='fun'){out=funPool(String(set.sector));if(topic){var k=topic.toLowerCase();out=out.filter(function(q){return (q.q+' '+q.right).toLowerCase().indexOf(k)>-1})}return out}
   var pick=String(set.sector),asCourse=set.level==='mine'||pick.indexOf('c:')===0;
   if(asCourse){var id=+pick.replace('c:',''),have=owned.indexOf(id)>-1;if(!D[id]||(set.level==='mine'&&!have))return out;
@@ -73,7 +75,7 @@ function pool(topic){
 }
 function field(label,node){var w=el('label',null,'pf');w.appendChild(el('span',label));w.appendChild(node);return w}
 function select(list,val,change){var s=el('select');list.forEach(function(o){var n=el('option',o[1]);n.value=o[0];s.appendChild(n)});s.value=val;if(s.selectedIndex<0)s.selectedIndex=0;s.onchange=function(){change(s.value)};return s}
-var TYPES=[['mcq','Multiple choice','Shade one of the answers'],['quick','Quick fire','20 seconds each'],['tf','True or false','Judge the proposed answer'],['cards','Flashcards','Think, then reveal']];
+var TYPES=[['mcq','Multiple choice','Shade one of the answers'],['quick','Quick fire','20 seconds each'],['tf','True or false','Judge the proposed answer'],['cards','Flashcards','Think, then reveal'],['acr','Acronyms','What do the letters stand for?']];
 var ICON={Mathematics:'\ud83d\udcd0',Calculus:'\u222b',Algebra:'\ud83d\udd22',Statistics:'\ud83d\udcca',English:'\ud83d\udcdd',Communication:'\ud83d\udde3\ufe0f',Science:'\ud83d\udd2c',Biology:'\ud83e\uddec',Chemistry:'\u2697\ufe0f',Physics:'\ud83e\uddf2',Social:'\ud83e\udd1d',Economics:'\ud83d\udcc8',Accounting:'\ud83e\uddfe',Geography:'\ud83c\udf0d',Government:'\ud83c\udfdb\ufe0f',History:'\ud83d\udcdc',ICT:'\ud83d\udcbb',Programming:'\ud83d\udcbb',Business:'\ud83d\udcbc',Mechanics:'\u2699\ufe0f',Teasers:'\ud83e\udde9',Money:'\ud83d\udcb0',Ghana:'\ud83c\udf0d'};
 var openAll=false;
 /* Senior High subjects shown before "Show all", in this order */
@@ -135,7 +137,8 @@ function setup(msg){
 /* a random subject at the current level, with the chosen type and number */
 function surprise(){
   var list=set.level==='mine'?myCourses().map(function(c){return String(c.id)}):set.level==='fun'?Object.keys(FUN):subjects(set.level);
-  if(!list.length)return;set.sector=pick(list);set.topic='';save();start();
+  var keep=set.sector;list=list.filter(function(id){return count(id)>0});set.sector=keep;
+  if(!list.length){setup('No questions are ready for this choice yet.');return}set.sector=pick(list);set.topic='';save();start();
 }
 function start(){
   var p=pool(set.topic);
