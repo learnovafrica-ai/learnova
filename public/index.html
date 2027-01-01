@@ -571,7 +571,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <section class="view" id="cash"></section>
 <section class="view" id="work"></section>
 <section class="view" id="player"></section>
-<style>#player:not(.on)~#crate{display:none!important}#crate{margin-top:16px}</style>
+<style>#player:not(.on)~#crate{display:none!important}#crate{margin-top:16px}.pcard.csbox{background:#152643;color:#fff;text-align:left!important}.csbox .cshead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.csbox .cshead img{width:40px;height:40px;border-radius:50%;object-fit:cover}.csbox .csnote{font-size:12px;opacity:.8;margin:6px 0 10px}</style>
 <div class="pcard" id="crate" style="display:none;text-align:center"></div>
 <section class="view" id="fplayer"></section>
 <style>#fplayer:not(.on)~#frate{display:none!important}#frate{margin-top:16px}</style>
@@ -1813,10 +1813,14 @@ function outline(c,L,p){var dn=DN[cur.id+':'+cur.lv]||[],pas=cur.lv<p,all=pas||d
   return h+'<div style="height:12px"></div><button class="btn dark" data-sum="1">Download level summary (PDF)</button><div style="height:10px"></div><button class="btn dark" data-ws="1">Download level worksheet</button><div style="height:10px"></div><button class="btn" data-pt="1"'+(all?'':' disabled style="opacity:.45"')+'>'+(all?'Take the level test':'Finish all topics to unlock the test')+'</button>'}
 var DONE={},owned=[],prog={},cur=null,DN={},PRA={},CN='',AV='',RV={},NT={};
 function rateBox(id,stars,say,box,noun){var el=box||$('crate');noun=noun||'course';if(!stars&&say===undefined){el.style.display='none';el.dataset.c=id}
-  wapi('/api/course/rate',{course:id,stars:stars,comment:say}).then(function(d){if(el.dataset.c!=id)return;var h='<b>'+(d.mine?'Your rating':'Rate this '+noun)+'</b>'+(d.n?'<div class="mute">Average '+d.avg+' of 5 from '+d.n+(d.n>1?' ratings':' rating')+'</div>':'')+'<div>';
-    for(var i=1;i<=5;i++)h+='<button type="button" aria-label="'+i+' stars" aria-pressed="'+(d.mine===i)+'" data-s="'+i+'" style="background:none;border:0;font-size:32px;padding:4px 6px;cursor:pointer;color:'+(i<=d.mine?'#e97022':'var(--mute)')+'">'+(i<=d.mine?'★':'☆')+'</button>';
-    el.innerHTML=h+'</div>'+(d.mine?'<textarea class="fld csay" maxlength="200" rows="3" aria-label="Your comment" placeholder="What did you like about this '+noun+'? (optional)"></textarea><div class="mute">Your first name, comment and stars are shown publicly. Clear the box and post to remove it.</div><button type="button" class="mini" data-say="1">Post comment</button>':'');el.style.display='block';if(d.mine)el.querySelector('.csay').value=d.comment;
-    el.onclick=function(e){var b=e.target.closest('[data-s]');if(b)rateBox(id,+b.dataset.s,undefined,el,noun);else if(e.target.closest('[data-say]'))rateBox(id,undefined,el.querySelector('.csay').value,el,noun)};if(stars)toast('Rating saved');if(say!==undefined)toast(d.comment?'Comment posted':'Comment removed')}).catch(function(e){if(stars||say!==undefined)toast(e.message)})}
+  wapi('/api/course/rate',{course:id,stars:stars,comment:say}).then(function(d){if(el.dataset.c!=id)return;var h='';
+    el.classList.toggle('csbox',!!d.mine);
+    if(!d.mine){h='<b>Rate this '+noun+'</b>'+(d.n?'<div class="mute">Average '+d.avg+' of 5 from '+d.n+(d.n>1?' ratings':' rating')+'</div>':'')+'<div>';
+      for(var i=1;i<=5;i++)h+='<button type="button" aria-label="'+i+' stars" data-s="'+i+'" style="background:none;border:0;font-size:32px;padding:4px 6px;cursor:pointer;color:var(--mute)">☆</button>';
+      h+='</div><button type="button" class="mini" data-send="1" disabled style="opacity:.45">Submit</button>'}
+    else if(!d.comment)h='<div class="cshead">'+(d.pic?'<img src="'+d.pic+'" alt="">':'')+'<b>What do you have to say?</b></div><textarea class="fld csay" maxlength="200" rows="3" aria-label="Your comment" placeholder="What did you like about this '+noun+'? (optional)"></textarea><div class="csnote">Your first name, profile photo, comment and stars are shown publicly.</div><button type="button" class="mini" data-say="1">Post comment</button>';
+    el.innerHTML=h;el.style.display=h?'block':'none';
+    el.onclick=function(e){var b=e.target.closest('[data-s]');if(b){el._s=+b.dataset.s;el.querySelectorAll('[data-s]').forEach(function(x){var on=+x.dataset.s<=el._s;x.textContent=on?'★':'☆';x.style.color=on?'#e97022':'var(--mute)';x.setAttribute('aria-pressed',+x.dataset.s===el._s)});var g=el.querySelector('[data-send]');g.disabled=false;g.style.opacity=1}else if(e.target.closest('[data-send]'))rateBox(id,el._s,undefined,el,noun);else if(e.target.closest('[data-say]')){var t=el.querySelector('.csay').value.trim();if(t)rateBox(id,undefined,t,el,noun);else toast('Type your comment first')}};if(stars)toast('Rating saved');if(say!==undefined)toast('Comment posted')}).catch(function(e){if(stars||say!==undefined)toast(e.message)})}
 function openC(id){cur={id:id,lv:Math.min(prog[id]||0,3),m:(prog[id]||0)>3?'c':'o'};go('player');drawP();rateBox(id)}
 function shuf(a){return a.sort(function(){return Math.random()-.5})}
 function drawP(){
@@ -2157,6 +2161,8 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="builder.js"></script>
 <script src="full-lessons.js"></script>
 <script src="currency.js"></script>
+<script src="practice-gen.js"></script>
+<script src="fun-gen.js"></script>
 <script src="practice.js"></script>
 <script src="weekly.js"></script>
 <script src="final-task.js"></script>
@@ -2164,6 +2170,7 @@ document.getElementById('vclose').onclick=closeVid;
 <script src="social-menu.js"></script>
 <script src="bot-riddles.js"></script>
 <script src="essay.js"></script>
+<script src="offline.js"></script>
 <script src="pro.js"></script>
 <script>document.documentElement.classList.remove('booting')</script>
 </body>

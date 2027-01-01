@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>learnOVA Merchant</title>
+<link rel="manifest" href="/merchant.webmanifest"><meta name="theme-color" content="#0f1c31">
+<link rel="apple-touch-icon" href="/img/merchant-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LN Merchant">
 <style>:root{--card:#172948;--mute:#94a3b8;--amber:#ab4e11;--orange:#e97022;color-scheme:dark}*{box-sizing:border-box}
 body{margin:0;background:#0f1c31;color:#f8f8f8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:680px;margin:0 auto}
 h1{font-size:24px;margin:8px 0 14px}h2{font-size:18px;margin:22px 0 8px}.mute{color:var(--mute);font-size:13px}.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
@@ -77,8 +79,9 @@ function draw(d){
 }
 function signOut(){
   if(!confirm('Sign out of the merchant page?'))return;
+  if(window.merOff)window.merOff();
   try{localStorage.removeItem('ln_merchant_token');localStorage.removeItem('ln_merchant_uid')}catch(x){}
   tok=null;login('You have signed out.');window.scrollTo(0,0);
 }
 if(tok)load();else login();
-</script><script src="order-chat.js"></script></body></html>
+</script><script src="order-chat.js"></script><script src="merchant-alerts.js"></script><script src="merchant-install.js"></script></body></html>

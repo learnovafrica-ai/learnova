@@ -17,8 +17,10 @@
     news.forEach(function(x){all.appendChild(row(x))});
     if(!n)all.appendChild(h('p',{class:'mute',text:'Nothing waiting. You are up to date.'}));
     if(news.length)all.appendChild(h('button',{text:'Mark new ones as seen',on:function(){seen=Date.now();try{localStorage.setItem('ln_admin_seen',seen)}catch(e){}last='';poll()}}));
-    all.appendChild(h('div',{class:'row'},[h('button',{class:'pri',text:'Turn on phone notifications',on:subscribe})]));
-    all.appendChild(msg);box.appendChild(all);
+    box.appendChild(all);
+    var on=window.Notification&&Notification.permission==='granted';
+    (on?all:box).appendChild(h('div',{class:'row'},[h('button',{class:'pri',text:on?'Set up this device again':'Turn on phone notifications',on:subscribe})]));
+    box.appendChild(msg);
     var rate=h('input',{type:'number',step:'0.01',min:'5',max:'50',value:d.rate,'aria-label':'Cedis per 1 dollar'});
     box.appendChild(h('details',{class:'card'},[h('summary',{style:'font-weight:800;cursor:pointer',text:'Cedi rate for prices: $1 = GH\u20b5'+d.rate}),rate,
       h('button',{class:'ok',text:'Save rate',on:function(){api('/api/admin/rate',{rate:+rate.value}).then(function(){last='';rate.blur();poll()}).catch(function(e){alert(e.message)})}})]));

@@ -10,25 +10,25 @@
  "lang": "en",
  "icons": [
   {
-   "src": "/img/admin-spanish-192.png",
+   "src": "/img/admin-icon-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "/img/admin-spanish-512.png",
+   "src": "/img/admin-icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "/img/admin-spanish-maskable-192.png",
+   "src": "/img/admin-icon-maskable-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "maskable"
   },
   {
-   "src": "/img/admin-spanish-maskable-512.png",
+   "src": "/img/admin-icon-maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

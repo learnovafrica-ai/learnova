@@ -1,5 +1,5 @@
 /* learnOVA service worker: offline shell + safe caching */
-var VERSION = 'learnova-v261';
+var VERSION = 'learnova-v277';
 var SHELL = [
   '/',
   '/index.html','/home-learn.js','/final-task.js',
@@ -44,6 +44,10 @@ var SHELL = [
   '/social-menu.css',
   '/practice.js',
   '/practice-bank.json',
+  '/practice-gen.js',
+  '/fun-gen.js',
+  '/offline.js',
+  '/img/covers/b1.jpg','/img/covers/b2.jpg','/img/covers/b3.jpg','/img/covers/s1.jpg','/img/covers/s2.jpg','/img/covers/s3.jpg','/img/covers/s4.jpg','/img/covers/s5.jpg','/img/covers/s6.jpg','/img/covers/s7.jpg','/img/covers/s8.jpg',
   '/pc.css',
   '/course-split.js',
   '/level-videos.js',
@@ -131,6 +135,7 @@ self.addEventListener('push', function (e) {
     /* a call rings inside the app when it is open on screen, so no second alert */
     if (call && cs.some(function (c) { return c.visibilityState === 'visible'; })) { cs.forEach(function (c) { c.postMessage({ ln: 'ring' }); }); return; }
     var o = { body: d.body || 'Time to learn something new.', icon: '/img/icon.png', badge: '/img/icon.png', tag: d.tag || 'learnova-study', data: { url: d.url || '/', call: call } };
+    if (d.tag === 'learnova-admin' || d.tag === 'learnova-merchant') { o.renotify = true; o.vibrate = [200, 100, 200]; }
     if (call) { o.vibrate = [400, 200, 400, 200, 400, 200, 400]; o.requireInteraction = true; o.renotify = true; o.actions = [{ action: 'join', title: 'Join call' }]; }
     return self.registration.showNotification(d.title || 'learnOVA', o);
   }));
@@ -140,7 +145,7 @@ self.addEventListener('notificationclick', function (e) {
   var url = (e.notification.data && e.notification.data.url) || '/', call = !!(e.notification.data && e.notification.data.call);
   if (url === '/' || url.indexOf('/?') === 0) url = '/app' + url.slice(1);   // stay inside the installed app
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
-    for (var i = 0; i < cs.length; i++) { if (url === '/admin.html' ? cs[i].url.indexOf('/admin.html') < 0 : cs[i].url.indexOf('/admin.html') > -1) continue; if ('focus' in cs[i]) { if (call) cs[i].postMessage({ ln: 'ring' }); return cs[i].focus(); } }
+    for (var i = 0; i < cs.length; i++) { var path = new URL(cs[i].url).pathname; if (url === '/admin.html' || url === '/merchant.html' ? path !== url : path === '/admin.html' || path === '/merchant.html') continue; if ('focus' in cs[i]) { if (call) cs[i].postMessage({ ln: 'ring' }); return cs[i].focus(); } }
     return self.clients.openWindow(url);
   }));
 });

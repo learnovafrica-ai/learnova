@@ -10,8 +10,8 @@
     try { FREE.forEach(function (c) { out.push({ n: c.t + ' (free)', t: c.topics.map(function (x) { return x.t; }) }); }); } catch (e) { }
     return out;
   }
-  var el = document.createElement('div'); el.className = 'lesson es-box';
-  el.innerHTML = '<b>Essay test</b><select class="es-c" aria-label="Course" style="width:100%;margin-top:8px"></select><select class="es-t" aria-label="Topic" style="width:100%;margin-top:8px"></select><p class="es-q"></p><button type="button" class="mini" data-e="read">Read question</button> <button type="button" class="mini" data-e="next">Another question</button>' +
+  var el = document.createElement('details'); el.className = 'lesson es-box';
+  el.innerHTML = '<summary>Essay test</summary><select class="es-c" aria-label="Course" style="width:100%;margin-top:12px"></select><select class="es-t" aria-label="Topic" style="width:100%;margin-top:8px"></select><p class="es-q"></p><button type="button" class="mini" data-e="read">Read question</button> <button type="button" class="mini" data-e="next">Another question</button>' +
     '<textarea rows="8" maxlength="4000" aria-label="Your essay" placeholder="Write at least 80 words. Give your point, reasons, an example and a conclusion." style="width:100%;box-sizing:border-box;margin:10px 0"></textarea>' +
     '<p class="mute es-n"></p><button type="button" class="mini" data-e="mark">Mark my essay</button><div class="es-r" role="status"></div>';
   var qEl = el.querySelector('.es-q'), ta = el.querySelector('textarea'), n = el.querySelector('.es-n'), out = el.querySelector('.es-r');

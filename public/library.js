@@ -88,6 +88,8 @@ function read(id){
     '<div class="lbhint"><span class="mute" id="lbpn">Page 1 of '+res.pages+'</span><span class="mute">Swipe left or right</span></div><div class="lbv" id="lbv" tabindex="0" role="document" aria-label="'+esc(i.t)+'"><div class="lbst"><div>Opening PDF...</div></div></div>'+
     '<div class="lbbar"><button class="chip" data-ldl="1">Save PDF</button><button class="chip" data-lbk="1">Back to cover</button></div>';
   window.scrollTo(0,0);
+  var rt=document.createElement('div');rt.className='pcard';rt.style.cssText='display:none;text-align:center;margin-top:16px';view.appendChild(rt);
+  if(window.rateBox&&window.LNAPI)window.rateBox(i.id,undefined,undefined,rt,i.kind==='story'?'story':'book');
   if(window.LNReadBox&&!i.adm){var bar=view.querySelector('.lbbar');bar.parentNode.insertBefore(window.LNReadBox('lib',function(){return speechText(i)}),view.querySelector('.lbhint'))}
   var box=$('lbv'),rv=RV={dead:false},url=URL.createObjectURL(res.blob);
   function frame(){if(rv.dead)return;box.innerHTML='';var f=document.createElement('iframe');f.title=i.t;f.src=url;box.appendChild(f)}
